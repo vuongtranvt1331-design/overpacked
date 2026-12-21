@@ -15,6 +15,6 @@ function meta(folder,id) {
  const prim=obj.meshes[0].primitives[0],pos=obj.accessors[prim.attributes.POSITION];
  return {id,path,triangles:obj.accessors[prim.indices].count/3,dimensionsXYZ:pos.max.map((v,j)=>+(v-pos.min[j]).toFixed(4)),joints:obj.skins?.[0].joints.length||0,clips:obj.animations?.length||0};
 }
-const result={routes,districts,title:'Overpacked 3D',version:'12.1.0',unit:'m',up:'+Y',forward:'+Z',characters:crew.map(({id,name,species})=>({...meta('characters',id),name,species})),props:catalog.map(p=>({...meta('props',p.id),...p})),scenes:[meta('scenes','dock')],animations:moves.map(({id,name,seconds,group,sound,trigger})=>({id,name,seconds,category:categories[group],sound,soundAtFraction:trigger})),audio:soundNames.map(id=>({id,path:'audio/'+id+'.wav'}))};
+const result={routes,districts,title:'Overpacked 3D',version:'13.0.0',unit:'m',up:'+Y',forward:'+Z',characters:crew.map(({id,name,species})=>({...meta('characters',id),name,species})),props:catalog.map(p=>({...meta('props',p.id),...p})),scenes:[meta('scenes','dock')],animations:moves.map(({id,name,seconds,group,sound,trigger})=>({id,name,seconds,category:categories[group],sound,soundAtFraction:trigger})),audio:soundNames.map(id=>({id,path:'audio/'+id+'.wav'}))};
 fs.writeFileSync(file('dist/manifest.json'),JSON.stringify(result,null,2));
 console.log(result.characters.map(c=>[c.name,c.clips]),result.props.length,result.audio.length)

@@ -32,13 +32,13 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
   ctx.fillStyle=label.length===1?'#142849':'white';ctx.font='900 '+(label.length===1?76:54)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,72,69);
   if(grip){
     ctx.clearRect(0,0,144,144);
-    const green=label==='light';
+    const green=label==='light',gold=label==='extra';
     const sheen=ctx.createLinearGradient(40,0,104,144);
-    sheen.addColorStop(0,green?'#14ff87':'#e06aff');
-    sheen.addColorStop(.48,green?'#00ea58':'#b02dff');
-    sheen.addColorStop(1,green?'#009b36':'#7010c9');
+    sheen.addColorStop(0,gold?'#fff8a1':green?'#14ff87':'#e06aff');
+    sheen.addColorStop(.48,gold?'#ffcd15':green?'#00ea58':'#b02dff');
+    sheen.addColorStop(1,gold?'#ff8d00':green?'#009b36':'#7010c9');
     ctx.fillStyle=sheen;
-    ctx.shadowColor=green?'#0c693b99':'#612582aa';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+    ctx.shadowColor=gold?'#8a490dcc':green?'#0c693b99':'#612582aa';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
     const star=new Path2D('M72 5 C80 51 94 64 138 72 C94 80 80 93 72 139 C64 93 50 80 6 72 C50 64 64 51 72 5Z');
     ctx.fill(star)
   }
@@ -113,13 +113,13 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
   if(o.id==='monitor'){
    const table=prop('readingTable');table.scale.set(.63,.88,.79);table.position.set(o.x0,.02,o.z0);root.add(table)
   }
-  const m=prop(o.id);root.add(m);
+  const m=prop(o.optional?'bonusVase':o.id);root.add(m);
   // Collision bounds grow and shrink as a box turns. Visual dimensions stay
   // in the original cargo frame, with the bed mesh's long Z aligned to X.
   const rx=o.rx??o.hx,rz=o.rz??o.hz,size=m.geometry.boundingBox.getSize(new T.Vector3());
   const scale=o.id==='bed'?min(rx*2/size.z,rz*2/size.x):min(1,rx*2/size.x,rz*2/size.z);
   const sh=add(shadow());sh.scale.set(rx*2.5,rz*3,1);sh.material.opacity=.54;
-  const icon=bubble(o.large?'team':'light',0,.32*gripScale,true),other=o.large?bubble('team',0,.32*gripScale,true):null;
+  const icon=bubble(o.optional?'extra':o.large?'team':'light',0,.32*gripScale,true),other=o.large?bubble('team',0,.32*gripScale,true):null;
   const box=m.geometry.boundingBox;
   function anchor(sign){
    if(!sign)return new T.Vector3(0,box.max.y+.09/scale,0);
@@ -196,7 +196,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
  function orientCargo(o,m,half,floor,slope,lean){
   // Use the same physical orientation during flight, contact and settling.
   // The bed's model is long in Z, while its collision shape is long in X.
-  const pitch=o.pitch||0,roll=o.roll||0;
+  const pitch=(o.tip||0)*PI/2+(o.pitch||0),roll=o.roll||0;
   m.rotation.set(pitch,o.rot||0,roll,'YXZ');
   if(o.id==='bed')m.quaternion.multiply(bedAxes);
   if(lean)m.quaternion.premultiply(incline.setFromAxisAngle(inclineAxis,lean));
@@ -204,14 +204,15 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
 
   // All cargo meshes are based at y=0. Rotate about the visual centre,
   // keeping the upright ramp pose as the reference when a parcel slides.
-  const cx=-half.y*sin(lean),cy=m.position.y+half.y*cos(lean);
+  const centreY=o.tip?half.z:half.y;
+  const cx=-centreY*sin(lean),cy=m.position.y+centreY*cos(lean);
   centre.set(0,half.y,0).applyQuaternion(m.quaternion);
   // Project the tilted box onto the support normal in model coordinates.
   // Its unnormalised Y is 1 so clearance is a vertical displacement.
   const grade=slope?sim.truck.deck/sim.truck.ramp:0;
   normal.set(-grade,1,0).applyQuaternion(inversePose.copy(m.quaternion).invert());
   const span=Math.abs(normal.x)*half.x+Math.abs(normal.y)*half.y+Math.abs(normal.z)*half.z;
-  const support=o.inBay&&(o.delivered||o.rest>0)?max(floor,o.y):floor;
+  const support=o.tip||o.inBay&&(o.delivered||o.rest>0)?max(floor,o.y):floor;
   m.position.set(o.x+cx,max(cy,support+grade*cx+span),o.z).sub(centre);
  }
  const axis=new T.Vector3(),tilt=new T.Quaternion(),down=new T.Vector3(0,-1,0);
@@ -451,7 +452,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
    const hand=o.owner&&(!o.large||actors.length===1||o.mate)?o.owner:null;
    const heightOff=hand?(.82-height*.5)+max(0,o.y-.578)+.022*sin(clock*9):o.y+.022;
    const start=hand?.anim?.id==='pickup'?Math.min(1,hand.anim.t*1.48):1;
-   m.position.set(o.x,!hand&&(o.inBay||o.delivered)?o.y:max(.017,heightOff*start+sim.ground(o.x,o.z)*(1-start)),o.z);
+   m.position.set(o.x,!hand&&(o.inBay||o.delivered||o.tip)?o.y:max(.017,heightOff*start+sim.ground(o.x,o.z)*(1-start)),o.z);
    if(o.id==='monitor'&&!o.delivered){
     if(!o.detached)m.position.y=.68;
     else if(o.lifting)m.position.y=max(.69,m.position.y);
@@ -459,6 +460,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
    const floor=sim.ground(o.x,o.z),slope=slopeAt(o.x,o.z);
    const lean=slope&&!hand&&!o.inBay&&!o.shot?slope*min(1,max(0,1-(o.y-floor)/.17)):0;
    orientCargo(o,m,half,floor,slope,lean);
+   sh.scale.set(o.rx*2.5,o.rz*3,1);
    sh.rotation.set(-PI/2,o.rot||0,0,'YXZ');
    if(slope)sh.quaternion.premultiply(incline.setFromAxisAngle(inclineAxis,slope));
    if(swing?.piece===o){
@@ -471,7 +473,8 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
     m.updateMatrix();
     for(let gi=0;gi<grips.length;gi++){
      const marker=gi?other:icon;
-     marker.position.copy(grips[gi]).applyMatrix4(m.matrix);
+     if(o.tip)marker.position.set(o.x,o.y+o.height+.105,o.z);
+     else marker.position.copy(grips[gi]).applyMatrix4(m.matrix);
      // Grip anchors are stored in local -X / +X order, even for the bed.
      const side=gi?1:-1;
      const waiting=actors.length>1&&o.large&&o.owner&&!o.mate&&o.owner.gripSide!==side;

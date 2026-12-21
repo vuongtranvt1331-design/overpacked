@@ -17,6 +17,64 @@ export function kickSpin(b,a,k,kick){
  b.rest=b.quiet=0
 }
 const gravity=17.4;
+// Horizontal cross-section of contact between two oriented rectangular boxes.
+// Clip the base of the upper piece in the local frame of each support.
+function contactPatch(o,b,x,z){
+ const X=o.cx*o.rx,Z=-o.sx*o.rx,U=o.sx*o.rz,V=o.cx*o.rz;
+ let poly=[[x-X-U,z-Z-V],[x+X-U,z+Z-V],[x+X+U,z+Z+V],[x-X+U,z-Z+V]];
+ for(const [nx,nz,d] of [[b.cx,-b.sx,b.rx],[-b.cx,b.sx,b.rx],[b.sx,b.cx,b.rz],[-b.sx,-b.cx,b.rz]]){
+  if(!poly.length)break;
+  const e=p=>(p[0]-b.x)*nx+(p[1]-b.z)*nz-d;
+  let a=poly.at(-1),u=e(a);const next=[];
+  for(const p of poly){
+   const v=e(p);
+   if((u>0)!==(v>0))next.push([a[0]+(p[0]-a[0])*u/(u-v),a[1]+(p[1]-a[1])*u/(u-v)]);
+   if(v<=0)next.push(p);
+   a=p;u=v
+  }
+  poly=next
+ }
+ return poly
+}
+const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+function chain(points){
+ const out=[];
+ for(const p of points){
+  while(out.length>=2&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();
+  out.push(p)
+ }
+ out.pop();return out
+}
+// Return the outward normal of the unsupported edge. A load bridging a gap
+// rests when its centre of mass projects into the hull of actual contacts.
+// A pair of diagonal corners cannot support the whole bounding rectangle.
+export function overhang(o,pieces,x=o.x,y=o.y,z=o.z){
+ let first,points;
+ for(const b of pieces){
+  if(b===o||b.shattered||b.inBay!==o.inBay||abs(b.y+b.height-y)>.001||!footprint(o,b,x,z))continue;
+  const dx=x-b.x,dz=z-b.z;
+  if(abs(dx*b.cx-dz*b.sx)<=b.rx+.003&&abs(dx*b.sx+dz*b.cx)<=b.rz+.003)return null;
+  if(!first){first=b;continue}
+  points??=contactPatch(o,first,x,z);points.push(...contactPatch(o,b,x,z))
+ }
+ if(!first)return null;
+ if(!points){
+  const dx=x-first.x,dz=z-first.z,c=first.cx,s=first.sx;
+  const u=dx*c-dz*s,v=dx*s+dz*c;
+  const a=u-clip(u,-first.rx,first.rx),b=v-clip(v,-first.rz,first.rz);
+  const length=hypot(a,b);
+  return [(a*c+b*s)/length,(b*c-a*s)/length]
+ }
+ points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const hull=chain(points).concat(chain(points.reverse()));
+ let edge=null,most=.003;
+ for(let i=0;i<hull.length;i++){
+  const a=hull[i],b=hull[(i+1)%hull.length],dx=b[0]-a[0],dz=b[1]-a[1],len=hypot(dx,dz);
+  const d=-cross(a,b,[x,z])/len;
+  if(d>most){most=d;edge=[dz/len,-dx/len]}
+ }
+ return edge
+}
 export function cargoBay(s,{say,sound,score,unscore,exit}){
  const {truck:t,pieces,players}=s;
  const rear=t.x-t.hx,front=t.x+t.hx-.07,lo=t.z-t.hz+.065,hi=t.z+t.hz-.065;
@@ -72,11 +130,8 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
  }
  function balanced(o,x,y,z){
   if(y<t.deck+.001)return x>=rear+.01;
-  let a=Infinity,b=-Infinity,c=Infinity,d=-Infinity;
-  for(const k of pieces)if(k!==o&&k.inBay&&abs(k.y+k.height-y)<.004&&footprint(o,k,x,z)){
-   a=min(a,k.x-k.hx);b=max(b,k.x+k.hx);c=min(c,k.z-k.hz);d=max(d,k.z+k.hz)
-  }
-  return x>=a-.01&&x<=b+.01&&z>=c-.01&&z<=d+.01
+  // A parcel still in the mover's hands has not switched solvers yet.
+  return !overhang({...o,inBay:true},pieces,x,y,z)
  }
  function place(o){
   // Release exactly where the hands let go. Gravity finds the support.
@@ -154,7 +209,9 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
   }
   const rail=!inside(o,o.z);
   let floor=rail?railTop(side):t.deck,ceiling=Infinity,support=null;
-  for(const b of pieces)if(b!==o&&b.inBay&&footprint(o,b)){
+  // The projecting half of a parcel entering the truck may still be
+  // above a stack on the ramp. Keep those vertical contacts until clear.
+  for(const b of pieces)if(b!==o&&!b.shattered&&!b.owner&&footprint(o,b)){
    const top=b.y+b.height;
    if(top<=o.y+.001&&top>floor){floor=top;support=b}
    if(b.y>=o.y+o.height-.001)ceiling=min(ceiling,b.y-o.height)
@@ -164,6 +221,7 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
   let stable=false;
   if(o.y<=floor+.0001){
    o.y=floor;
+   if(o.shot&&o.vy< -1.2)s.tipImpact?.(o);
    const v=-o.vy;
    impact(o,v);
    // A fast landing on another piece transfers tangential momentum to it.
@@ -188,15 +246,16 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
     o.vx*=friction;o.vz*=friction;
     if(abs(o.vx)<.024)o.vx=0;
     if(abs(o.vz)<.024)o.vz=0;
-    if(rail&&!support){
+    const tilt=support&&overhang(o,pieces);
+    if(rail&&(!support||!support.inBay)){
       // An unsupported centre beyond the side tips out. A glancing contact
       // on the inside face slips back down onto the cargo floor instead.
       const out=abs(o.z-t.z)>t.hz||o.vz*side>1.15;
       o.vz=side*(out?max(1.34,abs(o.vz)):-.83)
     }else if(o.x<rear+.01){
       o.vx=min(o.vx,-1.38)
-    }else if(support&&!balanced(o,o.x,o.y,o.z)){
-      const dx=(o.x-support.x)/support.hx,dz=(o.z-support.z)/support.hz;
+    }else if(tilt){
+      const [dx,dz]=tilt;
       const axis=abs(dx)>abs(dz)?'x':'z';
       const direction=sign(axis==='x'?dx:dz);
       const sideStop=axis==='x'?direction>0&&o.x+o.hx>=front-.002:o.y<railTop(direction)&&((direction<0&&o.z-o.hz<=lo+.002)||(direction>0&&o.z+o.hz>=hi-.002));
@@ -204,7 +263,7 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
        footprint(o,b,o.x+(axis==='x'?direction*.018:0),o.z+(axis==='z'?direction*.018:0)));
       // An unsupported edge creates a tipping acceleration, never an
       // instant kick. A load bridging two supports can thus actually rest.
-      if(!blocked)o['v'+axis]+=direction*5.9*dt
+      if(!blocked){o.vx+=dx*5.9*dt;o.vz+=dz*5.9*dt}
     }
     if(o.quiet>.47&&o.x>rear+.01&&abs(o.z-t.z)<t.hz&&(rail||support)){
      o.vx=0;o.vz=0

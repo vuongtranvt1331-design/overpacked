@@ -1,11 +1,12 @@
 import {lan,openLink} from './link.mjs';
 import {snapshot,mirror} from './mirror.mjs';
 import * as T from 'three';
+import {contract,tiers,nextTier,bestAt,win} from './rounds.mjs';
 import routes from './index-levels.json';
 import {street} from './atlas.mjs';
 import {worldProps} from './scene.mjs';
 import {checkpoint,restore,loadHistory,saveCheckpoint,recordWin,validCheckpoint} from './history.mjs';
-import {bonusText,shapes,carryRate,SOLO_NUDGE} from './sim.mjs';
+import {bonusText,carryRate,SOLO_NUDGE} from './sim.mjs';
 import {playScene} from './play.mjs';
 import {crew} from './rig.mjs';
 import {catalog} from './props.mjs';
@@ -25,7 +26,7 @@ const arrow=(dx,dz,sign)=>'→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dz,
 const pic=id=>'<img alt="" draggable="false" src="'+thumbs[id]+'">';
 const waiting=new Map();
 // Player and cargo field order must match across the two browsers.
-const roomRevision=11;
+const roomRevision=13;
 globalThis.overpackedLevel=r=>{const job=waiting.get(r.id);if(!job)return;job.loaded=true;job.ok(r)};
 function house(id){
  if(waiting.has(id))return waiting.get(id).job;
@@ -43,6 +44,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
  const unlock=()=>Math.max(history.unlocked,Math.min(routes.length,routes.findIndex((r,i)=>!scores[i])<0?routes.length:routes.findIndex((r,i)=>!scores[i])+1));
  position=Math.max(1,Math.min(position,unlock()));idx=position-1;
  const save=()=>{try{localStorage.setItem(key,JSON.stringify({scores,position,bgm,alternate,controls}))}catch{}};
+ const highest=i=>nextTier(scores[i]||history.best[i+1]);
  const progress=()=>routes.reduce((n,_,i)=>n+(scores[i]?.stars||0),0);
  const sheet=document.createElement('dialog');sheet.id='sheet';document.body.appendChild(sheet);
  const stick=$('#stick'),replace=(q,t)=>{const e=$(q);if(e&&e.textContent!==t)e.textContent=t};
@@ -70,6 +72,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    <div id="swingRail" aria-hidden="true"><i></i></div>
   </div>
   <div id="dashboard">
+   <button type="button" id="closeJob" hidden></button>
    <button id="manifest" aria-haspopup="dialog" aria-label="Nhiệm vụ" aria-keyshortcuts="M" title="Nhiệm vụ (M)">
     <span class="hudName">${icon('list')}<strong>Nhiệm vụ</strong><b id="pct"></b>${icon('forward')}</span>
     <span id="headName"></span>
@@ -272,13 +275,14 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   scene.visible=true;chooseSkin(id);lobby(true);if(!current)load(idx,true)
  }
  function resume(){exitPanel();lobby(false);startedRun=true}
- function depart(index){const task=transit.start(index+1,routes[index].name,audioEnabled()?bgm:0);stateMusic();return task}
- async function load(index=idx,preview=false,kind="",resumeData=null){
+ function depart(index,tier){const task=transit.start(index+1,routes[index].name+(tier>1?' · Lượt '+tier:''),audioEnabled()?bgm:0);stateMusic();return task}
+ async function load(index=idx,preview=false,kind="",resumeData=null,tier=resumeData?.tier||1){
+  $('#closeJob').hidden=true;
   if(index<0||index>=routes.length||kind!=='guest'&&!resumeData&&index>=unlock())return;
   const job=++loadId;
   exitPanel();releaseLevel();const out=loading;out.hidden=false;syncTouch();out.textContent='Đang đến nhà '+pad(index+1)+'…';
   if(preview)transit.stop();
-  const leaving=preview?null:room?.host&&room.trip?room.trip:depart(index);
+  const leaving=preview?null:room?.host&&room.trip?room.trip:depart(index,tier);
   if(room)room.trip=null;
   let r;try{[r]=await Promise.all([house(index+1),leaving])}catch(e){
    if(job===loadId)transit.stop();
@@ -287,6 +291,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   }
   if(job!==loadId)return;
   onTime=null;idx=index;practice=kind==='practice'||kind==='demo';demo=kind==="demo";tick=bank=0;won=wide=false;
+  if(!preview&&!practice&&(!resumeData||resumeData.tier))r=contract(r,tier,duo);
   pool=worldProps();
   current=playScene({scene,prop:pool.prop,actors:[getActor(who),...(duo?[getActor(second)]:[])],sound:id=>{sound(id);if(room?.host&&room.sounds.length<16)room.sounds.push(id)},route:r,assist,theme:themes[r.region]});
   sim=current.sim;out.hidden=true;transit.stop();
@@ -295,9 +300,9 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    else notify('Bản lưu khác bố cục nhà. Bắt đầu lại từ cửa chính.')
   }
   if(!preview){if(!practice&&kind!=='guest'){position=Math.min(index+1,unlock());save()}startedRun=true;sound('pickup')}
-  replace('#headName',(room?.inGame?(room.host?'P1 · ':'P2 · '):'')+pad(r.id)+' · '+r.name);
-  $('#manifestBar').innerHTML=sim.pieces.map(o=>'<span title="'+names[o.id]+'">'+pic(o.id)+'</span>').join('');
-  $('#manifestBar').dataset.extra=sim.pieces.length>7?'+'+(sim.pieces.length-6):'';
+  replace('#headName',(room?.inGame?(room.host?'P1 · ':'P2 · '):'')+pad(r.id)+' · '+r.name+(r.tier>1?' · Lượt '+r.tier:''));
+  $('#manifestBar').innerHTML=sim.required.map(o=>'<span title="'+names[o.id]+'">'+pic(o.id)+'</span>').join('');
+  $('#manifestBar').dataset.extra=sim.required.length>7?'+'+(sim.required.length-6):'';
   timing.hidden=true;
   lobby(preview);draw(0)
   if(preview)opening?.ready()
@@ -310,18 +315,34 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   exitPanel();driving?.freeze(false);
   if(room?.host)room.link.send({k:'roadBack'})
  }
- function arrive(id){
+ function choices(i,tier,paired){
+   const top=highest(i);
+   return '<div class="tierPicker" role="group" aria-label="Chọn lượt chuyển nhà">'+tiers.map(t=>{
+    const r=contract(routes[i],t,paired);
+    return '<button type="button" data-tier="'+t+'" aria-pressed="'+(t===tier)+'" '+(t>top?'disabled':'')+'><b>Lượt '+t+'</b><span>'+r.items.length+' món · '+time(Math.ceil(r.par*(assist?1.65:1)))+'</span><small>'+(t>top?'Xong lượt '+(t-1)+' để mở':r.tierName)+'</small></button>'
+   }).join('')+'</div>'
+ }
+ function bindTiers(change){all('[data-tier]').forEach(b=>b.onclick=()=>change(Number(b.dataset.tier)))}
+ function sideList(r,s=null){
+  if(!r.side)return '<p class="bonus">★ '+bonusText[r.bonus]+'</p>';
+  const marks=s?.rating()||[];
+  const stacked=s?.stacked;
+  return '<div class="stackGoal'+(stacked?' met':'')+'"><b>'+(stacked?'✓ Đã ném chồng':'Ném chồng · Bắt buộc')+'</b><span>'+(stacked?'Giữ chồng hàng đứng vững.':'Ném ít nhất 1 món để nó nằm yên trên món khác trong xe. Đặt bằng tay không tính.')+'</span></div><div class="sideList"><div><b>Thưởng thêm</b><span>Mỗi mục +1 ★</span></div>'+
+   '<div class="'+(marks[3]?'got':'')+'">'+pic('fragile')+'<span>Đặt 3 bình hoa sao vàng lên xe</span><b>'+(s?s.extras+'/3':'')+'</b></div>'+
+   '<div class="'+(marks[4]?'got':'')+'"><i>★</i><span>'+bonusText[r.bonus]+'</span><b>'+(marks[4]?'✓':'')+'</b></div></div>'
+ }
+ function arrive(id,tier=highest(id-1)){
   if(!driving||!routes[id-1])return;
   if(!room||room.host){position=id;save()}
   if(!room){brief(id-1,returnRoad);return}
-  const r=routes[id-1],host=room.host;
-  if(host)room.link.send({k:'door',id,pose:[...driving.pose(),0]});
+  const r=contract(routes[id-1],tier,true),host=room.host;
+  if(host)room.link.send({k:'door',id,tier,pose:[...driving.pose(),0]});
   modal('brief','Nhà '+pad(id)+' · '+r.name,`
    <div class="briefMeta"><b>${areas[r.region]}</b><span>Độ khó ${r.difficulty}/5</span></div>
-   <p>${r.brief}</p><div class="totals">${icon('van')}${r.items.length} món ${icon('time')}${time(r.par)}</div>${goods(r)}
-   <p class="bonus">★ ${bonusText[r.bonus]}</p>
+   ${host?choices(id-1,tier,true):'<p>Lượt '+tier+' · '+r.tierName+'</p>'}
+   <p>${r.brief}</p><div class="totals">${icon('van')}${r.items.length} món ${icon('time')}${time(Math.ceil(r.par*(assist?1.65:1)))}</div>${sideList(r)}${goods(r)}
    ${host?'<button id="depart" class="go">Cùng vào nhà '+pad(id)+'</button>':'<p>Chờ chủ phòng đưa cả hai vào nhà…</p>'}`,host?returnRoad:stopRoom);
-  if(host)click('#depart',()=>{if(!room?.ready)return;$('#depart').disabled=true;room.launch(id-1)});
+  if(host){bindTiers(t=>arrive(id,t));click('#depart',()=>{if(!room?.ready)return;$('#depart').disabled=true;room.launch(id-1,null,false,tier)})}
   else $('#closeSheet').hidden=true
  }
  async function atlas(start=position,allowed=unlock()){
@@ -337,7 +358,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    const send=m=>{if(r&&r===room&&r.ready&&performance.now()-lastSent>43){
      r.link.send(m);lastSent=performance.now()
    }};
-   driving=factory({T,scene,camera,stage,prop:pool.prop,levels:routes,unlocked:allowed,position:start,scores,
+   driving=factory({T,scene,camera,stage,prop:pool.prop,levels:routes.map((base,i)=>contract(base,r?.levels?.[i]||highest(i),!!r||duo)),unlocked:allowed,position:start,scores,
     net:r?(r.host?'host':'guest'):null,onDoor:arrive,onBack:roadBack,startPose:r?null:roadPose,
     onSync:pose=>send({k:'drive',pose}),onMove:(x,z)=>send({k:'wheel',x,z})});
    out.hidden=true
@@ -348,28 +369,31 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    const list=[...new Set(r.items)];
    return '<div class="stock">'+list.map(id=>'<span>'+pic(id)+'<b>'+names[id]+'</b><i>×'+r.items.filter(i=>i===id).length+'</i></span>').join('')+'</div>'
  }
- function brief(i,back=exitPanel){
+ function brief(i,back=exitPanel,tier=highest(i)){
   if(i<0||i>=unlock())return;
-  const r=routes[i],best=scores[i],items=duo?r.items:r.items.filter(id=>shapes[id][0]<=.7);
-  const par=Math.ceil(r.par*(.3+.7*items.length/r.items.length)*(assist?1.65:1));
+  const r=contract(routes[i],tier,duo),best=bestAt(scores[i],tier),items=r.items;
+  const par=Math.ceil(r.par*(assist?1.65:1));
   modal('brief','Nhà '+pad(i+1)+' · '+r.name,`
   <div class="briefMeta"><b>${areas[r.region]}</b><span>Độ khó ${r.difficulty}/5</span></div>
+  ${choices(i,tier,duo)}
   <p>${r.brief}</p>
-  <div class="totals">${icon('van')}${items.length} món ${icon('time')}${time(par)} <b>${best?'★ '+best.stars+'/5':''}</b></div>
-  <p>${duo?'Chuyển tất cả đồ có sao. Cùng nắm hai đầu đồ nặng.':'Chỉ chuyển đồ có sao xanh. Đồ nặng ở lại làm vật cản.'}</p>
-  ${goods({items})}<p class="bonus">★ ${bonusText[r.bonus]||''}</p>
-  ${items.includes('fragile')?'<p><b>Bình gốm</b> · Vỡ sau ba va chạm hoặc một cú ném. Bê hẳn lên sàn gỗ rồi đặt bằng E hoặc O.</p>':''}
+  <div class="totals">${icon('van')}${items.length} món ${icon('time')}${time(par)} <b>${best?'★ '+best.stars+'/5 · '+time(best.time):''}</b></div>
+  <p>${duo?'Chuyển đồ sao xanh và tím. Cùng nắm hai đầu đồ nặng.':'Chỉ chuyển đồ có sao xanh. Đồ nặng ở lại làm vật cản.'}</p>
+  ${sideList(r)}
+  <p>Đặt nhẹ bình trên sàn xe. Bình vỡ nếu bị ném hoặc va đập ba lần.</p>
+  <details class="inventory" ${tier===1?'open':''}><summary>Hàng bắt buộc · ${items.length} món</summary>${goods({items})}</details>
   <div class="options"><button id="soloBtn" class="outline ${!duo?'marked':''}">Chơi đơn</button><button id="duoBtn" class="outline ${duo?'marked':''}">Chơi đôi · Cùng máy</button></div>
   <button id="netHouse" class="outline">Hai thiết bị · Dùng mã phòng</button>
   <div class="assign">${duo?'P1 · WASD, E, F, Q, Space':'Chọn nhân vật'}</div>${faceBar('pfirst',who)}
   ${duo?'<div class="assign">P2 · Phím mũi tên, O, P, U, I</div>'+faceBar('psecond',second):''}
   <button class="go" id="depart">${icon('van')} Vào nhà ${pad(i+1)}</button>`,back);
-  const redraw=()=>brief(i,back);
-  click('#netHouse',()=>roomMenu(i));
+  const redraw=()=>brief(i,back,tier);
+  bindTiers(t=>brief(i,back,t));
+  click('#netHouse',()=>roomMenu(i,'',tier));
   click('#soloBtn',()=>{duo=false;redraw()});click('#duoBtn',()=>{duo=true;if(who===second)second=who==='ppa'?'tbv':'ppa';redraw()});
   all('[data-pfirst]').forEach(b=>b.onclick=()=>{selectSkin(b.dataset.pfirst);redraw()});
   all('[data-psecond]').forEach(b=>b.onclick=()=>{if(who===b.dataset.psecond)selectSkin(second);second=b.dataset.psecond;redraw()});
-  click('#depart',()=>load(i))
+  click('#depart',()=>load(i,false,'',null,tier))
  }
  function guide(back=exitPanel){
   modal('guide','Sổ tay chuyển nhà',`
@@ -387,6 +411,9 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   <p><b>06 · Đồ đặc biệt.</b> Đặt nhẹ bình gốm vì bình vỡ sau ba va chạm hoặc một cú ném. Kéo đồ điện đến khi phích cắm bật ra. Tháo bồn cầu làm nước phun lên. Có thể ném đồ nhỏ qua kính để mở lối.</p>
   <p><b>07 · Cửa hẹp.</b> Xoay đồ trước khi qua cửa. Ném kiện vừa khung qua cửa sổ để phá kính. Đưa giường qua cửa lớn. Với cửa bàn đạp, đứng giữ nút cho bạn đi qua. Chơi đơn có thể đứng trên nút để ném hàng rồi đi vòng lấy.</p>
   <p><b>08 · Coi chừng dấu !</b> Chó và mèo đuổi theo bạn ở mọi nơi ngoài nhà, kể cả đường và dốc xe. Nhảy né hoặc chạy vào nhà. Khi tất cả đã vào trong, chúng quay về chỗ cũ. Nếu bị tóm, bạn đi chậm tới khi vòng cam biến mất. Dấu ! cũng báo thanh chắn đang di chuyển gần bạn.</p>
+  <p><b>09 · Chơi lại.</b> Hoàn thành mỗi lượt để mở lượt tiếp theo ngay tại nhà đó. Lượt sau có thêm đồ và thêm thời gian. Bạn vẫn có thể chọn lại lượt cũ.</p>
+  <p><b>10 · Điểm thưởng.</b> Giao đủ hàng, có ít nhất một món ném nằm trên món khác và đạt hai mốc thời gian để nhận đủ 3 sao chính. Mỗi nhiệm vụ phụ thêm 1 sao. Sao vàng đánh dấu bình hoa tùy chọn. Khi đủ hàng, bạn có thể chốt đơn hoặc tiếp tục tìm bình. Mốc thời gian được giữ miễn là hàng bắt buộc còn nằm chắc trên xe.</p>
+  <p><b>11 · Va chạm.</b> Vả khi tay trống để đẩy đồ nhẹ. Màn hình có thể đổ úp. Đặt đồ lớn dưới, đồ nhỏ sát tâm để chồng hàng đứng vững.</p>
   <p>V đổi góc nhìn · R chơi lại · Esc tạm dừng. Điện thoại dùng cần ảo và nút trên màn hình.</p>
   <button id="backGuide" class="go">Đã hiểu</button>`,back);click('#backGuide',back)
  }
@@ -458,9 +485,14 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    if(r.inGame||driving){loadId++;startedRun=false;$('#loadArea').hidden=true;duo=false;assist=r.oldAssist;menu();load(Math.min(unlock(),position)-1,true)}
    else exitPanel()
  }
- function roomMenu(i=Math.min(position,unlock())-1,error=''){
+ function roomMenu(i=Math.min(position,unlock())-1,error='',tier=highest(i)){
    history=loadHistory();
-   const resume=history.resume,summary=resume?'Nhà '+pad(resume.id)+' · '+resume.count+'/'+resume.total+' món · '+time(resume.elapsed):'';
+   const resume=history.resume,omit=resume?.tier?3:0;
+   const summary=resume?'Nhà '+pad(resume.id)+' · Lượt '+(resume.tier||1)+' · '+(resume.count-(omit?resume.pieces.slice(-omit).filter(row=>row[5]&1).length:0))+'/'+(resume.total-omit)+' món · '+time(resume.readyAt||resume.elapsed):'';
+   const options=routes.slice(0,unlock()).flatMap((base,j)=>tiers.slice(0,highest(j)).map(t=>{
+     const r=contract(base,t,true);
+     return '<option value="'+(j+routes.length*(t-1))+'" '+(j===i&&t===tier?'selected':'')+'>'+pad(j+1)+' · '+r.name+' · Lượt '+t+' · '+r.items.length+' món</option>'
+   })).join('');
    const finished=Object.entries(history.best);
    const cancel=()=>driving?returnRoad():exitPanel();
    const notice=lan?'Cả hai máy cùng Wi-Fi, mở cùng địa chỉ có đuôi ?lan=1.':'Khi tạo hoặc vào phòng, game dùng PeerJS và STUN qua Internet để kết nối trực tiếp. Chỉ chia sẻ mã với bạn cùng chơi.';
@@ -468,7 +500,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    <p class="netBadge">${icon('users')} ${lan?'Cùng Wi-Fi · LAN':'Kết nối trực tiếp · Internet'}</p>
    <p class="netMessage" id="netIssue" role="alert" hidden></p>
    <label for="selectHouse" class="netLabel">Chủ phòng chọn điểm bắt đầu</label>
-   <select id="selectHouse"><option value="-2">Cùng lái xe qua khu phố 3D</option>${resume?'<option value="-1">Chơi tiếp · '+summary+'</option>':''}${routes.slice(0,unlock()).map((r,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+pad(j+1)+' · '+r.name+' · '+r.items.length+' món</option>').join('')}</select>
+   <select id="selectHouse"><option value="-2">Cùng lái xe qua khu phố 3D</option>${resume?'<option value="-1">Chơi tiếp · '+summary+'</option>':''}${options}</select>
    ${resume?'<p class="netNote">Lượt gần nhất · '+summary+'</p><div class="options"><button class="outline" id="useSave">Dùng bản lưu</button><button class="outline" id="sameSave">Chơi tiếp · Cùng máy</button></div>':''}
    <button class="go" id="createRoom">${icon('plus')} Tạo phòng · P1</button>
    <div class="orLine">Hoặc nhập mã của bạn cùng chơi</div>
@@ -487,22 +519,22 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    click('#createRoom',()=>{
     const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
     const selection=Number($('#selectHouse').value);
-    connect(true,code,selection===-1?resume.id-1:selection===-2?Math.min(position,unlock())-1:selection,selection===-1?resume:null,selection===-2)
+    connect(true,code,selection===-1?resume.id-1:selection===-2?Math.min(position,unlock())-1:selection%routes.length,selection===-1?resume:null,selection===-2,selection===-1?resume.tier||1:selection<0?1:1+Math.floor(selection/routes.length))
    })
  }
- function connect(host,code,index,carry=null,road=false){
+ function connect(host,code,index,carry=null,road=false,tier=1){
    const r=room={host,code,index,carry,road,inGame:false,ready:false,oldAssist:assist,remote:[0,0],sounds:[],lastSend:0,stamp:0};
    modal('brief',host?'Mời bạn cùng chuyển nhà':'Đang vào phòng',
-    '<div class="netBadge">'+icon('users')+(host?'P1 · Nhà '+pad(index+1)+' · '+routes[index].name:'P2 · Khách')+'</div><p class="netNote">'+(host?'Gửi mã này cho bạn chơi. Khi bạn vào phòng, cả hai sẽ cùng bắt đầu.':'Mã phòng của bạn')+'</p><div id="roomCode">'+code+'</div><p id="connText" role="status">Đang tạo kết nối…</p><button class="outline" id="cancelLink">Hủy</button>',stopRoom);
+    '<div class="netBadge">'+icon('users')+(host?'P1 · Nhà '+pad(index+1)+' · '+routes[index].name+' · Lượt '+tier:'P2 · Khách')+'</div><p class="netNote">'+(host?'Gửi mã này cho bạn chơi. Khi bạn vào phòng, cả hai sẽ cùng bắt đầu.':'Mã phòng của bạn')+'</p><div id="roomCode">'+code+'</div><p id="connText" role="status">Đang tạo kết nối…</p><button class="outline" id="cancelLink">Hủy</button>',stopRoom);
    click('#cancelLink',stopRoom);
    if(host&&road)replace('.netBadge','P1 · Cùng lái xe qua khu phố 3D');
-   r.launch=(id,data=null,map=false)=>{
+   r.launch=(id,data=null,map=false,chosen=1)=>{
      if(!host||r!==room)return;
      if(data){[who,second]=data.skins;assist=data.assist}
      if(second===who)second=who==='ppa'?'tbv':'ppa';
-     if(!map){exitPanel();driving?.freeze(true);r.trip=depart(id)}
-     r.index=id;r.carry=data;r.road=map;r.ready=false;r.remote=[0,0];
-     r.link.send({k:'begin',rev:roomRevision,id,a:who,b:second,assist,carry:data,road:map,allowed:unlock()})
+     if(!map){exitPanel();driving?.freeze(true);r.trip=depart(id,chosen)}
+     r.index=id;r.tier=chosen;r.levels=routes.map((_,i)=>highest(i));r.carry=data;r.road=map;r.ready=false;r.remote=[0,0];
+     r.link.send({k:'begin',rev:roomRevision,id,tier:chosen,levels:r.levels,a:who,b:second,assist,carry:data,road:map,allowed:unlock()})
    };
    function disconnected(msg){
     if(room!==r)return;
@@ -515,18 +547,18 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
      disconnected('Hai máy khác phiên bản. Hãy tải lại game trên cả hai máy rồi tạo phòng mới.');return
     }
     if(m.k==='begin'&&!host){
-     if(!Number.isInteger(m.id)||!routes[m.id]||!crew.some(c=>c.id===m.a)||!crew.some(c=>c.id===m.b)||m.a===m.b){disconnected('Hai máy cần mở cùng phiên bản game.');return}
-     if(m.carry&&(!validCheckpoint(m.carry)||m.carry.id!==m.id+1)){disconnected('Không đọc được bản lưu của chủ phòng.');return}
-     r.ready=false;r.inGame=true;r.index=m.id;r.road=!!m.road;duo=true;assist=!!m.assist;who=m.a;second=m.b;
+     if(!tiers.includes(m.tier)||!Number.isInteger(m.id)||!routes[m.id]||!crew.some(c=>c.id===m.a)||!crew.some(c=>c.id===m.b)||m.a===m.b){disconnected('Hai máy cần mở cùng phiên bản game.');return}
+     if(m.carry&&(!validCheckpoint(m.carry)||m.carry.id!==m.id+1||(m.carry.tier||1)!==m.tier)){disconnected('Không đọc được bản lưu của chủ phòng.');return}
+     r.ready=false;r.inGame=true;r.index=m.id;r.levels=Array.isArray(m.levels)?m.levels.map(x=>tiers.includes(x)?x:1):null;r.road=!!m.road;duo=true;assist=!!m.assist;who=m.a;second=m.b;
      if(r.road)await atlas(m.id+1,Math.min(10,Math.max(1,Number(m.allowed)||1)));
-     else await load(m.id,false,'guest',m.carry);
+     else await load(m.id,false,'guest',m.carry,m.tier);
      if(room===r){r.ready=true;r.link.send({k:'ready',rev:roomRevision})}
      return
     }
     if(m.k==='ready'&&host&&!r.ready){
      r.inGame=true;duo=true;
      if(r.road)await atlas(r.index+1);
-     else await load(r.index,false,'',r.carry);
+     else await load(r.index,false,'',r.carry,r.tier);
      if(room===r){r.ready=true;r.lastSend=0}
      return
     }
@@ -537,7 +569,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
      }
      if(!host){
       if(m.k==='drive'&&!screen)driving.sync(m.pose);
-      if(m.k==='door'&&Number.isInteger(m.id)&&routes[m.id-1]){driving.sync(m.pose);driving.draw(0);arrive(m.id)}
+      if(m.k==='door'&&Number.isInteger(m.id)&&routes[m.id-1]&&tiers.includes(m.tier)){driving.sync(m.pose);driving.draw(0);arrive(m.id,m.tier)}
       if(m.k==='roadBack')returnRoad()
      }
      return
@@ -566,7 +598,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
     onOpen:()=>{
      if(room!==r)return;
      document.body.classList.add('paired');
-     if(host)r.launch(index,carry,road)
+     if(host)r.launch(index,carry,road,tier)
     }
    })
  }
@@ -625,22 +657,28 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
     ${sim.players.length===2?'<div class="assign">Người 2</div>'+faceBar('two',second):''}
    </details>`);
    bindPauseSound();
-   click('#resume',exitPanel);click('#retry',()=>load(idx,false,demo?'demo':practice?'practice':''));click('#toMap',atlas);click('#toMenu',menu);click('#help',()=>guide(pause));click('#prefs',()=>prefs(pause));
+   click('#resume',exitPanel);click('#retry',()=>load(idx,false,demo?'demo':practice?'practice':'',null,sim.route.tier||1));click('#toMap',atlas);click('#toMenu',menu);click('#help',()=>guide(pause));click('#prefs',()=>prefs(pause));
    all('[data-one]').forEach(b=>b.onclick=()=>{selectSkin(b.dataset.one);exitPanel()});
    all('[data-two]').forEach(b=>b.onclick=()=>{if(b.dataset.two===who)selectSkin(second);second=b.dataset.two;chooseSkin(who);exitPanel()})
  }
  function result(){
-  const flags=sim.rating(),n=flags.filter(Boolean).length,r=routes[idx],best=scores[idx]||{};
-  if(!practice&&sim.players.length===2)history=recordWin(idx+1,n,sim.elapsed);
-  if(!practice){scores[idx]={stars:Math.max(n,best.stars||0),time:Math.min(sim.elapsed,best.time||Infinity)};position=idx+1;save()}
+  const flags=sim.rating(),n=flags.filter(Boolean).length,r=sim.route,tier=r.tier||1,paired=sim.players.length===2;
+  const harder=!practice&&tier<3?contract(routes[idx],tier+1,paired):null;
+  if(!practice&&sim.players.length===2)history=recordWin(idx+1,n,sim.jobTime);
+  if(!practice){scores[idx]=win(scores[idx],tier,n,sim.jobTime);position=idx+1;save()}
   startedRun=false;
   modal('result',practice?'Đã xong lượt '+(demo?'chơi mẫu':'tập') : n===5?'Trọn vẹn năm sao!':'Đã chất đủ hàng!',`
    <div class="sum"><div class="starsEarned">${flags.map((_,i)=>'<i style="--n:'+i+'" class="'+(i<n?'earned':'')+'">★</i>').join('')}</div>
-   <b>${r.name} · ${time(sim.elapsed)}</b><small>${practice?'Lượt này không lưu sao':idx===routes.length-1?'Hoàn thành cả khu phố!':'Đã mở nhà '+pad(idx+2)+' · '+routes[idx+1].name}</small></div>
+   <b>${r.name} · Lượt ${tier} · ${time(sim.jobTime)}</b><small>${practice?'Lượt này không lưu sao':tier>1?'Đã lưu thành tích lượt '+tier:idx===routes.length-1?'Hoàn thành cả khu phố!':'Đã mở nhà '+pad(idx+2)+' · '+routes[idx+1].name}</small></div>
    <div class="finishPercent">100% hàng trên xe · ${onTime??100}% trong ${time(sim.par)}</div>
-   <div class="tally">${['Đã xếp đủ '+sim.pieces.length+' món','Xong trong '+time(sim.par*1.65),'Mốc nhanh '+time(sim.par),'Bảo quản hàng nguyên vẹn',bonusText[r.bonus]].map((t,i)=>'<div class="'+(flags[i]?'ok':'')+'">'+(flags[i]?'★ ':'☆ ')+t+'</div>').join('')}</div>
+   <div class="tally">${['Đã xếp đủ '+sim.required.length+' món'+(r.stackThrow?' và ném chồng':''),'Xong trong '+time(sim.par*1.65),'Mốc nhanh '+time(sim.par),r.side?'Bình hoa sao vàng · '+sim.extras+'/'+r.side:'Bảo quản hàng nguyên vẹn',bonusText[r.bonus]].map((t,i)=>'<div class="'+(flags[i]?'ok':'')+'">'+(flags[i]?'★ ':'☆ ')+t+'</div>').join('')}</div>
+   ${harder?'<button class="go" id="harder">Lượt '+(tier+1)+' · '+harder.items.length+' món · '+time(Math.ceil(harder.par*(assist?1.65:1)))+'</button>':''}
    <div class="options"><button class="outline" id="again">Chơi lại</button><button class="outline" id="endMenu">Menu chính</button></div><button class="go" id="next">${practice?'Nhận nhiệm vụ đầu':'Lên xe về khu phố'} ${icon('next')}</button>`,
    menu);
+  if(harder){
+    if(room&&!room.host)$('#harder').remove();
+    else click('#harder',()=>{if(room){if(room.ready)room.launch(idx,null,false,tier+1)}else brief(idx,menu,tier+1)})
+  }
   if(room){
     $('#again').remove();
     if(room.host){
@@ -653,7 +691,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
     if(detail)detail.textContent='Chơi đôi · '+(room.host?'Chủ phòng':'Khách')+' · Hoàn thành!';
     return
   }
-  click('#again',()=>load(idx,false,practice?'practice':''));click('#endMenu',menu);click('#next',()=>{menu();if(practice)brief(0);else atlas()})
+  click('#again',()=>load(idx,false,practice?'practice':'',null,sim.route.tier||1));click('#endMenu',menu);click('#next',()=>{menu();if(practice)brief(0);else atlas()})
  }
  function mission(send=true){
   if(!sim||sim.finished||home||!scene.visible||screen||transit.visible)return;
@@ -662,9 +700,9 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    if(send)room.link.send({k:'pause',mission:true})
   }
   const close=()=>{if(room)room.link.send({k:'resume'});exitPanel()};
-  const r=routes[idx],total=sim.pieces.length;
+  const r=sim.route,total=sim.required.length;
   const groups=new Map();
-  for(const o of sim.pieces){
+  for(const o of sim.required){
    if(!groups.has(o.id))groups.set(o.id,{id:o.id,total:0,sent:0,held:false});
    const g=groups.get(o.id);g.total++;
    if(o.delivered)g.sent++;else if(o.owner)g.held=true
@@ -673,16 +711,17 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    const done=g.sent===g.total;
    return '<li class="'+(done?'sent':g.held?'carried':'')+'">'+pic(g.id)+'<span>'+names[g.id]+(g.held?'<small>Đang bê</small>':'')+'</span><b>'+(done?icon('check'):'')+g.sent+'/'+g.total+'</b></li>'
   }).join('');
-  modal('mission','Nhiệm vụ · Nhà '+pad(idx+1),`
-   <div class="missionHeading"><strong>${r.name}</strong><b>${Math.round(100*sim.count/total)}%</b></div>
-   <div class="missionStats"><span>${icon('van')} Đã xếp ${sim.count}/${total} món</span><span>${icon('time')} ${time(sim.elapsed)} / ${time(sim.par)}</span></div>
-   <progress value="${sim.count}" max="${total}" aria-label="Số món đã xếp"></progress>
+  modal('mission','Nhiệm vụ · Nhà '+pad(idx+1)+(r.tier>1?' · Lượt '+r.tier:''),`
+   <div class="missionHeading"><strong>${r.name}</strong><b>${Math.round(100*sim.sent/total)}%</b></div>
+   <div class="missionStats"><span>${icon('van')} Đã xếp ${sim.sent}/${total} món</span><span>${icon('time')} ${time(sim.jobTime)} / ${time(sim.par)}</span></div>
+   <progress value="${sim.sent}" max="${total}" aria-label="Số món đã xếp"></progress>
    <p class="missionBrief">${r.brief}</p>
-   <p class="missionBonus"><b>★</b> ${bonusText[r.bonus]}</p>
+   ${sideList(r,sim)}
    <ul class="cargoRows">${rows}</ul>
    <div class="missionFooter"><button id="returnGame" class="go">${icon('play')} ${demo?'Xem tiếp':'Chơi tiếp'}</button></div>`,close);
   click('#returnGame',close)
  }
+ click('#closeJob',()=>{if(active()&&sim.readyAt&&(!room||room.host))sim.closeJob()});
  click('#pauseGame',pause);click('#manifest',()=>mission());
  click('#goNow',()=>{if(startedRun&&sim&&!sim.finished){duo=sim.players.length>1;resume()}else atlas()});
  click('#townMap',atlas);click('#learn',practiceMenu);
@@ -767,7 +806,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   if(code==='M'&&!e.repeat){e.preventDefault();mission();return}
   if(code==='V'&&!e.repeat){wide=!wide;return}
   if(demo)return;
-  if(code==='R'&&!room&&!e.repeat){load(idx,false,practice?'practice':'');return}
+  if(code==='R'&&!room&&!e.repeat){load(idx,false,practice?'practice':'',null,sim.route.tier||1);return}
   const row=input.find(h=>h[2]===code||(duo&&!room&&h[3]===code));
   if(row||code.startsWith('Arrow')||['W','A','S','D'].includes(code))e.preventDefault();
   if(e.repeat||buttonKeys.has(code))return;buttonKeys.add(code);if(row)action(row[0],Number(row[3]===code))
@@ -877,13 +916,20 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   if(sim.finished&&!joystick.hidden)syncTouch();
   if(sim.finished&&sim.finishAge>1.72&&!won){won=true;result();return}
   const me=guest?1:0,p=sim.players[me],h=p.hold,candidate=sim.handTarget(me),hit=candidate?.human?null:candidate,f=sim.sceneryNear(p),partner=sim.players[1-me];
-  replace('#countGoods',sim.count+' / '+sim.pieces.length);replace('#timer',time(sim.elapsed));
-  const done=sim.count/sim.pieces.length;
-  if(onTime===null&&sim.elapsed>=sim.par)onTime=Math.round(100*done);
+  replace('#countGoods',sim.sent+' / '+sim.required.length);replace('#timer',time(sim.jobTime));
+  const closeJob=$('#closeJob');
+  closeJob.hidden=!sim.readyAt||sim.finished;
+  if(!closeJob.hidden){
+   closeJob.disabled=guest;replace('#closeJob',(guest?'Chờ chủ phòng chốt':'Chốt đơn')+' · '+(1+sim.rating().slice(1).filter(Boolean).length)+' ★  ·  '+sim.extras+'/3 bình')
+  }
+  const needsStack=sim.route.stackThrow&&!sim.finished&&!sim.readyAt&&sim.sent===sim.required.length&&!sim.stacked;
+  if(needsStack){closeJob.hidden=false;closeJob.disabled=true;replace('#closeJob','Còn thiếu cú ném chồng')}
+  const done=sim.sent/sim.required.length;
+  if(onTime===null&&sim.jobTime>=sim.par)onTime=Math.round(100*done);
   replace('#pct',Math.round(done*100)+'%');replace('#par','/ '+time(sim.par));
   $('#jobFill').style.transform='scaleX('+done+')';
-  $('#timeFill').style.left=Math.min(99.5,sim.elapsed/sim.par*100)+'%';
-  $('#timer').classList.toggle('late',sim.elapsed>sim.par);
+  $('#timeFill').style.left=Math.min(99.5,sim.jobTime/sim.par*100)+'%';
+  $('#timer').classList.toggle('late',sim.jobTime>sim.par);
   const viewToggle=$('#wide');
   if(viewToggle.getAttribute('aria-pressed')!==String(wide)||!viewToggle.dataset.ready){
    viewToggle.dataset.ready='1';
@@ -910,12 +956,13 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   const gentle=sim.players.find(v=>!otherDevice(v.i)&&v.hold&&sim.canPlace(v.i));
   const nearby=sim.players.find(v=>!otherDevice(v.i)&&v.hold&&sim.inRange(v.i));
   let hint=sim.finished?'Đủ hàng, lên đường thôi!':h?.plug?.state==='taut'?'Dây căng! Giữ hướng kéo…':sim.ttl>0?sim.toast:
+    h?.optional?(gentle?'Đặt nhẹ bình hoa · '+finishKey(gentle.i,'grab'):'Bình hoa thưởng · Đặt nhẹ, đừng ném'):
     thrower?(aligned?'Đúng hướng xe':'Ngắm bằng '+(touchControls.matches?'cần ảo':'phím đi'))+' · '+finishKey(thrower.i,'context')+' để ném':
     gentle?'Đã lên sàn gỗ · '+finishKey(gentle.i,'grab')+' để đặt nhẹ':
     h?.id==='bed'?'Cùng đưa giường qua cửa rộng lên sàn gỗ của xe':h?.plug?.state==='connected'?'Kéo để giật dây ra':
     nearby?beginVerb('context')+keyName(nearby.i,'context')+(held('context')?' để ngắm':' để ném ngay')+' hoặc bê lên sàn gỗ':
-    h?'Đưa '+names[h.id].toLowerCase()+' ra xe bên phải':hit?'Nắm '+names[hit.id].toLowerCase()+(hit.large?' · Mỗi người một đầu':''):sim.retrievable(me)?'Nắm món trên cùng để xếp lại':
-    f?.id==='glass'?'Ném đồ nhỏ qua kính':f?.breakable?'Dùng Vả để phá vật cản':sim.devices.some(d=>d.type==='gate'&&d.pressed)?'Đứng trên nút để mở cửa · Ném đồ qua':duo?'Tìm món có sao xanh lá hoặc tím':'Tìm món có sao xanh lá';
+    h?'Đưa '+names[h.id].toLowerCase()+' ra xe bên phải':hit?.optional?'Nắm bình hoa thưởng · '+sim.extras+'/3':hit?'Nắm '+names[hit.id].toLowerCase()+(hit.large?' · Mỗi người một đầu':''):sim.retrievable(me)?'Nắm món trên cùng để xếp lại':
+    sim.readyAt?'Đủ hàng · Có thể chốt đơn hoặc làm tiếp nhiệm vụ phụ':f?.id==='glass'?'Ném đồ nhỏ qua kính':f?.breakable?'Dùng Vả để phá vật cản':sim.devices.some(d=>d.type==='gate'&&d.pressed)?'Đứng trên nút để mở cửa · Ném đồ qua':duo?'Tìm món có sao xanh lá hoặc tím':'Tìm món có sao xanh lá';
   const heavy=sim.players.find(v=>v.hold?.large||v.hold?.mate)?.hold;
   if(heavy&&!heavy.mate){
    const holder=heavy.owner.i,other=1-holder;
@@ -946,9 +993,10 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
    else if(hugging)hint='Ôm đồng đội · Đổi hướng để kéo nhau';
    hint='Chơi mẫu   /   '+hint
   }
+  if(needsStack&&!sim.swing&&!sim.finished)hint='Nắm lại món nhẹ ở lớp trên, lùi xuống dốc rồi ném lên món khác';
   replace('#tips',hint);
   const bar=$('#manifestBar');
-  for(const [i,o] of sim.pieces.entries()){
+  for(const [i,o] of sim.required.entries()){
    const style=o.delivered?'loaded':o.owner?'held':'';
    if(bar.children[i].className!==style)bar.children[i].className=style
   }

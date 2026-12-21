@@ -10,10 +10,10 @@
     "three": "^0.188.0"
   },
   "name": "overpacked",
-  "version": "12.1.0",
+  "version": "13.0.0",
   "private": true,
   "scripts": {
-    "test": "node test-truck.mjs && node test-swing.mjs && node test-turn.mjs && node test-spin.mjs && node test-grip.mjs && node test-speed.mjs && node test-replay.mjs && node test-piles.mjs && node test-diagonal-pile.mjs && node yard-check.mjs && node capacity.mjs && node neighborhoods.mjs --check-doors && node clearance.mjs && node test-pets.mjs && node test-history.mjs",
+    "test": "node test-truck.mjs && node test-swing.mjs && node test-turn.mjs && node test-spin.mjs && node test-grip.mjs && node test-speed.mjs && node test-replay.mjs && node test-piles.mjs && node test-diagonal-pile.mjs && node yard-check.mjs && node capacity.mjs && node neighborhoods.mjs --check-doors && node clearance.mjs && node test-pets.mjs && node test-history.mjs && node test-rounds.mjs && node test-impact.mjs && node test-support.mjs",
     "lan": "node lan.mjs",
     "demo": "node tour.mjs",
     "build": "node build.mjs Overpacked.html",

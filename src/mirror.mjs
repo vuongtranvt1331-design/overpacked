@@ -1,10 +1,11 @@
+import {setTip} from './sim.mjs';
 import {orient} from './footprint.mjs';
 // The room creator owns one physics simulation. Only controls travel back.
 // Fixed field lists keep WebRTC frames small and exclude all engine references.
 const fields=s=>s.split(' ');
 const hero=fields('x z y walk walking phase look yaw aim turning hug reaching straining air gripSide stun slow throwFlash throwYaw throwX throwY throwZ');
-const body=fields('x y z hx hz rot pitch roll spin vx vy vz age detached lifting shot inBay delivered loaded rest strikes shattered shatterSeq respawn');
-const frame=fields('seq count elapsed started finished finishAge toast ttl par');
+const body=fields('x y z hx hz rot tip pitch roll spin vx vy vz age detached lifting shot inBay delivered wasThrown loaded rest strikes shattered shatterSeq respawn');
+const frame=fields('seq count elapsed readyAt started finished finishAge toast ttl par');
 const prop=fields('x z open pressed');
 const critter=fields('x z yaw running resting time mode stage');
 const pendulum=fields('first need active wave sign dx dz until');
@@ -19,7 +20,7 @@ export function snapshot(s,sounds){
   p:s.players.map(p=>[encode(p,hero),ref(p.hold),p.anim?[p.anim.id,p.anim.t,p.anim.dt]:null]),
   o:s.pieces.map(b=>[encode(b,body),ref(b.owner),ref(b.mate),b.plug?encode(b.plug,cable):null,!!b.target]),
   d:s.devices.map(d=>encode(d,prop)),f:s.fixtures.map(f=>+!!f.broken),pet:s.pet?encode(s.pet,critter):null,
-  swing:s.swing?[ref(s.swing.piece),encode(s.swing,pendulum)]:null,stars:s.finished?s.rating():null}
+  swing:s.swing?[ref(s.swing.piece),encode(s.swing,pendulum)]:null,stars:s.rating()}
 }
 export function mirror(s,m,sound){
  if(!Array.isArray(m.s)||m.p?.length!==2||m.o?.length!==s.pieces.length||m.f?.length!==s.fixtures.length||m.d?.length!==s.devices.length)return;
@@ -31,7 +32,7 @@ export function mirror(s,m,sound){
  }
  for(const o of s.pieces){
    const [v,owner,mate,wire,flying]=m.o[o.i];
-   read(o,body,v);orient(o,o.rot||0);o.owner=s.players[owner]||null;o.mate=s.players[mate]||null;
+   read(o,body,v);orient(o,o.rot||0);setTip(o,o.tip||0);o.owner=s.players[owner]||null;o.mate=s.players[mate]||null;
    if(o.plug&&wire)read(o.plug,cable,wire);
    o.target=flying?{launchers:[o.owner]}:null
  }

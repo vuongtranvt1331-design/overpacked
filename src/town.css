@@ -462,3 +462,36 @@ body.onRoad :is(#splash,#dashboard,#manifestBar,#keytips,#tips,#joystick,#vanBea
  #district button{min-height:38px;min-width:40px;border-radius:12px}
  #directions{bottom:max(10px,env(safe-area-inset-bottom));font-size:11px;padding:7px 11px;white-space:normal;max-width:53%}
 }
+
+/* Repeat deliveries and optional contracts */
+#sheet .tierPicker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 9px}
+#sheet .tierPicker button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:8px 2px;color:#164059;background:#eef6fb;border:2px solid #d6e0ea;border-radius:14px;box-shadow:none;line-height:1.45}
+#sheet .tierPicker button[aria-pressed=true]{background:#173b56;color:white;border-color:#173b56;box-shadow:0 3px 0 #ffa91c}
+#sheet .tierPicker button[aria-pressed=true] small{color:#ffdb75}
+#sheet .tierPicker button:disabled{background:#f2f2f3;color:#53677c;border-style:dashed;opacity:1;cursor:default}
+#sheet .tierPicker b{font-size:14px}
+#sheet .tierPicker span{font-size:12px;font-weight:700}
+#sheet .tierPicker small{font-size:10px;font-weight:600}
+#sheet .inventory{margin:10px 0 15px;color:#183d59}
+#sheet .inventory summary{font-size:13px;font-weight:800;cursor:pointer}
+#sheet .sideList{padding:8px 12px 9px;background:#fff3d2;border:1px solid #f5dc9a;color:#70420c;border-radius:14px;font-size:13px;line-height:1.4;font-weight:600;margin:9px 0}
+#sheet .sideList div{display:flex;align-items:center;gap:7px;min-height:25px}
+#sheet .sideList div:first-child{justify-content:space-between;color:#85430f;font-size:12px;border-bottom:1px solid #efce8b;margin-bottom:4px}
+#sheet .sideList div.got{color:#00694b}
+#sheet .sideList img,#sheet .sideList i{width:24px;height:24px;object-fit:contain;font-size:18px;text-align:center;font-style:normal;color:#dc8500;flex-shrink:0}
+#sheet .sideList span+b{margin-left:auto}
+#dashboard #closeJob{pointer-events:auto;position:absolute;left:50%;top:0;transform:translateX(-50%);width:auto;white-space:nowrap;min-height:46px;border:2px solid #173351;background:linear-gradient(#fff195,#ffbc32);box-shadow:0 3px #11314b6e;color:#13314c;font-size:14px;padding:7px 15px;font-weight:800;border-radius:16px}
+#dashboard #closeJob[hidden]{display:none}
+#dashboard #closeJob:active{transform:translate(-50%,2px)}
+@media(max-height:520px){
+ #sheet .sideList{font-size:11px;padding:5px 9px}
+ #sheet .tierPicker button{padding:5px 0}
+ #dashboard #closeJob{left:calc((100% - 138px)/2);font-size:12px;padding:4px 9px;min-height:44px}
+}
+@media(max-width:500px){#sheet .tierPicker small{font-size:9px}#sheet .tierPicker span{font-size:10px}#dashboard #closeJob{left:54px;transform:none;font-size:11px;padding:3px}}
+
+#sheet .stackGoal{display:grid;gap:2px;border-radius:13px;padding:8px 12px;background:#e2f2ff;border:1px solid #b6d9f2;font-size:12px;font-weight:600;color:#164464;line-height:1.45}
+#sheet .stackGoal b{font-size:13px}
+#sheet .stackGoal.met{background:#d1f8e4;color:#065944;border-color:#8edcba}
+#dashboard #closeJob:disabled{opacity:1;pointer-events:none}
+@media(max-height:520px){#sheet .stackGoal{font-size:11px;padding:5px 9px}#sheet .stackGoal b{font-size:12px}}

@@ -229,7 +229,7 @@ if(chunk)chunk(function driveTown({T,scene,camera,stage,prop,position,unlocked,l
   if(lastId!==nearest){
    lastId=nearest;const level=levels[nearest-1];
    $('#routeName').textContent=pad(nearest)+' · '+level.name;
-   $('#roadGuide').textContent=label[level.region]+'  ·  '+(nearest<=unlocked?level.items.length+' món':'Đang khóa')
+   $('#roadGuide').textContent=label[level.region]+'  ·  '+(nearest<=unlocked?(level.tier>1?'Lượt '+level.tier+' · ':'')+level.items.length+' món':'Đang khóa')
   }
   if(until<=now)hint.textContent=auto.length?'Đang lái tới cổng · Lái tay để đổi hướng':dist<3.55?'Lái xe vào cổng theo mũi tên':sayControls();
   if(dash.dataset.x!==x.toFixed(2))dash.dataset.x=x.toFixed(2);

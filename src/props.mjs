@@ -170,15 +170,26 @@ export function makeProp(id) {
       b(coral,.179,.533,.075,.123,.006,.122,0,0,.08);
       break;
     }
+    case 'bonusVase':
     case 'fragile': {
+      const prize=id==='bonusVase';
       const p=[[0,0],[.117,0],[.138,.021],[.131,.052],[.153,.110],[.205,.17],[.23,.252],[.224,.331],[.196,.395],[.147,.443],[.098,.487],[.086,.551],[.105,.599],[.128,.609],[.128,.641],[.089,.641],[.068,.577],[.067,.502],[0,.408]];
-      put(new THREE.LatheGeometry(p.map(v=>new THREE.Vector2(...v)),24),milk,0,0,0);
+      put(new THREE.LatheGeometry(p.map(v=>new THREE.Vector2(...v)),24),prize?sun:milk,0,0,0);
       ring(deepMint,0,.069,0,.14,.016,H);
-      ring(blue,0,.623,0,.123,.015,H);
+      ring(prize?orange:blue,0,.623,0,.123,.015,H);
       ring(gold,0,.506,0,.095,.009,H);
       ring(deepMint,0,.359,0,.214,.012,H);
       ring(deepMint,0,.181,0,.211,.012,H);
-      for(let i=0;i<10;i++){
+      if(prize){
+        for(let i=0;i<5;i++){
+          const a=i*P*2/5;
+          for(let j=0;j<6;j++){
+            const b=j*P/3,t=a+.202*Math.cos(b);
+            oval(chalk,Math.sin(t)*.224,.27+.046*Math.sin(b),Math.cos(t)*.224,.027,.027,.015,0,t,0)
+          }
+          oval(orange,Math.sin(a)*.226,.27,Math.cos(a)*.226,.031,.031,.018,0,a,0)
+        }
+      }else for(let i=0;i<10;i++){
         const a=i*P/5, v=oval(i%2?blue:mint,Math.sin(a)*.225,.27,Math.cos(a)*.225,.033,.056,.013,0,a,0);
         v.rotateZ(.58);
       }

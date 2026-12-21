@@ -1,16 +1,28 @@
 import {orient,overlaps,radius} from './footprint.mjs';
 export {overlaps};
-import {cargoBay,mass,kickSpin} from './bay.mjs';
+import {cargoBay,mass,kickSpin,overhang} from './bay.mjs';
 import {newPet,petStep,inTerritory} from './wildlife.mjs';
 import {fragileScenery} from './homes.mjs';
 // Fixed substeps, oriented cargo, axis-aligned walls. Coordinate system X/Z, 1 unit per metre.
-export const bonusText={noThrow:'Hoàn thành mà không ném',noSlap:'Không dùng động tác vả',noJump:'Không bấm nhảy',noHit:'Tránh thanh chắn di động',fragileFirst:'Giao bình gốm trước tiên',boxLast:'Giao thùng giấy cuối cùng',allThrow:'Ném mọi món lên xe',noDrop:'Không để hàng rơi ngoài đích',jumpOnce:'Bật nhảy ít nhất một lần',useDevice:'Sử dụng ít nhất một thiết bị'};
+export const bonusText={throwThree:'Ném thành công 3 món lên xe',throwTwo:'Ném thành công 2 món lên xe',plantFirst:'Giao chậu cây đầu tiên',noThrow:'Hoàn thành mà không ném',noSlap:'Không dùng động tác vả',noJump:'Không bấm nhảy',noHit:'Tránh thanh chắn di động',fragileFirst:'Giao bình gốm trước tiên',boxLast:'Giao thùng giấy cuối cùng',allThrow:'Ném mọi món lên xe',noDrop:'Không để hàng rơi ngoài đích',jumpOnce:'Bật nhảy ít nhất một lần',useDevice:'Sử dụng ít nhất một thiết bị'};
 export const shapes={box:[.325,.285],fragile:[.25,.255],suitcase:[.318,.225],bag:[.39,.283],radio:[.397,.17],books:[.30,.225],battery:[.37,.248],crate:[.399,.39],plant:[.374,.374],chair:[.368,.386],table:[.824,.393],sofa:[.824,.393]};
 shapes.tv=[.406,.177];shapes.fan=[.376,.24];shapes.washer=[.399,.364];shapes.bed=[1.19,.735];
 Object.assign(shapes,{monitor:[.30,.225],toilet:[.40,.55],bbq:[.66,.42],parasol:[.64,.64],bench:[.86,.33],workstation:[.84,.42]});
 Object.assign(shapes,{stove:[.52,.47],cabinet:[.65,.36],bookcase:[.78,.30],coffeeTable:[.60,.33],sideboard:[.74,.32],nightstand:[.40,.34]});
 const heights={monitor:.472,toilet:.91,bbq:1.06,parasol:1.65,bench:.85,workstation:1.54,box:.54,fragile:.641,suitcase:1,bag:.544,radio:.603,books:.408,battery:.6695,crate:.5835,plant:1.395,chair:1.2471,table:.654,sofa:.8243,tv:.56,fan:1.045,washer:.891,bed:1.12};
 Object.assign(heights,{stove:1.02,cabinet:1.47,bookcase:1.63,coffeeTable:.46,sideboard:.91,nightstand:.66});
+// Actual depth of each rendered mesh in metres, including feet and stands.
+// Upright footprints include a little handling clearance, which must not
+// leave a gap under a box resting on a fallen screen.
+const depths={monitor:.20426,tv:.185,radio:.29602,chair:.72966,suitcase:.412,plant:.748,fan:.44687,battery:.4935};
+export const canTip=id=>Object.hasOwn(depths,id);
+export function setTip(o,tip=0){
+ if(!canTip(o.id))return o;
+ o.tip=tip===1||tip===-1?tip:0;
+ o.rz=o.tip?heights[o.id]*.5:shapes[o.id][1];
+ o.height=o.tip?depths[o.id]:heights[o.id];
+ return orient(o,o.rot)
+}
 // Base walking speed on level ground. This ratio is applied to movement,
 // never to toss velocity, the joint timing window or external impulses.
 export const RUN_SPEED=4.42,SOLO_NUDGE=.18;
@@ -36,12 +48,12 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  if(truck)fixed.push(truck,truck.cab);
  const goals=truck?[truck]:(route.goals||[]).map(([x,z])=>solid(x,z,2.35,1.94));
  const freight=route.cargo.map(([id,x,z,g=0],i)=>{
-  const [hx,hz]=shapes[id];return {...base(x,z,hx*2,hz*2),id,i,g:truck?0:g,x0:x,z0:z,owner:null,mate:null,delivered:false,large:hx>.7,rot:0,cx:1,sx:0,rx:hx,rz:hz,spin:0,pitch:0,roll:0,tumble:null,shot:false,loose:false,age:0,height:heights[id],target:null,loaded:false,inBay:false,rest:0}
+  const [hx,hz]=shapes[id];return {...base(x,z,hx*2,hz*2),id,i,optional:i>=route.cargo.length-(route.side||0),g:truck?0:g,x0:x,z0:z,owner:null,mate:null,delivered:false,large:hx>.7,rot:0,cx:1,sx:0,rx:hx,rz:hz,spin:0,pitch:0,roll:0,tumble:null,shot:false,loose:false,age:0,height:heights[id],target:null,loaded:false,inBay:false,rest:0}
  });
  const inert=truck&&!duo?freight.filter(o=>o.large):[];
  for(const o of inert){o.inert=true;o.fixture=true;fixed.push(o)}
  const pieces=freight.filter(o=>!o.inert);
- for(const [i,o] of pieces.entries())o.i=i;
+ for(const [i,o] of pieces.entries()){o.i=i;o.tip=0}
  for(const o of pieces)if(o.id==='fragile')Object.assign(o,{
   strikes:0,shattered:false,respawn:0,shatterSeq:0,contactUntil:0
  });
@@ -51,7 +63,13 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  }
  const players=[person(...route.spawn,0)],bodies=[...players,...pieces];
  const stats={hits:0,jumps:0,slaps:0,throws:0,drops:0,devices:0,faults:0,order:[],thrown:0,placed:0};
- const s={route,stats,walls,inert,fixtures,devices,goals,pieces,players,truck,swing:null,count:0,elapsed:0,started:false,finished:false,finishAge:0,toast:'',ttl:0,par:Math.ceil((route.par||120)*(truck&&!duo?.3+.7*pieces.length/max(1,freight.length):1)*(assist?1.65:1)),seq:0};
+ const required=pieces.filter(o=>!o.optional),optional=pieces.filter(o=>o.optional);
+ const s={required,optional,readyAt:0,get extras(){return optional.reduce((n,o)=>n+Number(o.delivered),0)},get sent(){return s.count-s.extras},get jobTime(){return s.readyAt||s.elapsed},
+  get stacked(){
+   // A box perched on a rail, held, or still bouncing doesn't count.
+   return !!truck&&required.some(o=>o.wasThrown&&o.delivered&&o.rest>=.22&&o.y>truck.deck+.01&&
+    pieces.some(b=>b!==o&&b.delivered&&b.inBay&&b.rest>=.22&&abs(b.y+b.height-o.y)<.005&&overlaps(o,b)))
+  },route,stats,walls,inert,fixtures,devices,goals,pieces,players,truck,swing:null,count:0,elapsed:0,started:false,finished:false,finishAge:0,toast:'',ttl:0,par:Math.ceil((route.par||120)*(truck&&!duo&&!route.tier?.3+.7*pieces.length/max(1,freight.length):1)*(assist?1.65:1)),seq:0};
  s.pet=newPet(route);if(s.pet)bodies.push(s.pet);
  const say=(msg,t=1.35)=>{s.toast=msg;s.ttl=t};
  // The rendered tailgate is a sloping plate, not a trigger volume.
@@ -74,12 +92,24 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  }
  function carryHeight(o){
    const floor=ground(o.x,o.z);
-   if(o.large&&!o.mate)return floor;
+   if(o.large&&!o.mate){
+     // A single grip cannot lift a heavy item. Keep it on the stack,
+     // including when the other mover releases first.
+     let base=floor;
+     for(const b of pieces)if(b!==o&&!b.shattered&&!b.owner&&overlaps(o,b))
+       base=max(base,b.y+b.height);
+     return base
+   }
    const lift=.578+(o.owner.air?.88*sin(PI*o.owner.air/.66):0);
    let y=lift+floor;
    if(truck&&o.x+o.hx>truck.rear){
      const top=stackTop(o,o.x,o.z);
      if(top!==Infinity&&top>truck.deck)y=max(y,top+.09)
+   }else if(truck){
+     // A carried parcel that cleared a stack must not sink into it when
+     // the mover lands. Horizontal contacts still block a low approach.
+     for(const b of pieces)if(b!==o&&!b.inBay&&!b.shattered&&!b.owner&&overlaps(o,b))
+       y=max(y,b.y+b.height+.025)
    }
    return y
  }
@@ -98,6 +128,14 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
     if(o.owner&&(!o.large||o.mate)&&b.delivered&&b.id!=='fragile'&&b.y+b.height<=truck.deck+1.62001)continue;
     // An overhang blocks the opening until the parcel enters the deck solver.
    }else if(b.delivered)continue;
+   else if(truck&&o.height&&b.height&&!o.human&&!b.human){
+    // Goods can pass above one another, but a person or pole is still
+    // solid. Never let a mover lift through the bottom of another box.
+    if(!b.owner&&o.y>=b.y+b.height-.0001)continue;
+    // A lower support can slide out, but not drive up the ramp through
+    // its load or enter underneath a descending piece.
+    if(!o.inBay&&!o.owner&&!b.owner&&max(o.y,ground(x,z))+o.height<=b.y+.0001&&overlaps(o,b))continue
+   }
    if(o.target?.launchers.includes(b)||b.target?.launchers.includes(o))continue;
    // Moving cargo always has a solid footprint, including simultaneous throws.
    return b
@@ -135,7 +173,10 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   for(let i=1;i<n;i++){
    const x=a.x+dx*i/n,z=a.z+dz*i/n;
    for(const wall of fixed)if(wall!==b&&wall!==b.stand&&!wall.open&&!(wall===truck&&corridor(x,z))&&abs(x-wall.x)<wall.hx+.042&&abs(z-wall.z)<wall.hz+.042)return false;
-   for(const other of bodies)if(other!==a&&other!==b&&!other.delivered&&!other.shattered&&abs(x-other.x)<other.hx&&abs(z-other.z)<other.hz)return false
+   for(const other of bodies)if(other!==a&&other!==b&&!other.delivered&&!other.shattered&&abs(x-other.x)<other.hx&&abs(z-other.z)<other.hz){
+    if(truck&&b.height&&other.height&&b.y>=other.y+other.height-.001&&overlaps(b,other))continue;
+    return false
+   }
   }
   return true
  }
@@ -147,7 +188,8 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  function near(i=0,reach=truck?1.45:1.23,sharing=true){
   const p=players[i];if(!p||p.hold||p.hug)return null;let best=null,d=100;
   for(const o of pieces){
-   if(o.shattered||o.inBay||o.delivered||o.crossing||o.target||(o.owner&&(o.mate||o.owner===p||!o.large&&(!sharing||!canShare(p,o))))||o.y>1.5||!nearby(p,o,reach)||!pathClear(p,o))continue;
+   if(o.shattered||o.inBay||o.delivered||o.crossing||o.target||(o.owner&&(o.mate||o.owner===p||!o.large&&(!sharing||!canShare(p,o))))||o.y>1.5&&(o.loose||!truck)||!nearby(p,o,reach)||!pathClear(p,o))continue;
+   if(truck&&!o.owner&&pieces.some(b=>b!==o&&!b.shattered&&!b.owner&&b.y>=o.y+o.height-.001&&overlaps(o,b)))continue;
    if(players[1-i]?.hug&&o.large)continue;
    if(twoHands(o)&&(!endAt(p,o)||endAt(p,o)===o.owner?.gripSide))continue;
    const v=hypot(p.x-o.x,p.z-o.z)-(o.large?.14:0);
@@ -393,6 +435,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  function unscore(o){
    if(!o.delivered)return;
    stats.order.splice(o.order,1);for(const b of pieces)if(b.delivered&&b.order>o.order)b.order--;
+   if(!o.optional)s.readyAt=0;
    s.count--;if(o.wasThrown)stats.thrown--;else stats.placed--;
    o.delivered=o.loaded=false;o.rest=0
  }
@@ -408,6 +451,11 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   }
   if(!o){const f=sceneryNear(p);say(!f?'Đến gần món có ký hiệu rồi bấm Nắm':f.id==='glass'?'Ném hàng qua cửa sổ':f.breakable?'Dùng Vả để phá vật cản':'Đồ gắn cố định, không thể bê');return}
   cancelTarget(o);resetSpin(o);
+  if(o.tip){
+   // Restore the narrow upright footprint before taking the first step.
+   // Retain the previous visual angle for a short lift animation.
+   o.pitch=o.tip*PI/2;setTip(o,0)
+  }
   if(!o.detached&&o.id==='toilet'){
     o.detached=true;sound('switch');sound('splash');say('Ống nước bung rồi!',1.4)
   }
@@ -444,10 +492,17 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   }
   detach(o);resetSpin(o);o.delivered=true;o.age=0;o.vx=o.vy=o.vz=0;s.count++;s.seq++;
   stats.order.push(o.id);if(o.shot)stats.thrown++;else stats.placed++;o.shot=false;
-  if(s.count!==pieces.length){say((truck?'Đã lên xe':'Đúng ô '+('ABC'[o.g]))+' · Còn '+(pieces.length-s.count)+' món');sound('success')}
+  if(route.stackThrow&&o.wasThrown&&s.stacked){say('Ném chồng thành công!',1.8);sound('success')}
+  else if(o.optional){say('★ Bình hoa trên xe · '+s.extras+'/'+optional.length);sound('success')}
+  else if(s.sent<required.length){say((truck?'Đã lên xe':'Đúng ô '+('ABC'[o.g]))+' · Còn '+(required.length-s.sent)+' món');sound('success')}
  }
- function checkFinish(){
-  if(s.count!==pieces.length||!pieces.length||truck&&pieces.some(b=>b.rest<.22))return;
+ function checkFinish(confirm=false){
+  if(s.finished)return;
+  if(s.sent!==required.length||!required.length||truck&&required.some(b=>b.rest<.22)||route.stackThrow&&!s.stacked){s.readyAt=0;return}
+  // The mover may keep searching for bonus vases. Losing a required
+  // piece reopens the order and resumes the main delivery clock.
+  s.readyAt=s.readyAt||s.elapsed;
+  if(optional.length&&!confirm&&(optional.some(b=>!b.delivered||b.rest<.22)||!rating()[4]))return;
   s.finished=true;sound('success');for(const p of players){p.yaw=.42;anim(p,'win',1.4)}
  }
  const inGoal=(o,g)=>abs(o.x-g.x)<=g.hx+.08&&abs(o.z-g.z)<=g.hz+.08;
@@ -460,7 +515,34 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   const t=o.large?.52:.59;
   return {x:o.x,z:o.z,y:max(.54,o.y),dx:magnet?ex:range*dx,dz:magnet?ez:range*dz,t}
  }
- function resetSpin(o){o.tumble=null;o.spin=o.pitch=o.roll=0}
+ function resetSpin(o){o.tumble=null;o.spin=o.pitch=o.roll=o.slapTip=0}
+ function blockedPose(o){
+  return bump(o,o.x,o.z,null,o.inBay?truck:null)||o.inBay&&(
+   o.x+o.hx>truck.front+.00001||
+   o.z+o.hz>truck.z+truck.hz-.065&&o.y<.979||
+   o.z-o.hz<truck.z-truck.hz+.065&&o.y<1.504||
+   pieces.some(b=>b!==o&&b.inBay&&o.y<b.y+b.height-.0005&&b.y<o.y+o.height-.0005&&overlaps(o,b)))
+ }
+ function tipOver(o,direction){
+  if(!canTip(o.id)||o.tip||o.owner||o.crossing||o.lifting||o.delivered)return;
+  // A load supporting another object cannot flip through its base.
+  if(pieces.some(b=>b!==o&&!b.shattered&&b.y>=o.y+o.height-.002&&overlaps(o,b)))return;
+  const sign=direction<0?-1:1;
+  // The top corner sweeps farther than the final resting footprint.
+  // Test the entire arc so a tight gap cannot clip the model into a wall.
+  const rz=o.rz,height=o.height;
+  o.height=Math.hypot(height,depths[o.id]);o.rz=o.height*.5;orient(o,o.rot);
+  if(blockedPose(o)){o.height=height;o.rz=rz;orient(o,o.rot);return}
+  setTip(o,sign);
+  o.tumble=null;o.rest=0;
+  // pitch is the transient offset relative to the final stable face.
+  o.pitch-=sign*PI/2;
+  o.pitch=angle(sin(o.pitch),cos(o.pitch))
+ }
+ s.tipImpact=o=>{
+  if(o.id==='tv'||o.id==='monitor'||o.id==='radio')
+   tipOver(o,o.vx*o.sx+o.vz*o.cx)
+ };
  function launchSpin(o,p,paired){
   const yaw=angle(o.vx,o.vz),dir=yaw-o.rot;
   // Angle of the grip, lateral motion and handedness determine the torque.
@@ -485,19 +567,15 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    o.pitch=angle(sin(rx),cos(rx));o.roll=angle(sin(rz),cos(rz));
    if(t===1){o.tumble=null;o.pitch=o.roll=0}
   }else if(o.pitch||o.roll){
-   for(const k of ['pitch','roll'])o[k]-=clamp(o[k],-dt*19,dt*19)
+   const rate=o.tip||o.owner?9:19;
+   for(const k of ['pitch','roll'])o[k]-=clamp(o[k],-dt*rate,dt*rate)
   }
   if(!o.spin||o.crossing)return;
   // The rotated footprint participates in contacts. Reject a turn if a
   // corner would cut into a person, wall, side rail or another parcel.
   const old=o.rot;
   orient(o,old+o.spin*dt);
-  const blocked=bump(o,o.x,o.z,null,o.inBay?truck:null)||o.inBay&&(
-   o.x+o.hx>truck.front+.00001||
-   o.z+o.hz>truck.z+truck.hz-.065&&o.y<.979||
-   o.z-o.hz<truck.z-truck.hz+.065&&o.y<1.504||
-   pieces.some(b=>b!==o&&b.inBay&&o.y<b.y+b.height-.0005&&b.y<o.y+o.height-.0005&&overlaps(o,b)));
-  if(blocked){orient(o,old);o.spin=0}
+  if(blockedPose(o)){orient(o,old);o.spin=0}
  }
  function release(p,fling=false,forced=false){
   const o=p.hold;if(!o)return;
@@ -520,7 +598,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   if(o.mate&&!fling&&!forced){
    p.aim=null;p.turning=false;
    if(o.owner===p)o.owner=o.mate;
-   o.mate=null;p.hold=null;p.gripSide=0;o.y=ground(o.x,o.z)+(o.large?0:.578);
+   o.mate=null;p.hold=null;p.gripSide=0;o.y=truck?carryHeight(o):o.large?0:.578;
    if(!o.large){o.owner.gripSide=0;o.owner.look=o.owner.yaw=angle(o.x-o.owner.x,o.z-o.owner.z)}
    anim(p,'drop',.25);say('Đồng đội vẫn đang giữ đồ');return
   }
@@ -649,11 +727,17 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
     if(f?.breakable&&f.id!=='glass'){p.yaw=p.look=angle(f.x-p.x,f.z-p.z);destroy(f);return}
     if(o&&!o.detached&&(o.id==='toilet'||o.id==='monitor')){say('Dùng Nắm để nhấc lên');return}
     if(o?.plug&&o.plug.state!=='released'){say('Nắm rồi kéo để rút dây');return}
-    if(twoHands(o)){say('Hai người cùng nắm hai đầu tím');return}
+    if(o?.large){say('Hai người cùng nắm hai đầu tím');return}
     if(o&&!o.owner){
      if(truck&&o.id==='fragile'){strike(o);return}
-     cancelTarget(o);
-     p.look=p.yaw=angle(o.x-p.x,o.z-p.z);o.vx=sin(p.yaw)*4.9;o.vz=cos(p.yaw)*4.9;o.vy=2.4;o.loose=true;o.shot=false
+     cancelTarget(o);resetSpin(o);
+     p.look=p.yaw=angle(o.x-p.x,o.z-p.z);
+     const push=5.2/mass(o);
+     o.vx=sin(p.yaw)*push;o.vz=cos(p.yaw)*push;
+     o.vy=.57/mass(o);o.loose=true;o.shot=false;
+     o.spin=sin(p.yaw-o.rot)*1.8/mass(o);
+     // Let the impulsive shove open enough room for a tall item to fall.
+     if(canTip(o.id)&&!o.tip)o.slapTip=.056
     }else{
       const q=players[1-i];
       if(q&&nearby(p,q,.96)&&pathClear(p,q)){
@@ -744,7 +828,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   const o=p.hold;
   if(o&&s.swing?.piece===o){p.vx=p.vz=p.flight=0;p.walking=false;o.y=.578;return}
   if(twoHands(o)&&!o.mate){
-   p.vx=p.vz=p.flight=0;p.walking=false;p.yaw=angle(o.x-p.x,o.z-p.z);o.y=0;
+   p.vx=p.vz=p.flight=0;p.walking=false;p.yaw=angle(o.x-p.x,o.z-p.z);o.y=truck?carryHeight(o):0;
    nudge(p,o,x,z,dt);
    const dx=p.x-o.x,dz=p.z-o.z;
    const omega=p.turning?PI/2:2.06*(x*dz-z*dx)/max(.01,hypot(dx,dz));
@@ -787,7 +871,10 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    return
   }
   if(o.plug?.state==='released')o.plug.age+=dt;
-  if(!o.owner&&(o.spin||o.tumble||o.pitch||o.roll))spinStep(o,dt);
+  if(o.spin||o.tumble||o.pitch||o.roll)spinStep(o,dt);
+  if(o.slapTip>0&&(o.slapTip-=dt)<=0){
+   o.slapTip=0;tipOver(o,o.vx*o.sx+o.vz*o.cx)
+  }
   if(o.inBay){bay.advance(o,dt);return}
   if(o.target)o.target.launchers=o.target.launchers.filter(h=>overlaps(o,h));
   if(o.delivered){o.age+=dt;return}
@@ -842,8 +929,16 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
     }else o[v]*=-.22
    }else o[axis]+=delta
   }
-  const floor=ground(o.x,o.z);
+  let floor=ground(o.x,o.z),ceiling=Infinity,support=null;
+  // Re-evaluate vertical contacts on every step. Losing the base of a
+  // stack allows successive layers to fall, even if all were asleep.
+  if(truck)for(const b of pieces)if(b!==o&&!b.shattered&&!b.inBay&&!b.owner&&overlaps(o,b)){
+    const top=b.y+b.height;
+    if(top>floor&&top<=o.y+.0001){floor=top;support=b}
+    if(b.y>=o.y+o.height-.0001)ceiling=min(ceiling,b.y-o.height)
+  }
   o.y=onPlate?floor:max(floor,o.y+o.vy*dt-8.7*dt*dt);o.vy-=17.4*dt;
+  if(o.y>ceiling){o.y=max(floor,ceiling);o.vy=min(0,-o.vy*.12)}
   if(o.crossing){
    if(!overlaps(o,o.crossing))o.crossing=null;
    else{
@@ -853,10 +948,11 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    }
   }
   if(o.y<floor+.0001){
+   if(o.shot&&o.vy< -1.2)s.tipImpact?.(o);
    o.vy=0;
    o.tumble=null;o.spin*=Math.exp(-dt*11);
    if(abs(o.spin)<.035)o.spin=0;
-   if(truck&&floor>0&&o.x-o.hx<truck.rear-.00001){
+   if(truck&&!support&&floor>0&&o.x-o.hx<truck.rear-.00001){
      if(o.loose){
       cancelTarget(o);o.loose=false;o.shot=false;stats.drops++;sound('drop');
       say('Hàng trượt xuống dốc · Bê qua vạch lên sàn gỗ',1.24)
@@ -883,6 +979,10 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    }
    const damp=Math.exp(-dt*(env.ice?1.36:13.4));o.vx*=damp;o.vz*=damp;
    if(abs(o.vx)<.012)o.vx=0;if(abs(o.vz)<.012)o.vz=0
+   if(support){
+    const tilt=overhang(o,pieces);
+    if(tilt){o.vx+=tilt[0]*7.8*dt;o.vz+=tilt[1]*7.8*dt}
+   }
   }
  }
  function step(dt,inputs=[]){
@@ -912,11 +1012,11 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   }
  }
  function rating(){
-  const b={noThrow:!stats.throws,noSlap:!stats.slaps,noJump:!stats.jumps,noHit:!stats.hits,fragileFirst:stats.order[0]==='fragile',boxLast:stats.order.at(-1)==='box',allThrow:stats.thrown===pieces.length,noDrop:!stats.drops,jumpOnce:stats.jumps>0,useDevice:stats.devices>0};
-  return [s.finished,s.elapsed<=s.par*1.65,s.elapsed<=s.par,stats.faults===0,!!b[route.bonus]]
+  const b={throwThree:stats.thrown>=3,throwTwo:stats.thrown>=2,plantFirst:stats.order[0]==='plant',noThrow:!stats.throws,noSlap:!stats.slaps,noJump:!stats.jumps,noHit:!stats.hits,fragileFirst:stats.order[0]==='fragile',boxLast:stats.order.at(-1)==='box',allThrow:stats.thrown===pieces.length,noDrop:!stats.drops,jumpOnce:stats.jumps>0,useDevice:stats.devices>0};
+  return [s.finished,s.jobTime<=s.par*1.65,s.jobTime<=s.par,optional.length?optional.every(o=>o.delivered&&o.rest>=.22):stats.faults===0,!!b[route.bonus]]
  }
  for(const p of players){p.inv=0;p.slow=0;p.slowFactor=1;p.slap=0;p.air=0;p.flight=0;p.gripSide=0}
  if(gates.length)updateGates();
- return Object.assign(s,{ground,near,handTarget,friendInReach,retrievable,placement,inRange,canPlace,step,act,rating,group,bump,pathClear,sceneryNear,trajectory})
+ return Object.assign(s,{closeJob:()=>checkFinish(true),ground,near,handTarget,friendInReach,retrievable,placement,inRange,canPlace,step,act,rating,group,bump,pathClear,sceneryNear,trajectory})
 }
 

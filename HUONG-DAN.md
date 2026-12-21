@@ -145,7 +145,7 @@ Nếu chỉ một người nắm đồ hai sao tím, người đó có thể ké
 
 ## Mười căn nhà
 
-Có **142 món khi chơi đơn** và **168 món khi chơi đôi**. Danh sách cần chuyển và mốc thời gian thay đổi theo chế độ. Xếp đủ hàng lên xe để mở nhà kế tiếp. Mỗi nhà có tối đa 5 sao, tổng cộng **50 sao**.
+Ở lượt đầu có **142 món khi chơi đơn** và **168 món khi chơi đôi**. Danh sách cần chuyển và mốc thời gian thay đổi theo chế độ. Xếp đủ hàng lên xe để mở nhà kế tiếp. Mỗi nhà có tối đa 5 sao, tổng cộng **50 sao**.
 
 | Nhà | Tên | Chơi đơn | Chơi đôi | Độ khó |
 | --- | --- | ---: | ---: | ---: |
@@ -160,7 +160,27 @@ Có **142 món khi chơi đơn** và **168 món khi chơi đôi**. Danh sách c�
 | 09 | Kho hàng thất lạc | 22 | 26 | 5/5 |
 | 10 | Đêm hội bên hồ | 24 | 30 | 5/5 |
 
-Năm sao lần lượt tính theo số hàng đã xếp đủ, hai mốc thời gian, tình trạng hàng và thử thách riêng. Quá mốc thời gian vẫn được chơi tiếp. **Tùy chỉnh → Bật thêm giờ** áp dụng từ lần vào nhà tiếp theo. Trình duyệt lưu tiến độ, số sao cao nhất và thời gian tốt nhất của từng nhà khi cho phép lưu dữ liệu cục bộ.
+### Ba lượt cho mỗi nhà
+
+Hoàn thành một lượt để mở lượt khó hơn ở cùng nhà. Lái xe trở lại căn nhà rồi chọn lượt trên bảng nhiệm vụ. Game ưu tiên lượt cao nhất đã mở. Chơi lại giữa chừng hoặc tập chơi sẽ không mở lượt mới. Mỗi lượt có kỷ lục riêng và mỗi nhà đóng góp tối đa 5 sao cho toàn khu.
+
+| Nhà 01 | Chơi đơn | Chơi đôi | Mốc nhanh mặc định |
+| --- | ---: | ---: | --- |
+| Lượt 1 | 6 món | 7 món | 1 phút 40 giây khi chơi đơn, 1 phút 51 giây khi chơi đôi |
+| Lượt 2 | 15 món | 15 món | 4 phút |
+| Lượt 3 | 30 món | 30 món | 8 phút |
+
+Từ lượt 2, bếp nướng, ô sân vườn, bàn cà phê và nhiều món khác trong nhà 01 trở thành hàng cần chuyển. Khi chơi đơn, sofa vẫn đứng yên. Xe giữ nguyên khoang ở cả ba lượt. Tới lượt 3, mặt sàn không đủ để xếp hết hàng thành một lớp. Ở các nhà khác, mỗi lượt mới bổ sung 8 món bắt buộc.
+
+### Cách kiếm 5 sao
+
+- **Ném chồng là bắt buộc** ở cả ba lượt. Phải có ít nhất một món được ném lên và nằm yên trên món khác trong xe. Nếu cả xe chỉ có một lớp hoặc bạn đặt mọi món bằng tay, hãy nắm lại một món nhẹ ở trên cùng, lùi ra dốc rồi ném. Có thể kê một chiếc túi sát vách trước và ném thùng giấy lên đó. Hàng cần giữ được điểm tựa đến khi chốt đơn.
+- **Tối đa 3 sao chính** gồm 1 sao khi giao đủ và ném chồng thành công, thêm 1 sao nếu kịp mốc thường và 1 sao nữa nếu kịp mốc nhanh. Mốc thường dài gấp 1,65 lần mốc nhanh.
+- **Hai sao thưởng** tính độc lập. Đặt đủ 3 bình hoa có sao vàng trên xe để nhận 1 sao. Bình vỡ khi bị ném hoặc va đập ba lần, khi đó quay lại chỗ cũ để lấy. Làm thử thách riêng trong bảng Nhiệm vụ để nhận sao còn lại. Nhà 01 thưởng 1 sao nếu có 2 món được ném lên và nằm lại trên xe. Món ném chồng cũng được tính. Các bình sao vàng không tính vào chỉ tiêu hàng chính.
+- Khi đủ hàng chính và đã ném chồng, chọn **Chốt đơn** hoặc tìm thêm bình. Thời gian tính sao được giữ khi hàng chính nằm yên. Nếu hàng chính rơi, bạn cần đưa lên lại và thời gian được tính tiếp. Đơn tự chốt khi đủ cả hai nhiệm vụ phụ. Khi chơi qua phòng, chủ phòng chốt đơn.
+- **Vả** bằng tay không có thể đẩy đồ nhẹ hoặc làm đổ đồ. Khi ném, màn hình có thể nằm úp hoặc ngửa. Nhấc lên để dựng lại. Muốn xếp chồng vững, đặt kiện có mặt rộng ở dưới và giữ tâm kiện bên trên nằm trong vùng được đỡ.
+
+ Quá mốc thời gian vẫn được chơi tiếp. **Tùy chỉnh → Bật thêm giờ** áp dụng từ lần vào nhà tiếp theo. Trình duyệt lưu tiến độ, số sao cao nhất và thời gian tốt nhất của từng nhà khi cho phép lưu dữ liệu cục bộ.
 
 ## Mô hình và âm thanh
 
@@ -186,7 +206,8 @@ node build.mjs Overpacked.html
 - `node yard-check.mjs` kiểm tra cảnh báo, nhảy né và giới hạn sân. `node neighborhoods.mjs --check-doors` kiểm tra đường đi và ném xuyên cửa kính. `node clearance.mjs` kiểm tra đường vận chuyển hình học cho 26 món nặng sau khi đã dọn đồ nhẹ.
 - `node test-turn.mjs` kiểm tra giữ nguyên góc khi đặt, quay đồ theo hướng đi, phối hợp ném chéo và đồng bộ góc với người chơi thứ hai. `node test-diagonal-pile.mjs` kiểm tra va chạm với nhiều góc quay trong thùng xe.
 - `node test-swing.mjs` thử cả hai hướng ném trên từng trục, từng cửa sổ thời gian, vật rơi, va chạm trên không và trạng thái truyền đến máy khách. `node test-piles.mjs` tạo nhiều lượt ném liên tiếp vào thùng xe trong sân thử.
-- `node capacity.mjs` thử 20 lượt xếp đủ hàng từ khu vực đuôi xe, gồm cả hai chế độ. Bài thử bắt đầu với từng món đặt sẵn ở sân.
+- `node test-rounds.mjs` kiểm tra chỉ tiêu, thời gian, mở khóa và đồng bộ lượt. `node test-impact.mjs` và `node test-support.mjs` kiểm tra va chạm, đổ và xếp chồng.
+- `node capacity.mjs` kiểm tra cơ chế va chạm khi xếp ở đuôi xe trên 20 cấu hình cơ sở cũ. Các khoang xe gọn trong chế độ nhiệm vụ dùng bài thử ném chồng riêng trong `test-rounds.mjs`.
 - `node qa-link.mjs` mở hai hồ sơ Chromium để kiểm tra ghép phòng khi máy chủ LAN đang chạy trên máy này. Có thể chỉ định trình duyệt bằng biến CHROME_PATH.
 - `node test-speed.mjs` đo tốc độ trên nền phẳng, tốc độ đi chéo và độ dịch chuyển tối đa của bảy món nặng khi chỉ nắm một đầu.
 - `node test-pets.mjs` kiểm tra đường đuổi ngoài trời. `node test-history.mjs` kiểm tra dữ liệu lưu và khôi phục ở cả 10 nhà.
