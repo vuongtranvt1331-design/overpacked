@@ -2,14 +2,14 @@
 // Do not cache room codes, signalling messages or third-party responses.
 const root = new URL(self.registration.scope);
 const prefix = 'overpacked:' + root.pathname + ':';
-const revision = 'c21042ffc354', bundle = '101393883ba7';
+const revision = '1c15b5dd93fa', bundle = '8a2a3720040b';
 const cacheName = prefix + revision;
-const files = ["manifest.webmanifest","assets/district.js","assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable.png","assets/tour.js","assets/monkeys.mp3","levels/01.js","levels/02.js","levels/03.js","levels/04.js","levels/05.js","levels/06.js","levels/07.js","levels/08.js","levels/09.js","levels/10.js"];
+const files = ["manifest.webmanifest","assets/district.js","assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable.png","assets/tour.js","assets/monkeys.m4a","levels/01.js","levels/02.js","levels/03.js","levels/04.js","levels/05.js","levels/06.js","levels/07.js","levels/08.js","levels/09.js","levels/10.js"];
 const script = 'assets/overpacked.js?v=' + bundle;
 const at = file => new URL(file,root).href;
 const listed = new Set(files.map(at));
 const page = at('./');
-const audio = at('assets/monkeys.mp3');
+const audio = at('assets/monkeys.m4a');
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);
   // Warm a complete, matched set before replacing any installed release.
@@ -39,7 +39,7 @@ async function serveAudio(response,range) {
   const end=match?.[1]&&match[2]?Math.min(n-1,Number(match[2])):n-1;
   if(!match||start>end||start>=n) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
   return new Response(data.slice(start,end+1),{status:206,headers:{
-    'Content-Type':'audio/mpeg','Content-Length':String(end-start+1),
+    'Content-Type':'audio/mp4','Content-Length':String(end-start+1),
     'Content-Range':'bytes '+start+'-'+end+'/'+n,'Accept-Ranges':'bytes'
   }});
 }

@@ -29,7 +29,7 @@ assets/
   overpacked.js
   district.js
   tour.js
-  monkeys.mp3
+  monkeys.m4a
 levels/
   01.js … 10.js
 ```
@@ -90,6 +90,10 @@ Hai cột người chơi dưới đây dành cho chế độ dùng chung bàn ph
 | Vả khi tay trống | F | P | Vả |
 | Xoay món đồ đang nắm | Q | U | Xoay |
 | Nhảy | Space | I | Nhảy |
+
+Nhấn **Nhiệm vụ** ở góc trên bên phải hoặc **M** để xem hàng còn thiếu, đồ đang bê, thời gian và thử thách của nhà. Đóng bảng để chơi tiếp. Khi chơi qua mã, bảng này tạm dừng cả hai máy.
+
+Bên dưới bảng tiến độ, **Toàn cảnh** nằm bên trái nút **Tạm dừng**. Trong **Tạm dừng**, bạn có thể bật hoặc tắt toàn bộ âm thanh, chỉnh riêng âm lượng nhạc và trở về menu chính. Mỗi trình duyệt ghi nhớ âm thanh của mình. Rời phòng sẽ đưa cả hai người về menu chính.
 
 Dùng **V** hoặc nút **Toàn cảnh** để chuyển góc nhìn, **Esc** để tạm dừng và **R** để chơi lại. Khi chơi đơn, bạn cũng có thể di chuyển bằng phím mũi tên.
 
@@ -226,4 +230,4 @@ Video **Overpacked-Man-01.mp4** của bản 9 dài 54,5 giây, quay từ trò ch
 
 Nhạc menu và một bản nhạc chơi thay thế được viết riêng cho Overpacked trong `score.mjs`. Bản mặc định khi chuyển nhà là [**Monkeys Spinning Monkeys**](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) của **Kevin MacLeod** ([incompetech.com](https://incompetech.com/)), phát hành theo [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Trò chơi phát lặp bản nhạc và điều chỉnh âm lượng khi chạy.
 
-Bản nhạc được tìm thấy qua [101 Soundboards](https://www.101soundboards.com/sounds/567483-kevin-macleod-monkeys-spinning-monkeys). Bản MP3 dùng trong game lấy từ tác giả. Video màn đầu dùng một đoạn nhạc đã chỉnh âm lượng và phối với hiệu ứng của trò chơi.
+Bản nhạc được tìm thấy qua [101 Soundboards](https://www.101soundboards.com/sounds/567483-kevin-macleod-monkeys-spinning-monkeys). Bản chơi dùng AAC stereo 44,1 kHz chuyển từ bản thu đầy đủ. Gói nguồn giữ tệp MP3 gốc trong `src/monkeys.mp3`. Video màn đầu dùng một đoạn nhạc đã chỉnh âm lượng và phối với hiệu ứng của trò chơi.

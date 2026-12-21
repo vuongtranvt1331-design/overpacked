@@ -9,7 +9,7 @@ const script = 'assets/overpacked.js?v=' + bundle;
 const at = file => new URL(file,root).href;
 const listed = new Set(files.map(at));
 const page = at('./');
-const audio = at('assets/monkeys.mp3');
+const audio = at('assets/monkeys.m4a');
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName);
   // Warm a complete, matched set before replacing any installed release.
@@ -39,7 +39,7 @@ async function serveAudio(response,range) {
   const end=match?.[1]&&match[2]?Math.min(n-1,Number(match[2])):n-1;
   if(!match||start>end||start>=n) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
   return new Response(data.slice(start,end+1),{status:206,headers:{
-    'Content-Type':'audio/mpeg','Content-Length':String(end-start+1),
+    'Content-Type':'audio/mp4','Content-Length':String(end-start+1),
     'Content-Range':'bytes '+start+'-'+end+'/'+n,'Accept-Ranges':'bytes'
   }});
 }

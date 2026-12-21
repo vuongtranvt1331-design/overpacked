@@ -10,6 +10,7 @@ Cùng chuyển đồ qua 10 căn nhà, xoay sofa qua cửa hẹp và xếp hàng
 - Trên điện thoại, xoay ngang máy rồi vào nhà để cần ảo và các nút cảm ứng tự hiện.
 - Trên iPhone, mở game trong Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi bấm **Thêm**. Mở lại từ biểu tượng hộp chữ O khi có mạng để máy lưu đủ dữ liệu cho lần chơi ngoại tuyến.
 - Trên máy tính, dùng WASD để đi, E để nắm, F để ném ngay theo hướng đang nhìn, Q để xoay và phím cách để nhảy. Người thứ hai dùng các phím mũi tên, O, P, U và I.
+- Mở **Nhiệm vụ** bằng phím M để kiểm tra từng món hàng. Dùng phím V để đổi góc nhìn. Nhấn Esc để tạm dừng, chỉnh âm thanh hoặc về menu chính.
 - Muốn chơi trên hai thiết bị, mở game trên cả hai máy, chọn **Chơi qua mã** rồi tạo hoặc nhập mã phòng. Chọn **Cùng lái xe qua khu phố 3D** để đi chung. Khi chủ phòng thả phím, bạn cùng chơi có thể lái xe. Cả hai trình duyệt đều lưu tiến độ. Để chơi tiếp từ một máy, chọn **Dùng bản lưu** trên máy ấy rồi tạo phòng mới.
 - Chọn **Tập chơi** để xem một lượt mẫu hoặc tự thử mà không ảnh hưởng tới tiến độ. Tiến độ lưu trong trình duyệt của bạn.
 
@@ -27,4 +28,4 @@ Mở `src/Overpacked.html` sau khi dựng. Xem [hướng dẫn chơi và phát t
 
 Tiếng xe được phối từ [ba bản thu CC0](LICENSES/Engine.txt) cùng tiếng báo lùi và tiếng khớp nối tổng hợp.
 
-Nhạc **Monkeys Spinning Monkeys** của [Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) được sử dụng theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Bản chơi dùng AAC stereo. Tệp MP3 gốc được giữ trong `src/`. Nhạc **Monkeys Spinning Monkeys** của [Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) được sử dụng theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -45,17 +45,16 @@ body[data-mode=yard] main .viewport{height:100%;margin:0;padding:0;border:0;bord
 #homeTop>span{background:#ffe481}
 #pinHome{right:3vw;bottom:5vh;background:#142946ed;color:white;border:2px solid #ffffffc9}
 #loadArea{inset:0;background:#19324d;display:grid;place-items:center;font-size:22px;font-weight:800;color:white;z-index:11}
-#dashboard{top:18px;left:21px;right:21px;display:flex;align-items:start;justify-content:space-between;pointer-events:none}
-.leftD,.rightD{display:flex;gap:9px;align-items:start;pointer-events:auto}
+
 #dashboard button,#vanBeacon{background:#132947ef;color:white;border:2px solid #fff8e5;border-radius:15px;box-shadow:0 3px 0 #13284655;min-height:47px;font-size:13px;gap:7px;font-weight:700}
 #dashboard button:hover{background:#2a4d72}
-#dashboard #pauseGame,#dashboard #quickSound{width:47px;padding:0;gap:0}
+#dashboard #pauseGame{width:47px;padding:0;gap:0}
 #dashboard #manifest{display:grid;justify-items:start;gap:4px;padding:9px 17px}
 #headName{font-size:12px;color:#ffdb6f}
 .numbers,#vanBeacon,.totals{display:flex;align-items:center;gap:7px}
 .numbers i{border-right:1px solid #ffffff47;margin:0 6px;height:14px}
 .numbers b{font-size:16px;font-variant-numeric:tabular-nums}
-#manifestBar{left:23px;top:97px;display:grid;grid-template-columns:repeat(4,34px);gap:4px;pointer-events:none}
+#manifestBar{pointer-events:none}
 #manifestBar span{background:#fffdf2ec;border-radius:10px;border:2px solid #182944;position:relative;box-shadow:0 2px #192b4877;overflow:hidden}
 #manifestBar img{width:100%;display:block;aspect-ratio:1}
 #manifestBar .loaded{background:#70eab0}
@@ -102,7 +101,7 @@ body[data-mode=yard] #tips{bottom:74px;max-width:75%;font-weight:700;background:
  #keytips{display:none}
  #dashboard{top:10px;left:10px;right:10px}
  #dashboard button{padding:0 8px;min-height:40px;font-size:11px}
- #dashboard #pauseGame,#dashboard #quickSound{width:40px}
+ #dashboard #pauseGame{width:40px}
  #dashboard #manifest{padding:6px 9px}
  #headName{font-size:10px}.numbers b{font-size:12px}.numbers svg{width:14px;height:14px}.numbers{gap:5px}
  #manifestBar{left:12px;top:71px;grid-template-columns:repeat(4,25px);gap:2px}
@@ -169,7 +168,7 @@ body[data-mode=yard].demoMode #tips{bottom:72px}
 #jobFill{background:#6cfdca;border-radius:5px;inset:0;transform-origin:left}
 #timeFill{background:#ffce4a;top:-2px;bottom:-2px;width:3px;border-radius:3px}
 .finishPercent{font-size:13px;font-weight:700;text-align:center;color:#027558;margin-top:6px}
-#manifestBar{top:109px}
+
 @media(any-pointer:coarse),(max-width:819px){#manifestBar{top:81px}#par{font-size:10px}#pct{font-size:12px}}
 @media(orientation:landscape) and (max-height:520px){#dashboard #manifest{gap:2px}#wide span{display:none}#dashboard{top:6px;left:8px;right:8px}}
 
@@ -211,7 +210,7 @@ body.touchScreen #dashboard{
  left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right));
  top:max(8px,env(safe-area-inset-top))
 }
-body.touchScreen #dashboard :is(#pauseGame,#quickSound,#wide){min-width:44px;min-height:44px}
+body.touchScreen #dashboard :is(#pauseGame,#wide){min-width:44px;min-height:44px}
 body.touchScreen #manifestBar{left:var(--pad-edge)}
 body.touchScreen #homeTop{
  right:var(--pad-edge);top:max(13px,env(safe-area-inset-top));gap:9px;white-space:nowrap
@@ -304,6 +303,140 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
  #sheet.prefs .controlPrefs{margin-bottom:10px}
 }
 
+/* Group the task card and camera controls above the right thumb. */
+#dashboard{top:18px;right:21px;width:234px;display:grid;gap:9px;pointer-events:none}
+#dashboard button{pointer-events:auto;touch-action:manipulation}
+#dashboard #manifest{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-height:44px;padding:11px 13px 12px;text-align:left;border:2px solid #fff8e7;border-radius:18px;background:#132b49f5;box-shadow:0 4px 0 #0c203a70}
+#dashboard #manifest:hover{background:#1b4268}
+#dashboard .hudName{gap:7px;color:#ffdb6b;justify-content:start}
+.hudName strong{font-size:15px;letter-spacing:-.3px}
+.hudName svg{width:18px;height:18px;stroke-width:2.6}
+.hudName svg:last-child{color:#fff;width:16px}
+#pct{margin-left:auto}
+#headName{color:#e2effc;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#manifest .numbers{gap:5px;white-space:nowrap}
+#manifest #timer{min-width:0}
+#manifest .numbers svg{height:17px;width:17px}
+#manifest .numbers i{margin:0 auto}
+#manifest .numbers b{font-size:15px;white-space:nowrap}
+#manifestBar{position:static;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:3px}
+#manifestBar span,#manifestBar[data-extra]:not([data-extra=""])::after{aspect-ratio:1;background:#fff8eb;border-radius:7px;border:none;overflow:hidden;position:relative}
+#manifestBar[data-extra]:not([data-extra=""]) span:nth-child(n+7){display:none}
+#manifestBar[data-extra]:not([data-extra=""])::after{content:attr(data-extra);display:grid;place-items:center;background:#365571;color:white;font-size:11px}
+#manifestBar .loaded{background:#86eabf}
+#manifestBar .held{background:#ffdb6b}
+.hudControls{display:flex;justify-content:end;align-items:center;gap:8px}
+#dashboard .hudControls button{min-height:46px;border:2px solid #122a47;box-shadow:0 3px 0 #10223e88;background:#fff9eb;color:#142c4a;font-weight:800}
+#dashboard #pauseGame{width:48px;background:linear-gradient(#ffe980,#ffbf39);box-shadow:inset 0 -3px #f9a735,0 3px 0 #10223e88}
+#pauseGame svg{fill:currentColor;stroke-width:2.8}
+#dashboard #wide{min-width:48px}
+#dashboard #wide[aria-pressed=true],#dashboard .hudControls button:hover{background:#90ffe3}
+#dashboard #pauseGame:hover{filter:brightness(1.09)}
+#dashboard button:active{transform:translateY(2px)}
+#sheet:is(.pause,.netPause,.mission){width:min(94vw,496px);max-height:94dvh;border:2px solid #132b48;background:#fffdf8;box-shadow:0 6px #112842,0 14px 60px #11284266;border-radius:22px}
+#sheet:is(.pause,.netPause,.mission) .sheetTop{background:#152f50;color:#fff8e9;padding:12px 19px 12px 22px;border:0}
+#sheet:is(.pause,.netPause,.mission) .sheetTop button{background:#29496d;color:white}
+#sheet:is(.pause,.netPause,.mission) .inside{padding:18px 20px}
+#sheet:is(.pause,.netPause,.mission) .inside button:is(.go,.outline){font-weight:700;gap:8px;min-height:46px}
+#sheet:is(.pause,.netPause,.mission) .inside button.go{background:#ffdb68;color:#162e4d;box-shadow:inset 0 -3px #f3aa38}
+#sheet:is(.pause,.netPause,.mission) .inside button:hover{filter:brightness(.97)}
+#sheet:is(.pause,.netPause) .inside .options{margin:0;gap:10px}
+#sheet.pause .options+.options{margin-top:10px}
+#sheet:is(.pause,.netPause) .inside button.outline{border:1.5px solid #cfdae4;box-shadow:0 2px 0 #e2eaf1}
+#sheet .pauseSound{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0;padding:12px 0;border-block:1px solid #dce3eb;align-items:center}
+#sheet .pauseSound #pauseAudio{min-width:0;font-weight:700;justify-content:flex-start}
+#sheet #pauseAudio b{font-size:12px;padding:4px 9px;border-radius:9px;background:#e9edf2;color:#54657d;margin-left:auto}
+#sheet #pauseAudio[aria-pressed=true] b{background:#bdf6df;color:#095c4c}
+#sheet #pauseAudio[aria-pressed=true] svg{color:#0b826b}
+.pauseMusic{display:grid;grid-template-columns:1fr auto;gap:5px;padding:0 7px;font-size:13px;font-weight:700}
+.pauseMusic output{color:#22716c;font-variant-numeric:tabular-nums}
+.pauseMusic input{grid-column:1/-1;width:100%;margin:0;accent-color:#087e75;cursor:pointer}
+.pauseMusic:has(input:disabled){opacity:.52}
+#sheet.netPause #leaveRoom{margin-top:0}
+#sheet.netPause .inside p{margin:0 0 12px}
+#sheet:is(.pause,.netPause) .netControls summary{font-size:13px;padding:14px 0 0;text-align:center;color:#415e80}
+#sheet .netControls[open] summary{margin-bottom:10px}
+#sheet.mission{width:min(94vw,545px)}
+#sheet.mission .inside{padding-bottom:0}
+.missionHeading,.missionStats,.missionStats span,.cargoRows li,.cargoRows b,.missionBonus{display:flex;align-items:center;gap:7px}
+.missionHeading,.missionStats{justify-content:space-between}
+.missionHeading strong{font-weight:800;font-size:18px;letter-spacing:-.4px}
+.missionHeading>b{font-weight:800;color:#047163}
+.missionStats{margin-top:9px;font-size:13px;font-variant-numeric:tabular-nums;font-weight:700}
+.missionStats svg{width:17px}
+#sheet.mission progress{display:block;width:100%;margin:8px 0 12px;height:7px;border:0;border-radius:8px;overflow:hidden;appearance:none;accent-color:#078874}
+#sheet.mission progress::-webkit-progress-bar{background:#dee9ed}
+#sheet.mission progress::-webkit-progress-value{background:#0bb697}
+#sheet.mission .missionBrief{color:#3c536e;margin:8px 0}
+#sheet.mission .missionBonus{margin:6px 0 12px;font-weight:700;color:#824408;background:#fff1c9;padding:6px 12px;border-radius:10px}
+.missionBonus b{font-size:18px;color:#d88600}
+.cargoRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0}
+.cargoRows li{border:1px solid #e2e9f2;background:#f2f6fb;border-radius:12px;font-size:12px;padding:3px 9px 3px 3px;font-weight:600}
+.cargoRows li.sent{background:#dcf8ed;color:#126452}
+.cargoRows li.carried{background:#fff3c5}
+.cargoRows b{margin-left:auto;gap:4px;font-variant-numeric:tabular-nums}
+.cargoRows svg{width:15px}
+.cargoRows small{display:block;color:#835419}
+.cargoRows img{width:37px;aspect-ratio:1;object-fit:contain}
+.missionFooter{position:sticky;bottom:0;padding:12px 0 16px;background:#fffdf8}
+@media(any-pointer:coarse),(max-width:819px),(max-height:580px){
+ #dashboard,body.touchScreen #dashboard{left:auto;top:max(8px,env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));width:193px;gap:7px}
+ #dashboard #manifest{padding:6px 10px 9px;gap:4px;border-radius:14px}
+ #dashboard .hudName{gap:5px}
+ #dashboard .hudName strong{font-size:12px}
+ #dashboard .hudName svg,#manifest .numbers svg{width:15px;height:15px}
+ #dashboard #headName,#manifestBar{display:none}
+ #manifest .numbers b{font-size:12px}
+ #manifest .numbers{gap:4px}
+ #dashboard .meters{height:4px}
+ #dashboard .hudControls button{min-height:44px;border-radius:13px}
+ #dashboard #pauseGame{width:44px}
+ #dashboard #wide{min-width:44px;padding-inline:10px}
+ #dashboard #wide span{display:inline;font-size:11px}
+ #dashboard .hudControls{gap:7px}
+ #dashboard #wide[aria-pressed=true] span{font-size:10px}
+ #sync{left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));transform:none}
+}
+@media(max-height:500px){
+ #sheet:is(.pause,.netPause,.mission) .sheetTop{padding:5px 11px 5px 16px}
+ #sheet:is(.pause,.netPause,.mission) .sheetTop h2{font-size:17px}
+ #sheet:is(.pause,.netPause,.mission) .inside{padding:10px 15px}
+ #sheet:is(.pause,.netPause,.mission) .inside button:is(.outline,.go){min-height:41px;font-size:13px}
+ #sheet .pauseSound{margin:7px 0;padding:6px 0}
+ #sheet.pause .options+.options{margin-top:7px}
+ #sheet:is(.pause,.netPause) .netControls summary{padding-top:9px}
+ #sheet.mission .inside{padding-bottom:0}
+ .missionFooter{padding:8px 0}
+ .cargoRows img{width:29px}
+}
+@media(max-width:465px){.cargoRows{grid-template-columns:1fr}#sheet .pauseSound{grid-template-columns:1fr}}
+@media(max-height:285px) and (orientation:landscape){
+ #dashboard,body.touchScreen #dashboard{width:auto;display:flex;align-items:flex-start}
+ #dashboard #manifest{width:170px}
+ #dashboard #wide span{display:none}
+}
+
+@media(orientation:landscape) and (max-height:480px) and (min-width:500px){
+ #sheet.mission{width:min(95vw,780px)}
+ #sheet.mission .inside{display:grid;grid-template-columns:minmax(195px, .86fr) minmax(260px,1.25fr);column-gap:16px;align-content:start}
+ #sheet.mission .missionHeading{font-size:14px}
+ #sheet.mission .missionHeading strong{font-size:15px}
+ #sheet.mission .missionStats{font-size:11px;flex-wrap:wrap;gap:4px;margin-top:6px}
+ #sheet.mission .missionStats span{gap:4px}
+ #sheet.mission .missionStats svg{width:14px}
+ #sheet.mission progress{margin:6px 0}
+ #sheet.mission .missionBrief,#sheet.mission .missionBonus{font-size:11px;line-height:1.4;margin:4px 0}
+ #sheet.mission .missionBonus{padding:5px 8px}
+ #sheet.mission .cargoRows{grid-area:1/2/6/3;align-content:start}
+ #sheet.mission .cargoRows li{font-size:11px;gap:4px;padding-right:6px}
+ #sheet.mission .missionFooter{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:480px) and (max-width:660px){
+ #sheet.mission .inside{grid-template-columns:minmax(170px,.82fr) minmax(225px,1.18fr);column-gap:8px;padding-inline:10px}
+ #sheet.mission .cargoRows li{font-size:10px}
+ #sheet.mission .cargoRows img{width:25px}
+ #sheet.mission .cargoRows b{gap:2px}
+}
 /* A single orthographic view shares the game's WebGL context. */
 body.onRoad :is(#splash,#dashboard,#manifestBar,#keytips,#tips,#joystick,#vanBeacon,#sync){display:none!important}
 #district{position:absolute;inset:0;overflow:hidden;z-index:9;touch-action:none;--edge:max(15px,env(safe-area-inset-left),env(safe-area-inset-right))}

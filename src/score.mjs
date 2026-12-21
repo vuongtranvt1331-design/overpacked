@@ -140,7 +140,7 @@ let context,master,playing,requested='menu',level=0,listening=false;
 const tracks=new Map();
 // Optional recording. “Monkeys Spinning Monkeys” by Kevin MacLeod
 // https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011
-// https://creativecommons.org/licenses/by/4.0/ — original MP3, played on loop.
+// https://creativecommons.org/licenses/by/4.0/ — full-length stereo AAC, played on loop.
 let alternate=false,recording=null,failed=false,pending=false;
 const wantsFile=()=>alternate&&requested==='play'&&level>0&&!failed;
 function switchMusic(){
@@ -155,7 +155,7 @@ function switchMusic(){
  }
  try{
   if(!recording){
-   recording=new Audio('./assets/monkeys.mp3');
+   recording=new Audio('./assets/monkeys.m4a');
    recording.loop=true;
    recording.addEventListener('error',fallback,{once:true});
    recording.addEventListener('playing',()=>{

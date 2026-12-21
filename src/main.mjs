@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Home,Map as Atlas,MapPin,Check,Settings,Clock,BookOpen,ChevronRight,CarFront,Clapperboard,Compass,X,Layers,ArrowLeft,GraduationCap,Users,Box,Gamepad2,VolumeX,Volume2,Maximize,Minimize,Download,Camera,RotateCcw,Orbit,Bone,Minus,Plus,Pause,Play,Repeat,Move,Boxes,Package,Footprints,PersonStanding,ChevronsRight,ArrowUp,ArrowDown,ArrowLeftRight,RotateCw,CornerRightUp,ArrowDownToLine,ArrowDownRight,Undo2,ArrowUpFromLine,PackageOpen,Truck,Hand,Shield,ShieldAlert,Wind,Star,Smile,Music,PartyPopper,HeartCrack,Pointer,Send,HandHelping,ArrowBigRight,ArrowBigLeft,Weight,MousePointer2,Activity,MoveUpRight,Flashlight,TriangleAlert,Sparkles,Zap,ArrowUpRight,CircleDot} from 'lucide';
+import {ClipboardList,ChevronRight as Forward,Home,Map as Atlas,MapPin,Check,Settings,Clock,BookOpen,ChevronRight,CarFront,Clapperboard,Compass,X,Layers,ArrowLeft,GraduationCap,Users,Box,Gamepad2,VolumeX,Volume2,Maximize,Minimize,Download,Camera,RotateCcw,Orbit,Bone,Minus,Plus,Pause,Play,Repeat,Move,Boxes,Package,Footprints,PersonStanding,ChevronsRight,ArrowUp,ArrowDown,ArrowLeftRight,RotateCw,CornerRightUp,ArrowDownToLine,ArrowDownRight,Undo2,ArrowUpFromLine,PackageOpen,Truck,Hand,Shield,ShieldAlert,Wind,Star,Smile,Music,PartyPopper,HeartCrack,Pointer,Send,HandHelping,ArrowBigRight,ArrowBigLeft,Weight,MousePointer2,Activity,MoveUpRight,Flashlight,TriangleAlert,Sparkles,Zap,ArrowUpRight,CircleDot} from 'lucide';
 import {crew,makeCharacter} from './rig.mjs';
 import {catalog} from './props.mjs';
 import {moves,categories,actions,sat,pose} from './motion.mjs';
@@ -9,7 +9,7 @@ import {unlockAudio,playSound} from './sound.mjs';
 import {exportCharacter,exportProp} from './export.mjs';
 import thumbs from './thumbs.json';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const icons={home:Home,map:Atlas,loc:MapPin,check:Check,prefs:Settings,time:Clock,guide:BookOpen,next:ChevronRight,car:CarFront,view:Compass,close:X,layers:Layers,back:ArrowLeft,school:GraduationCap,van:Truck,users:Users,box:Box,game:Gamepad2,mute:VolumeX,loud:Volume2,full:Maximize,exit:Minimize,down:Download,camera:Camera,reset:RotateCcw,orbit:Orbit,bone:Bone,minus:Minus,plus:Plus,pause:Pause,play:Play,loop:Repeat,move:Move,mesh:Boxes,cube:Package,grab:Hand};
+const icons={list:ClipboardList,forward:Forward,home:Home,map:Atlas,loc:MapPin,check:Check,prefs:Settings,time:Clock,guide:BookOpen,next:ChevronRight,car:CarFront,view:Compass,close:X,layers:Layers,back:ArrowLeft,school:GraduationCap,van:Truck,users:Users,box:Box,game:Gamepad2,mute:VolumeX,loud:Volume2,full:Maximize,exit:Minimize,down:Download,camera:Camera,reset:RotateCcw,orbit:Orbit,bone:Bone,minus:Minus,plus:Plus,pause:Pause,play:Play,loop:Repeat,move:Move,mesh:Boxes,cube:Package,grab:Hand};
 const sym=[PersonStanding,Footprints,ChevronsRight,Undo2,ArrowLeftRight,RotateCw,ArrowUp,ArrowDownToLine,ArrowDown,ArrowDownRight,ArrowUpFromLine,PackageOpen,Box,Truck,ArrowDownToLine,Send,HandHelping,ArrowBigRight,ArrowBigLeft,Users,MoveUpRight,Flashlight,Hand,Star,Hand,Pointer,HandHelping,PartyPopper,HeartCrack,Smile,Music,Weight,Zap];
 moves.forEach((m,i)=>{icons[m.id]=sym[i]||Activity});
 function icon(key){
@@ -98,8 +98,21 @@ function applyBone(){
  skeleton.visible=showBone;togg($('#skeleton'),showBone);
  const m=focus.skin.material;m.opacity=showBone?.46:1;m.transparent=showBone;m.depthWrite=!showBone;m.needsUpdate=true;
 }
-$('#audio').onclick=()=>{unlockAudio();soundOn=!soundOn;$('#audio').innerHTML=icon(soundOn?'loud':'mute');$('#audio').title=soundOn?'Tắt âm thanh':'Bật âm thanh';$('#audio').ariaLabel=$('#audio').title;sound('tap')};
-$('#audio').title='Tắt âm thanh';$('#audio').ariaLabel='Tắt âm thanh';$('#audio').innerHTML=icon('loud');
+const soundKey='overpacked.sound.enabled';
+try{soundOn=localStorage.getItem(soundKey)!=='off'}catch{}
+function syncAudio(){
+ const button=$('#audio');
+ button.innerHTML=icon(soundOn?'loud':'mute');
+ button.ariaLabel=button.title=soundOn?'Tắt âm thanh':'Bật âm thanh';
+ button.setAttribute('aria-pressed',String(soundOn));
+ for(const a of [$('#ignition'),$('#tripMotor')])if(a)a.muted=!soundOn;
+}
+$('#audio').onclick=()=>{
+ soundOn=!soundOn;syncAudio();
+ try{localStorage.setItem(soundKey,soundOn?'on':'off')}catch{}
+ if(soundOn){unlockAudio();sound('tap')}
+};
+syncAudio();
 $('#full').hidden=!document.fullscreenEnabled;$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Trình duyệt chưa cho phép toàn màn hình.')}};
 document.onfullscreenchange=()=>$('#full').innerHTML=icon(document.fullscreenElement?'exit':'full');
 $('#download').onclick=async()=>{
@@ -123,7 +136,7 @@ function releaseWorld(){
  }
  movers.clear();renderer.renderLists.dispose()
 }
-const game=campaign({scene:gameLayer,releaseWorld,getActor:getMover,sound,icon,selectSkin:chooseCharacter,camera,stage,switchMode,notify});
+const game=campaign({scene:gameLayer,releaseWorld,getActor:getMover,sound,audioEnabled:()=>soundOn,toggleAudio:()=>$('#audio').click(),icon,selectSkin:chooseCharacter,camera,stage,switchMode,notify});
 const pic=(id,name)=>'<img draggable="false" alt="" src="'+thumbs[id]+'">'+name;
 $('#crew').innerHTML=[...crew.slice(4),...crew.slice(0,4)].map(c=>'<button data-char="'+c.id+'" title="'+c.species+'">'+pic(c.id,c.name)+'</button>').join('');
 $('#objects').innerHTML=catalog.map(c=>'<button data-object="'+c.id+'">'+pic(c.id,c.name)+'</button>').join('');

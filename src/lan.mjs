@@ -15,7 +15,7 @@ const files=new Map([
  ['assets/overpacked.js','text/javascript; charset=utf-8'],
  ['assets/district.js','text/javascript; charset=utf-8'],
  ['assets/tour.js','text/javascript; charset=utf-8'],
- ['assets/monkeys.mp3','audio/mpeg'],
+ ['assets/monkeys.m4a','audio/mp4'],
  ...Array.from({length:10},(_,i)=>['levels/'+String(i+1).padStart(2,'0')+'.js','text/javascript; charset=utf-8'])
 ]);
 const rooms=new Map();

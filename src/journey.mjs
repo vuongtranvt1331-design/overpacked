@@ -34,7 +34,7 @@ function house(id){
  s.onload=s.onerror=()=>{s.remove();waiting.delete(id);if(!entry.loaded)fail(new Error('levels/'+pad(id)+'.js'))};
  document.head.append(s);return job
 }
-export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,camera,stage,switchMode,notify}){
+export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleAudio,icon,selectSkin,camera,stage,switchMode,notify}){
  let idx=0,who='ppa',second='tbv',duo=false,assist=false,current=null,sim=null,screen='',won=false,stickX=0,stickZ=0,touch=null;
  let home=true,wide=false,driving=null,position=1,loadId=0,startedRun=false,bgm=.79,alternate=true,pool=null,roadPose=null,lastSave=0;
  let history=loadHistory();
@@ -70,17 +70,24 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
    <div id="swingRail" aria-hidden="true"><i></i></div>
   </div>
   <div id="dashboard">
-   <div class="leftD"><button id="pauseGame" aria-label="Tạm dừng">${icon('pause')}</button>
-    <button id="manifest"><span class="hudName"><span id="headName"></span><b id="pct"></b></span><span class="numbers">${icon('van')}<b id="countGoods"></b><i></i>${icon('time')}<b id="timer"></b><small id="par"></small></span><span class="meters"><i id="jobFill"></i><i id="timeFill"></i></span></button>
+   <button id="manifest" aria-haspopup="dialog" aria-label="Nhiệm vụ" aria-keyshortcuts="M" title="Nhiệm vụ (M)">
+    <span class="hudName">${icon('list')}<strong>Nhiệm vụ</strong><b id="pct"></b>${icon('forward')}</span>
+    <span id="headName"></span>
+    <span class="numbers">${icon('van')}<b id="countGoods"></b><i></i>${icon('time')}<b id="timer"></b><small id="par"></small></span>
+    <span class="meters"><i id="jobFill"></i><i id="timeFill"></i></span>
+    <span id="manifestBar" aria-hidden="true"></span>
+   </button>
+   <div class="hudControls">
+    <button id="wide" aria-label="Toàn cảnh" aria-pressed="false" aria-keyshortcuts="V" title="Toàn cảnh (V)">${icon('view')}<span>Toàn cảnh</span></button>
+    <button id="pauseGame" aria-haspopup="dialog" aria-label="Tạm dừng" title="Tạm dừng (Esc)" aria-keyshortcuts="Escape">${icon('pause')}</button>
    </div>
-   <div class="rightD">${button('wide','view','Toàn cảnh')}${button('quickSound','loud','')}</div>
   </div>
-  <div id="manifestBar"></div>
   <div id="keytips"><b>WASD</b> Đi <b>E</b> Nắm / đặt <b>F</b> Ném / vả <b>Q</b> Xoay / dừng <b>Space</b> Nhảy</div>
   <div id="vanBeacon">${icon('van')}<span>Xe</span> ›</div>`);
  $('#actlist').innerHTML=input.map(([a,name,k])=>'<button data-act="'+a+'">'+icon(a==='context'?'slap':a==='turn'?'turn':a)+'<span>'+name+'</span><kbd>'+k+'</kbd></button>').join('');
  let opening;
- const stateMusic=()=>music(home||!scene.visible?'menu':'play',vertical.matches||opening?.active||transit.visible?0:bgm,!!screen);
+ const stateMusic=()=>music(home||!scene.visible?'menu':'play',!audioEnabled()||vertical.matches||opening?.active||transit.visible?0:bgm,!!screen);
+ $('#audio').addEventListener('click',stateMusic);
  track(alternate);music('menu',0);
  // A connected mouse can make a phone report a fine primary pointer.
  // Detect its touch screen at startup, before the first gameplay event.
@@ -265,7 +272,7 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
   scene.visible=true;chooseSkin(id);lobby(true);if(!current)load(idx,true)
  }
  function resume(){exitPanel();lobby(false);startedRun=true}
- function depart(index){const task=transit.start(index+1,routes[index].name,bgm);stateMusic();return task}
+ function depart(index){const task=transit.start(index+1,routes[index].name,audioEnabled()?bgm:0);stateMusic();return task}
  async function load(index=idx,preview=false,kind="",resumeData=null){
   if(index<0||index>=routes.length||kind!=='guest'&&!resumeData&&index>=unlock())return;
   const job=++loadId;
@@ -290,6 +297,7 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
   if(!preview){if(!practice&&kind!=='guest'){position=Math.min(index+1,unlock());save()}startedRun=true;sound('pickup')}
   replace('#headName',(room?.inGame?(room.host?'P1 · ':'P2 · '):'')+pad(r.id)+' · '+r.name);
   $('#manifestBar').innerHTML=sim.pieces.map(o=>'<span title="'+names[o.id]+'">'+pic(o.id)+'</span>').join('');
+  $('#manifestBar').dataset.extra=sim.pieces.length>7?'+'+(sim.pieces.length-6):'';
   timing.hidden=true;
   lobby(preview);draw(0)
   if(preview)opening?.ready()
@@ -418,7 +426,7 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
     <p>Thêm giờ áp dụng từ lần vào nhà tiếp theo. Bạn vẫn chơi tiếp được khi quá mốc sao.</p>
     <button class="go" id="backPref">Xong</button>`,back);
    bindModes();
-   $('#vol').oninput=e=>{bgm=+e.target.value/100;replace('#volNow',e.target.value);save();music(home?'menu':'play',bgm,false)};
+   $('#vol').oninput=e=>{bgm=+e.target.value/100;replace('#volNow',e.target.value);save();stateMusic()};
    $('#trackSelect').onchange=e=>{alternate=e.target.value==='file';track(alternate);save();stateMusic()};
    click('#fx',()=>{$('#audio').click();replace('#fx',$('#audio').title)});
    click('#assist',()=>{assist=!assist;replace('#assist',(assist?'Tắt':'Bật')+' thêm giờ')});
@@ -538,8 +546,8 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
     if(!host&&m.k==='save'&&!sim.finished&&validCheckpoint(m.data,sim.route)){
      saveCheckpoint(m.data);history.resume=m.data;return
     }
-    if(m.k==='pause'&&!screen&&!sim.finished){pauseRoom(false);return}
-    if(m.k==='resume'&&screen==='netPause'){exitPanel();return}
+    if(m.k==='pause'&&!screen&&!sim.finished){if(m.mission)mission(false);else pauseRoom(false);return}
+    if(m.k==='resume'&&(screen==='netPause'||screen==='mission')){exitPanel();return}
     if(!host){
      if(m.k==='scene'&&!won){try{
        mirror(sim,m,sound);
@@ -562,31 +570,61 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
     }
    })
  }
+ function pauseSound(){
+   const volume=Math.round(bgm*100);
+   return `<div class="pauseSound">
+     <button id="pauseAudio" class="outline" aria-label="Âm thanh"></button>
+     <label class="pauseMusic" for="pauseVolume">Nhạc nền <output id="pauseVolumeNow" for="pauseVolume">${volume}%</output>
+       <input type="range" min="0" max="100" id="pauseVolume" aria-label="Âm lượng nhạc nền" value="${volume}">
+     </label>
+   </div>`
+ }
+ function bindPauseSound(){
+   const mute=$('#pauseAudio'),volume=$('#pauseVolume');
+   function sync(){
+     const on=audioEnabled();
+     mute.setAttribute('aria-pressed',String(on));
+     mute.innerHTML=icon(on?'loud':'mute')+'<span>Âm thanh</span><b>'+(on?'Bật':'Tắt')+'</b>';
+     volume.disabled=!on
+   }
+   sync();
+   mute.onclick=()=>{toggleAudio();sync();stateMusic()};
+   volume.oninput=()=>{
+     bgm=volume.valueAsNumber/100;
+     replace('#pauseVolumeNow',volume.value+'%');save();stateMusic()
+   }
+ }
  function pauseRoom(send=true){
    const r=room;if(!r)return;
    saveDuo(true);
    if(send)r.link.send({k:'pause'});
    r.remote=[0,0];
    const resume=()=>{r.link.send({k:'resume'});exitPanel()};
-   modal('netPause','Tạm dừng · Phòng '+r.code,
-   '<p>Cả hai cùng tạm dừng. Bạn là '+(r.host?'P1':'P2')+'.</p><button class="go" id="resume">Chơi tiếp</button><details class="netControls"><summary>Điều khiển trên máy này</summary>'+controlPanel()+'</details><button class="outline" id="leaveRoom" >Rời phòng</button>',resume);
-   bindModes();click('#resume',resume);click('#leaveRoom',stopRoom)
+   modal('netPause','Tạm dừng · Phòng '+r.code,`
+    <p>${r.host?'P1':'P2'} · Cả hai cùng tạm dừng. Âm thanh chỉ thay đổi trên máy này.</p>
+    <button class="go" id="resume">${icon('play')}Chơi tiếp</button>
+    ${pauseSound()}
+    <button class="outline" id="leaveRoom">${icon('home')}Rời phòng về menu chính</button>
+    <details class="netControls"><summary>Điều khiển trên máy này</summary>${controlPanel()}</details>`,resume);
+   bindPauseSound();bindModes();click('#resume',resume);click('#leaveRoom',stopRoom)
  }
  click('#roomHome',()=>roomMenu());
 
 
  function pause(){
-  if(room?.inGame&&!sim.finished){pauseRoom();return}
   if(!sim||sim.finished||!scene.visible||home)return;
-  const r=routes[idx];
-  modal('pause','Nhà '+pad(idx+1)+' · '+r.name,`
-   <div class="options"><button class="go" id="resume">Chơi tiếp</button><button class="outline" id="retry">Chơi lại</button></div>
-   <div class="options"><button class="outline" id="help">Cách chơi</button><button class="outline" id="prefs">Tùy chỉnh</button></div>
-   <div class="options"><button class="outline" id="toMap">Bản đồ</button><button class="outline" id="toMenu">Menu chính</button></div>
-   <p>${r.brief}</p><p class="bonus">★ ${bonusText[r.bonus]} · ${time(sim.par)}</p>
-   ${goods({...r,items:sim.pieces.filter(o=>!o.delivered).map(o=>o.id)})}
-   <div class="assign">${sim.players.length===2?'Người 1':'Đổi ngoại hình'}</div>${faceBar('one',who)}
-   ${sim.players.length===2?'<div class="assign">Người 2</div>'+faceBar('two',second):''}`);
+  if(room?.inGame){pauseRoom();return}
+  saveDuo(true);
+  modal('pause','Tạm dừng · Nhà '+pad(idx+1),`
+   <div class="options">${button('resume','play','Chơi tiếp','go')}${button('retry','reset','Chơi lại','outline')}</div>
+   ${pauseSound()}
+   <div class="options">${button('help','guide','Cách chơi','outline')}${button('prefs','prefs','Tùy chỉnh','outline')}</div>
+   <div class="options">${button('toMap','map','Khu phố','outline')}${button('toMenu','home','Menu chính','outline')}</div>
+   <details class="netControls pauseLooks"><summary>Đổi ngoại hình</summary>
+    ${sim.players.length===2?'<div class="assign">Người 1</div>':''}${faceBar('one',who)}
+    ${sim.players.length===2?'<div class="assign">Người 2</div>'+faceBar('two',second):''}
+   </details>`);
+   bindPauseSound();
    click('#resume',exitPanel);click('#retry',()=>load(idx,false,demo?'demo':practice?'practice':''));click('#toMap',atlas);click('#toMenu',menu);click('#help',()=>guide(pause));click('#prefs',()=>prefs(pause));
    all('[data-one]').forEach(b=>b.onclick=()=>{selectSkin(b.dataset.one);exitPanel()});
    all('[data-two]').forEach(b=>b.onclick=()=>{if(b.dataset.two===who)selectSkin(second);second=b.dataset.two;chooseSkin(who);exitPanel()})
@@ -617,12 +655,40 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
   }
   click('#again',()=>load(idx,false,practice?'practice':''));click('#endMenu',menu);click('#next',()=>{menu();if(practice)brief(0);else atlas()})
  }
- click('#pauseGame',pause);click('#manifest',pause);
+ function mission(send=true){
+  if(!sim||sim.finished||home||!scene.visible||screen||transit.visible)return;
+  if(room){
+   saveDuo(true);room.remote=[0,0];
+   if(send)room.link.send({k:'pause',mission:true})
+  }
+  const close=()=>{if(room)room.link.send({k:'resume'});exitPanel()};
+  const r=routes[idx],total=sim.pieces.length;
+  const groups=new Map();
+  for(const o of sim.pieces){
+   if(!groups.has(o.id))groups.set(o.id,{id:o.id,total:0,sent:0,held:false});
+   const g=groups.get(o.id);g.total++;
+   if(o.delivered)g.sent++;else if(o.owner)g.held=true
+  }
+  const rows=[...groups.values()].sort((a,b)=>Number(a.sent===a.total)-Number(b.sent===b.total)).map(g=>{
+   const done=g.sent===g.total;
+   return '<li class="'+(done?'sent':g.held?'carried':'')+'">'+pic(g.id)+'<span>'+names[g.id]+(g.held?'<small>Đang bê</small>':'')+'</span><b>'+(done?icon('check'):'')+g.sent+'/'+g.total+'</b></li>'
+  }).join('');
+  modal('mission','Nhiệm vụ · Nhà '+pad(idx+1),`
+   <div class="missionHeading"><strong>${r.name}</strong><b>${Math.round(100*sim.count/total)}%</b></div>
+   <div class="missionStats"><span>${icon('van')} Đã xếp ${sim.count}/${total} món</span><span>${icon('time')} ${time(sim.elapsed)} / ${time(sim.par)}</span></div>
+   <progress value="${sim.count}" max="${total}" aria-label="Số món đã xếp"></progress>
+   <p class="missionBrief">${r.brief}</p>
+   <p class="missionBonus"><b>★</b> ${bonusText[r.bonus]}</p>
+   <ul class="cargoRows">${rows}</ul>
+   <div class="missionFooter"><button id="returnGame" class="go">${icon('play')} ${demo?'Xem tiếp':'Chơi tiếp'}</button></div>`,close);
+  click('#returnGame',close)
+ }
+ click('#pauseGame',pause);click('#manifest',()=>mission());
  click('#goNow',()=>{if(startedRun&&sim&&!sim.finished){duo=sim.players.length>1;resume()}else atlas()});
  click('#townMap',atlas);click('#learn',practiceMenu);
  click('#rulesHome',()=>guide());click('#settingsHome',()=>prefs());
  click('#crewHome',()=>switchMode('crew'));click('#propHome',()=>switchMode('props'));
- click('#wide',()=>wide=!wide);click('#quickSound',()=>room?$('#audio').click():prefs());
+ click('#wide',()=>wide=!wide);
  const active=()=>!vertical.matches&&scene.visible&&!!sim&&!screen&&!sim.finished&&!home&&!demo;
  // Resolve commands where the physics lives. Guest buttons send intent and
  // mode, so a second tap is safe even before a snapshot reaches the guest.
@@ -698,8 +764,9 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
   if(vertical.matches||home||!scene.visible||!sim||e.ctrlKey||e.altKey||e.metaKey||screen)return;
   const code=e.code.replace('Key','');
   if(code==='Escape'){e.preventDefault();pause();return}
-  if(demo)return;
+  if(code==='M'&&!e.repeat){e.preventDefault();mission();return}
   if(code==='V'&&!e.repeat){wide=!wide;return}
+  if(demo)return;
   if(code==='R'&&!room&&!e.repeat){load(idx,false,practice?'practice':'');return}
   const row=input.find(h=>h[2]===code||(duo&&!room&&h[3]===code));
   if(row||code.startsWith('Arrow')||['W','A','S','D'].includes(code))e.preventDefault();
@@ -716,6 +783,11 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
  let cx=0,cz=0,size=20,angle=az,anim=0,snap=true;
  function refit(){snap=true}
  const point=new T.Vector3();
+ const hud=$('#dashboard'),padButtons=$('#actlist');
+ let hudBottom=0,padTop=0;
+ const measureControls=()=>{hudBottom=hud.getBoundingClientRect().bottom;padTop=padButtons.getBoundingClientRect().top};
+ const hudSize=new ResizeObserver(measureControls);
+ for(const item of [stage,hud,padButtons])hudSize.observe(item);
  function follow(dt){
   if(!sim)return;
   anim+=dt;
@@ -751,8 +823,11 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
    point.set(t.x,1,t.z).project(camera);const beacon=$('#vanBeacon');
    beacon.hidden=Math.abs(point.x)<.97&&Math.abs(point.y)<.94;
    beacon.style.left=T.MathUtils.clamp((point.x*.5+.5)*w,40,w-43)+'px';
-   const bottom=joystick.hidden?h-124:Math.max(84,h-182);
-   beacon.style.top=T.MathUtils.clamp((.5-point.y*.5)*h,Math.min(104,bottom),bottom)+'px';
+   const rightSide=point.x>1-560/w;
+   const top=rightSide?hudBottom+23:55;
+   const bottom=joystick.hidden?h-94:(padTop||h-145)-23;
+   beacon.style.top=T.MathUtils.clamp((.5-point.y*.5)*h,Math.min(top,bottom),bottom)+'px';
+   if(!joystick.hidden&&rightSide&&bottom<top)beacon.style.left=(w-176)+'px';
   }
  }
  function draw(dt){
@@ -809,7 +884,14 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
   $('#jobFill').style.transform='scaleX('+done+')';
   $('#timeFill').style.left=Math.min(99.5,sim.elapsed/sim.par*100)+'%';
   $('#timer').classList.toggle('late',sim.elapsed>sim.par);
-  replace('#wide span',wide?'Theo nhân vật':'Toàn cảnh');
+  const viewToggle=$('#wide');
+  if(viewToggle.getAttribute('aria-pressed')!==String(wide)||!viewToggle.dataset.ready){
+   viewToggle.dataset.ready='1';
+   const label=wide?'Theo nhân vật':'Toàn cảnh';
+   replace('#wide span',label);viewToggle.setAttribute('aria-label',label);
+   viewToggle.title=label+' (V)';viewToggle.setAttribute('aria-pressed',String(wide));
+   viewToggle.querySelector('svg').outerHTML=icon(wide?'exit':'view')
+  }
   const ready=h&&sim.canPlace(me);
   const aiming=p.aim!=null&&!!h;
   $('[data-act=context]').disabled=!!(p.reaching||p.hug);
@@ -866,7 +948,10 @@ export function campaign({scene,releaseWorld,getActor,sound,icon,selectSkin,came
   }
   replace('#tips',hint);
   const bar=$('#manifestBar');
-  for(const [i,o] of sim.pieces.entries())bar.children[i].className=o.delivered?'loaded':o.owner?'held':'';
+  for(const [i,o] of sim.pieces.entries()){
+   const style=o.delivered?'loaded':o.owner?'held':'';
+   if(bar.children[i].className!==style)bar.children[i].className=style
+  }
  }
  return {start,park,draw,chooseSkin,refit,get covered(){return opening?.covered||transit.visible}}
 }
