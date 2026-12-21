@@ -4,8 +4,8 @@
 
 Cùng chuyển đồ qua 10 căn nhà, xoay sofa qua cửa hẹp và xếp hàng lên xe. Bạn có thể chơi một mình, dùng chung bàn phím hoặc mời bạn bè bằng mã phòng.
 
-- Trên điện thoại dọc, chỉ trang hướng dẫn xoay máy được tải. Sau khi xoay ngang, trình duyệt mới tải game. Khi vào một nhà, cả xe chữ và hộp chữ O cùng chạy khỏi màn hình.
-- Nhấn **Nổ máy** nếu trình duyệt chờ bạn bật âm thanh. Chạm logo ở menu để xem lại cảnh xe lùi vào chữ O.
+- Trên điện thoại dọc, chỉ trang hướng dẫn xoay máy được tải. Sau khi xoay ngang, trình duyệt mới tải game. Khi vào một nhà, **OVER** đứng yên trong khi xe **PACKED** chạy khỏi màn hình.
+- Nhấn **Nổ máy** nếu trình duyệt chờ bạn bật âm thanh. Chạm logo ở menu để xem lại cảnh xe lùi về ghép với **OVER**.
 - Chọn **Khu phố**, lái xe bằng WASD, các phím mũi tên hoặc cần ảo. Chạm số nhà để xe tự lái. Đưa đầu xe vào cổng có mũi tên để nhận nhiệm vụ. Bấm V xem toàn khu.
 - Trên điện thoại, xoay ngang máy rồi vào nhà để cần ảo và các nút cảm ứng tự hiện.
 - Trên iPhone, mở game trong Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi bấm **Thêm**. Mở lại từ biểu tượng hộp chữ O khi có mạng để máy lưu đủ dữ liệu cho lần chơi ngoại tuyến.

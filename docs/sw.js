@@ -2,7 +2,7 @@
 // Do not cache room codes, signalling messages or third-party responses.
 const root = new URL(self.registration.scope);
 const prefix = 'overpacked:' + root.pathname + ':';
-const revision = 'dc3835b34ee4', bundle = '599edf69adaf';
+const revision = 'c21042ffc354', bundle = '101393883ba7';
 const cacheName = prefix + revision;
 const files = ["manifest.webmanifest","assets/district.js","assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/icon-maskable.png","assets/tour.js","assets/monkeys.mp3","levels/01.js","levels/02.js","levels/03.js","levels/04.js","levels/05.js","levels/06.js","levels/07.js","levels/08.js","levels/09.js","levels/10.js"];
 const script = 'assets/overpacked.js?v=' + bundle;

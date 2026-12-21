@@ -4,7 +4,7 @@
 
 Giải nén toàn bộ gói rồi mở **Overpacked.html** bằng trình duyệt hỗ trợ JavaScript và WebGL 2. Bạn có thể chơi ngoại tuyến ngay trên máy, không cần khởi động máy chủ. Trên thiết bị cảm ứng, hãy **xoay màn hình ngang**. Cần ảo và các nút thao tác tự hiện khi vào nhà. Có thể vừa kéo cần vừa bấm nút bằng ngón khác. Nếu điện thoại chỉ mở bản xem trước, chọn mở bằng trình duyệt hoặc truy cập bản đã đăng lên web.
 
-Nếu game chờ thao tác, bấm **Nổ máy**. Xe chữ chạy đi, hộp chữ O thu về góc trên bên trái, menu hiện dần rồi xe lùi về ghép thành logo. Bấm **Bỏ qua** để vào menu ngay, hoặc chạm logo trong menu để xem lại. Nếu máy đang bật giảm chuyển động, game tự bỏ qua hoạt cảnh lần đầu.
+Nếu game chờ thao tác, bấm **Nổ máy**. Chữ **OVER** đứng yên khi xe **PACKED** chạy đi. Khi chuyển sang menu, cả cụm **OVER** nằm ở góc trái để xe lùi về ghép thành logo. Bấm **Bỏ qua** để vào menu ngay, hoặc chạm logo trong menu để xem lại. Nếu máy đang bật giảm chuyển động, game tự bỏ qua hoạt cảnh lần đầu.
 
 ### Cài lên màn hình chính
 
@@ -34,7 +34,7 @@ levels/
   01.js … 10.js
 ```
 
-Mỗi khi vào một nhà, cả logo gồm hộp chữ O sẽ nổ máy và chạy khỏi màn hình trong lúc game tải tệp nhà. Mô hình khu phố được nạp từ `assets/district.js`. Khi đổi cảnh, game giải phóng các mô hình của cảnh trước và chỉ dựng căn nhà đang chơi. Trình duyệt có thể giữ các tệp trên đĩa để dùng ngoại tuyến. Nếu gặp lỗi mở nhà, kiểm tra tệp tương ứng trong `levels/`. Nếu thiếu lượt chơi mẫu, kiểm tra `assets/tour.js`.
+Mỗi khi vào một nhà, **OVER** giữ nguyên vị trí, chỉ xe **PACKED** chạy khỏi màn hình trong lúc game tải tệp nhà. Mô hình khu phố được nạp từ `assets/district.js`. Khi đổi cảnh, game giải phóng các mô hình của cảnh trước và chỉ dựng căn nhà đang chơi. Trình duyệt có thể giữ các tệp trên đĩa để dùng ngoại tuyến. Nếu gặp lỗi mở nhà, kiểm tra tệp tương ứng trong `levels/`. Nếu thiếu lượt chơi mẫu, kiểm tra `assets/tour.js`.
 
 ## Chuyến đầu tiên
 

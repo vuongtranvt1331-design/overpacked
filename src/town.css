@@ -11,7 +11,8 @@ body[data-mode=yard] main .viewport{height:100%;margin:0;padding:0;border:0;bord
 #tripIntro{position:absolute;inset:0;overflow:hidden;z-index:19;color:white;background:radial-gradient(ellipse at 48% 42%,#247188,#183d61 58%,#102444);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,7vh,86px);pointer-events:auto;isolation:isolate}
 #tripIntro[hidden]{display:none}
 .tripSky{position:absolute;z-index:-1;inset:0 -18%;background:radial-gradient(circle,#fff2ce1c 1.4px,transparent 1.75px) 0 0/19px 19px,linear-gradient(-12deg,#2c6b80 10%,#39899a 10% 11.5%,transparent 11.5% 87%,#39899a 87% 88.5%,#2c6b80 88.5%)}
-.movingType{width:min(75vw,150dvh,1220px);will-change:transform}
+.movingType{width:min(75vw,150dvh,1220px);position:relative;transform:rotate(-2deg);aspect-ratio:1488/345}
+.tripCar{position:absolute;inset:0;will-change:transform;transform-origin:67% 80%}
 .movingType img{width:100%;display:block}
 .tripCaption{display:grid;justify-items:center;gap:8px;text-shadow:0 3px #10244466}
 .tripCaption b{font-size:clamp(12px,2.9vh,18px);letter-spacing:.15em;color:#ffdf73}

@@ -28,17 +28,16 @@ export function makeOpening({logo,stage,onMusic,available}){
  art.querySelector('style')?.remove();
  art.removeAttribute('width');art.removeAttribute('height');
  wrap.append(art);
- const drive=$('#drive'),cab=$('#truckType'),over=$('#overType'),box=$('#parcelMotion');
- const wash=$('#introWash'),letters=over.querySelector('.lettering');
- // The carton stays in view while VER rides away with the truck. Measure
- // the live menu slot so the final pose survives rotation and safe areas.
+ const drive=$('#drive'),cab=$('#truckType'),wash=$('#introWash');
+ // OVER stays together. Change framing only while PACKED is off screen,
+ // then keep the menu slot fixed while the truck backs into it.
  let slot;
  function measure(){
   const r=replay.getBoundingClientRect(),s=intro.getBoundingClientRect();
   const w=wrap.offsetWidth||1,d=replay.offsetWidth||1;
-  slot={height:wrap.offsetHeight,x:r.left+r.width/2-s.left-wrap.offsetLeft,y:r.top+r.height/2-s.top-wrap.offsetTop,
-   scale:d/w,exit:Math.max(1630,(s.width*.53/w+.39)*1488),
-   enter:Math.max(1800,((s.right-r.left)/d-.136)*1488)};
+  slot={x:r.left+r.width/2-s.left-wrap.offsetLeft,y:r.top+r.height/2-s.top-wrap.offsetTop,
+   scale:d/w,exit:Math.max(1630,(s.width*.53/w+.17)*1488),
+   enter:Math.max(1800,((s.right-r.left)/d-.37)*1488)};
  }
  const resize=new ResizeObserver(()=>{if(open)measure()});
  resize.observe(wrap);resize.observe(replay);
@@ -69,18 +68,16 @@ export function makeOpening({logo,stage,onMusic,available}){
   const squish=beat(t,2.31,.12);
   const x=surge-11*squish+1.9*spring-11*dock+9*bounce;
   const y=2.75*spring+2*power*cos(t*35)-6*rev1-8*rev2+4*squish-4*pull+5*dock-7*bounce;
-  const scale=1+(slot.scale-1)*fly+.026*land;
+  const scale=1+(slot.scale-1)*fly;
   wrap.style.transform='translate(-50%,-50%) translate('+(fly*slot.x)+'px,'+
-   (fly*slot.y-Math.sin(fly*PI)*slot.height*.27)+'px) rotate('+(-2-fly)+'deg) scale('+scale+')';
+   (fly*slot.y)+'px) rotate('+(-2-fly)+'deg) scale('+scale+')';
   trans(drive,'translate('+x+' 0)');
   trans(cab,'translate(0 '+y+') rotate('+(-1*rev1-1.2*rev2-2*pull+.35*spring)+' 1110 222)');
   for(const w of rims)trans(w,'rotate('+(surge*180/(PI*39)+7*power*sin(22*t)-9*squish)+')');
   const pulse=clip(.24+.14*sin(t*13)+.69*rev1+.93*rev2+smooth((t-2.35)/.3)*(1-smooth((t-5.9)/.59))+.75*bounce);
   opacity(lamp,pulse);trans(lamp,'translate(1460 170) scale('+(.7+.32*pulse)+' 1) translate(-1460 -170)');
   beams.style.filter=pulse>.65?'brightness(1.12)':'';
-  trans(letters,'translate('+(x-2*dock)+' '+(y*.37)+')');
   const jump=beat(t,2.93,.15)+bounce;
-  trans(box,'translate('+(-14*dock-4*bounce)+' '+(-13*jump+7*land)+') rotate('+(-4.1*jump-13*sin(PI*fly)+5*dock)+' 257 207)');
   for(const [i,s] of shine.entries()){
    const flash=beat(t,i?1.9:1.1,.21)+.6*jump+land+beat(t,i?6.48:6.28,.124);
    trans(s,'scale('+(.84+.29*flash)+') rotate('+(flash*30)+')')

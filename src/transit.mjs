@@ -5,8 +5,15 @@ export function makeTransit(stage,logo){
  panel.id='tripIntro';panel.hidden=true;panel.setAttribute('role','status');
  panel.innerHTML='<div class="tripSky"></div><div class="movingType"><img alt="Overpacked" draggable="false"></div><div class="tripCaption"><b></b><span></span></div>';
  stage.append(panel);
- const car=panel.querySelector('.movingType'),caption=panel.querySelector('span');
- car.firstElementChild.src=logo;
+ const holder=panel.querySelector('.movingType'),caption=panel.querySelector('span');
+ // Both halves share the same SVG viewBox. Keep OVER in normal flow and
+ // animate only the transparent layer with the PAC body, K and ED cab.
+ const image=atob(logo.split(',')[1]);
+ const without=id=>'data:image/svg+xml;base64,'+btoa(image.replace('</style>','#'+id+'{display:none}</style>'));
+ holder.firstElementChild.src=without('drive');
+ const car=document.createElement('img');
+ car.alt='';car.className='tripCar';car.draggable=false;car.src=without('overType');
+ holder.append(car);
  const duration=1800;
  let active=null;
  function stop(){
@@ -24,12 +31,12 @@ export function makeTransit(stage,logo){
   let ready;const done=new Promise(ok=>ready=ok);
   active={ready,done,motions:[]};
   const animate=(node,frames)=>active.motions.push(node.animate(frames,{duration,fill:'both'}));
-  const rev=(offset,x,y,a,scale,easing='ease-in-out')=>({offset,transform:'translate('+x+','+y+'px) rotate('+a+'deg) scale('+scale+')',easing});
-  const out=Math.ceil((stage.clientWidth+car.offsetWidth)*.53)+35;
+  const rev=(offset,x,y,a,scale,easing='ease-in-out')=>({offset,transform:'translate('+x+','+y+'px) rotate('+(a+2)+'deg) scale('+scale+')',easing});
+  const out=Math.ceil(stage.clientWidth*.53+holder.offsetWidth*.13)+35;
   animate(car,[
-   rev(0,'0px',7,-2,.94),rev(.13,'0px',0,-2,1),rev(.18,'0px',-5,-2.6,1.02),
+   rev(0,'0px',0,-2,1),rev(.13,'0px',0,-2,1),rev(.18,'0px',-5,-2.6,1.02),
    rev(.215,'0px',1,-1.7,1),rev(.245,'0px',-3,-2.4,1),rev(.29,'0px',0,-2,1),
-   rev(.36,'-1.8%',2,-1,1,'cubic-bezier(.45,0,.88,.65)'),
+   rev(.36,'-.45%',2,-1,1,'cubic-bezier(.45,0,.88,.65)'),
    rev(.845,out+'px',-6,-2,1),rev(1,out+'px',-6,-2,1)
   ]);
   animate(panel.querySelector('.tripSky'),[{transform:'translateX(0)',offset:.38},{transform:'translateX(-9%)',offset:.84}]);

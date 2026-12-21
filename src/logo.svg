@@ -31,7 +31,7 @@
     @media (prefers-reduced-motion: no-preference) {
       .spin {animation:run 1.2s linear infinite;transform-origin:0 0}
       #truckType {animation:ride 4.8s ease-in-out infinite}
-      #parcelMotion {animation:parcel 4.8s ease-in-out infinite;transform-origin:263px 216px}
+      #parcelMotion {transform:none}
       #lightRays {animation:light 4.8s ease-in-out infinite;transform-origin:1460px 170px}
       .glint {animation:shine 2.4s ease-in-out infinite;transform-origin:0 0}
       .second {animation-delay:-1.2s}
