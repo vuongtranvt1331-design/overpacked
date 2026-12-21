@@ -22,7 +22,9 @@ for(const deg of [1.2,14.5,39,71.35,119.7,166,235,315.5]){
  s.act('grab');angleTo(s,deg);s.act('grab');s.step(.5);
  near(o.rot,rad(deg));assert(!o.owner&&!o.delivered&&s.near()===o);
  s.act('grab');s.step(.15);near(o.rot,rad(deg));
- s.act('throw');s.step(2);near(o.rot,rad(deg));
+ s.act('throw');near(o.rot,rad(deg));
+ s.step(.28);assert(Math.abs(o.rot-rad(deg))>.08);
+ s.step(1.72);const resting=o.rot;assert(!o.shot&&!o.spin);s.step(.25);near(o.rot,resting);
 }
 // A rear-edge test that only checks the centre would accept each of these
 // loads prematurely. The final footprint must also survive a network frame.
@@ -75,7 +77,8 @@ for(const deg of [9,23.8,45,59,78.1,98.1,133,195,251,313]){
   mirror(copy,JSON.parse(JSON.stringify(snapshot(s,[]))),()=>{});
   assert(!copy.swing&&copy.pieces[0].shot&&copy.players.every(p=>!p.hold&&p.aim===null));
   near(copy.pieces[0].rot,rad(deg),.0001);near(copy.pieces[0].vx,a.vx,.0001);near(copy.pieces[0].vz,a.vz,.0001);
-  s.step(1.8);near(o.rot,rad(deg));
+  s.step(.27);assert(Math.abs(o.rot-rad(deg))>.01);
+  s.step(1.53);const resting=o.rot;assert(!o.shot&&!o.spin);s.step(.25);near(o.rot,resting);
  }
 }
 const cast=(skew,facing=0)=>{

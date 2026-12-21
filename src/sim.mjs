@@ -1,6 +1,6 @@
 import {orient,overlaps,radius} from './footprint.mjs';
 export {overlaps};
-import {cargoBay} from './bay.mjs';
+import {cargoBay,mass,kickSpin} from './bay.mjs';
 import {newPet,petStep,inTerritory} from './wildlife.mjs';
 import {fragileScenery} from './homes.mjs';
 // Fixed substeps, oriented cargo, axis-aligned walls. Coordinate system X/Z, 1 unit per metre.
@@ -36,7 +36,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  if(truck)fixed.push(truck,truck.cab);
  const goals=truck?[truck]:(route.goals||[]).map(([x,z])=>solid(x,z,2.35,1.94));
  const freight=route.cargo.map(([id,x,z,g=0],i)=>{
-  const [hx,hz]=shapes[id];return {...base(x,z,hx*2,hz*2),id,i,g:truck?0:g,x0:x,z0:z,owner:null,mate:null,delivered:false,large:hx>.7,rot:0,cx:1,sx:0,rx:hx,rz:hz,shot:false,loose:false,age:0,height:heights[id],target:null,loaded:false,inBay:false,rest:0}
+  const [hx,hz]=shapes[id];return {...base(x,z,hx*2,hz*2),id,i,g:truck?0:g,x0:x,z0:z,owner:null,mate:null,delivered:false,large:hx>.7,rot:0,cx:1,sx:0,rx:hx,rz:hz,spin:0,pitch:0,roll:0,tumble:null,shot:false,loose:false,age:0,height:heights[id],target:null,loaded:false,inBay:false,rest:0}
  });
  const inert=truck&&!duo?freight.filter(o=>o.large):[];
  for(const o of inert){o.inert=true;o.fixture=true;fixed.push(o)}
@@ -358,7 +358,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  function cancelTarget(o){o.target=null}
  function shatter(o){
   if(o.shattered||o.delivered)return;
-  cancelTarget(o);detach(o);o.shatterSeq++;
+  cancelTarget(o);resetSpin(o);detach(o);o.shatterSeq++;
   Object.assign(o,{shattered:true,respawn:.90,strikes:3,loose:false,shot:false,selected:-1,flight:0,
    vx:0,vy:0,vz:0,crossing:null});
   stats.faults++;sound('glass');say('Bình vỡ · Tìm bình ở vị trí ban đầu',1.5)
@@ -407,7 +407,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    say('Đứng ở đầu tím còn trống rồi bấm Nắm');return
   }
   if(!o){const f=sceneryNear(p);say(!f?'Đến gần món có ký hiệu rồi bấm Nắm':f.id==='glass'?'Ném hàng qua cửa sổ':f.breakable?'Dùng Vả để phá vật cản':'Đồ gắn cố định, không thể bê');return}
-  cancelTarget(o);
+  cancelTarget(o);resetSpin(o);
   if(!o.detached&&o.id==='toilet'){
     o.detached=true;sound('switch');sound('splash');say('Ống nước bung rồi!',1.4)
   }
@@ -442,7 +442,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    if(!o.inBay)return;
    Object.assign(o,{loaded:true,serial:s.seq+1,order:stats.order.length,loose:false,crossing:null,wasThrown:o.shot,target:null})
   }
-  detach(o);o.delivered=true;o.age=0;o.vx=o.vy=o.vz=0;s.count++;s.seq++;
+  detach(o);resetSpin(o);o.delivered=true;o.age=0;o.vx=o.vy=o.vz=0;s.count++;s.seq++;
   stats.order.push(o.id);if(o.shot)stats.thrown++;else stats.placed++;o.shot=false;
   if(s.count!==pieces.length){say((truck?'Đã lên xe':'Đúng ô '+('ABC'[o.g]))+' · Còn '+(pieces.length-s.count)+' món');sound('success')}
  }
@@ -459,6 +459,45 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   const magnet=d<range+.53&&(d<1.18||ex*dx+ez*dz>d*(assist?.001:.28));
   const t=o.large?.52:.59;
   return {x:o.x,z:o.z,y:max(.54,o.y),dx:magnet?ex:range*dx,dz:magnet?ez:range*dz,t}
+ }
+ function resetSpin(o){o.tumble=null;o.spin=o.pitch=o.roll=0}
+ function launchSpin(o,p,paired){
+  const yaw=angle(o.vx,o.vz),dir=yaw-o.rot;
+  // Angle of the grip, lateral motion and handedness determine the torque.
+  // No RNG or steering towards the truck, including during replay.
+  const side=cos(yaw)*p.vx-sin(yaw)*p.vz;
+  const bias=sin(yaw+.61)*.58+sin(dir*2)*.9+side*.27+(p.i?-.37:.37);
+  const m=mass(o),hand=bias<0?-1:1;
+  o.spin=hand*min(3.25,.72+abs(bias)*1.55)/(m*m);
+  o.tumble={t:0,full:!paired&&m===1&&o.height<.9,
+    x:cos(dir),z:-sin(dir),hand,twist:sin(yaw*3+.4)};
+  if(!paired&&!o.large)Object.assign(p,{throwFlash:.42,throwYaw:yaw,throwX:o.x,throwY:o.y,throwZ:o.z})
+ }
+ function spinStep(o,dt){
+  const h=o.tumble;
+  if(h){
+   const t=min(1,(h.t+=dt)/.79),arc=sin(PI*t),tilt=arc*(.87+.23*h.twist)/Math.sqrt(mass(o));
+   let rx=h.x*tilt-h.z*arc*h.hand*.31,rz=h.z*tilt+h.x*arc*h.hand*.31;
+   if(h.full){
+    const flip=2*PI*t*t*(3-2*t);
+    if(abs(h.x)>abs(h.z))rx=Math.sign(h.x)*flip;else rz=Math.sign(h.z)*flip
+   }
+   o.pitch=angle(sin(rx),cos(rx));o.roll=angle(sin(rz),cos(rz));
+   if(t===1){o.tumble=null;o.pitch=o.roll=0}
+  }else if(o.pitch||o.roll){
+   for(const k of ['pitch','roll'])o[k]-=clamp(o[k],-dt*19,dt*19)
+  }
+  if(!o.spin||o.crossing)return;
+  // The rotated footprint participates in contacts. Reject a turn if a
+  // corner would cut into a person, wall, side rail or another parcel.
+  const old=o.rot;
+  orient(o,old+o.spin*dt);
+  const blocked=bump(o,o.x,o.z,null,o.inBay?truck:null)||o.inBay&&(
+   o.x+o.hx>truck.front+.00001||
+   o.z+o.hz>truck.z+truck.hz-.065&&o.y<.979||
+   o.z-o.hz<truck.z-truck.hz+.065&&o.y<1.504||
+   pieces.some(b=>b!==o&&b.inBay&&o.y<b.y+b.height-.0005&&b.y<o.y+o.height-.0005&&overlaps(o,b)));
+  if(blocked){orient(o,old);o.spin=0}
  }
  function release(p,fling=false,forced=false){
   const o=p.hold;if(!o)return;
@@ -503,7 +542,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    const duration=aim.t;
    if(truck){
     o.target={launchers:buddy?[...players]:[p]};
-    o.vx=aim.vx;o.vz=aim.vz;o.y=aim.y;o.vy=aim.vy;return
+    o.vx=aim.vx;o.vz=aim.vz;o.y=aim.y;o.vy=aim.vy;launchSpin(o,p,!!buddy);return
    }
    o.vx=aim.dx/duration;o.vz=aim.dz/duration;
    o.y=aim.y;o.vy=8.7*duration+(aim.dy??-o.y)/duration
@@ -694,6 +733,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    }
  }
  function stepPerson(p,dt,input){
+  if(p.throwFlash>0)p.throwFlash=max(0,p.throwFlash-dt);
   p.stepX=p.stepZ=0;p.straining=false;
   let [x,z]=input;const norm=hypot(x,z);if(norm>.04)startMove();
   p.slow=max(0,p.slow-dt);p.slap=max(0,p.slap-dt);p.cool-=dt;p.inv-=dt;p.stun=max(0,p.stun-dt);
@@ -747,6 +787,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    return
   }
   if(o.plug?.state==='released')o.plug.age+=dt;
+  if(!o.owner&&(o.spin||o.tumble||o.pitch||o.roll))spinStep(o,dt);
   if(o.inBay){bay.advance(o,dt);return}
   if(o.target)o.target.launchers=o.target.launchers.filter(h=>overlaps(o,h));
   if(o.delivered){o.age+=dt;return}
@@ -790,10 +831,13 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
      if(o.id==='fragile'){strike(o);if(o.shattered)return}
      if(blocked.id==='fragile'&&!blocked.fixture){strike(blocked);if(blocked.shattered){o[v]*=-.22;continue}}
     }
-    if(blocked.id&&!blocked.owner&&!blocked.fixture&&!blocked.inBay){
-     const m1=o.large?2.7:1,m2=blocked.large?2.7:1;
+    if(blocked.id&&!blocked.owner&&!blocked.fixture&&!blocked.inBay&&(!blocked.plug||blocked.plug.state==='released')){
+     const m1=mass(o),m2=mass(blocked);
      const transfer=(o[v]-blocked[v])*1.29/(m1+m2);
-     if(transfer*delta>0){blocked[v]+=m1*transfer;o[v]-=m2*transfer}
+     if(transfer*delta>0){
+      blocked[v]+=m1*transfer;o[v]-=m2*transfer;
+      kickSpin(blocked,o,axis,m1*transfer);kickSpin(o,blocked,axis,-m2*transfer)
+     }
      if(abs(transfer)>1.25)sound('hit')
     }else o[v]*=-.22
    }else o[axis]+=delta
@@ -810,6 +854,8 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   }
   if(o.y<floor+.0001){
    o.vy=0;
+   o.tumble=null;o.spin*=Math.exp(-dt*11);
+   if(abs(o.spin)<.035)o.spin=0;
    if(truck&&floor>0&&o.x-o.hx<truck.rear-.00001){
      if(o.loose){
       cancelTarget(o);o.loose=false;o.shot=false;stats.drops++;sound('drop');

@@ -72,8 +72,7 @@ body[data-mode=yard] #tips{bottom:74px;max-width:75%;font-weight:700;background:
 #sheet .marked{background:#dbeaff;border:2px solid #245bd6;color:#153b96}
 .bonus{color:#985800;font-weight:700}
 #sheet .go{min-height:43px}
-@media(pointer:fine) and (min-width:820px){body[data-mode=yard] #joystick{display:none}}
-@media(pointer:coarse),(max-width:819px){
+@media(any-pointer:coarse),(max-width:819px){
  #keytips{display:none}
  #dashboard{top:10px;left:10px;right:10px}
  #dashboard button{padding:0 8px;min-height:40px;font-size:11px}
@@ -98,11 +97,10 @@ body[data-mode=yard] #tips{bottom:74px;max-width:75%;font-weight:700;background:
  #pinHome{display:none}
 }
 @media(orientation:landscape) and (max-height:580px){
- .splashBody{width:clamp(250px,38vw,320px);gap:4vh;margin-left:5vw}
+ .splashBody{width:min(90vh,clamp(250px,38vw,320px));gap:4vh;margin-left:5vw}
  .homeList{width:95%;gap:9px}.homeList button{font-size:12px;min-height:10vh;padding:4px;border-radius:12px;box-shadow:0 3px #132846}
- .homeList .gold{font-size:15px;min-height:13vh}
+ .homeList button.gold{font-size:clamp(15px,5.2vh,20px);min-height:13vh}
  .homeCols button{font-size:11px}.homeCols{gap:6px}
- #actlist{grid-template-columns:repeat(2,46px)}
  body[data-mode=yard] #tips{bottom:14px;max-width:49%;font-size:10px}
  #manifestBar{display:none}
 }
@@ -116,6 +114,14 @@ body[data-mode=yard] #tips{bottom:74px;max-width:75%;font-weight:700;background:
 #turnPhone{display:none}
 .vertical #turnPhone{position:fixed;z-index:999;inset:0;background:radial-gradient(circle at 60% 42%,#285878,#142945 78%);color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:7vw;flex-direction:column;gap:14px}
 #turnPhone img{width:min(90%,420px);margin-bottom:6vh}
+#turnPhone #installPortrait{background:#ffdf6a;border:3px solid #0b1f3b;box-shadow:0 4px #0b1f3b;color:#10233f;font-weight:800;min-height:52px;margin-top:12px;padding:5px 17px 5px 7px;border-radius:17px}
+#turnPhone #installPortrait img{width:36px;height:36px;border-radius:10px;margin:0}
+body:not(.atHome) #installPortrait,#installPortrait[hidden]{display:none}
+@media(orientation:portrait) and (max-height:650px){
+ .vertical #turnPhone{gap:9px;padding:12px 18px;overflow-y:auto}
+ #turnPhone>img{margin-bottom:5px;width:min(82%,290px)}
+ #turnPhone>svg{width:78px;height:78px}
+}
 #turnPhone h2{font-size:clamp(20px,6vw,34px);margin:0;color:#ffdc6a}
 #turnPhone p,#turnPhone small{margin:0;line-height:1.6;max-width:340px}
 #turnPhone small{color:#bde6f3}
@@ -138,8 +144,89 @@ body[data-mode=yard].demoMode #tips{bottom:72px}
 #timeFill{background:#ffce4a;top:-2px;bottom:-2px;width:3px;border-radius:3px}
 .finishPercent{font-size:13px;font-weight:700;text-align:center;color:#027558;margin-top:6px}
 #manifestBar{top:109px}
-@media(pointer:coarse),(max-width:819px){#manifestBar{top:81px}#par{font-size:10px}#pct{font-size:12px}}
+@media(any-pointer:coarse),(max-width:819px){#manifestBar{top:81px}#par{font-size:10px}#pct{font-size:12px}}
 @media(orientation:landscape) and (max-height:520px){#dashboard #manifest{gap:2px}#wide span{display:none}#dashboard{top:6px;left:8px;right:8px}}
+
+/* Keep both thumb zones usable in wide mobile browsers and above the
+   home indicator. The hint gets only the space between those zones. */
+body.touchScreen[data-mode=yard]{
+ --pad-edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --pad-base:max(14px,calc(env(safe-area-inset-bottom) + 7px));
+ --pad-key:clamp(52px,min(7.4vw,14.4dvh),68px);
+ --pad-gap:clamp(7px,1vw,10px);
+ --pad-width:calc(var(--pad-key) * 2 + var(--pad-gap));
+}
+body.touchScreen #keytips{display:none}
+body.touchScreen #joystick{
+ left:var(--pad-edge);right:var(--pad-edge);bottom:var(--pad-base);
+ z-index:5;touch-action:none;-webkit-touch-callout:none
+}
+body.touchScreen #stick{
+ width:var(--pad-width);height:var(--pad-width);border:3px solid #fffce7;
+ background:#193b6099;box-shadow:inset 0 0 0 2px #15315073,0 3px 0 #172e516b;
+}
+body.touchScreen #nub{
+ width:var(--pad-key);height:var(--pad-key);background:#fffbea;color:#163354;
+ border:2px solid #142d4c;box-shadow:inset 0 -4px #dce9ea,0 3px 2px #14304e60;pointer-events:none
+}
+body.touchScreen #actlist{grid-template-columns:repeat(2,var(--pad-key));gap:var(--pad-gap)}
+body.touchScreen #actlist button{
+ height:var(--pad-key);min-width:0;border:2px solid #132e50;box-shadow:0 3px 0 #142745b0;
+ font-size:clamp(9.3px,1.28vw,12px);line-height:1.1;font-weight:800;white-space:nowrap;
+ border-radius:30%;gap:3px;padding:0
+}
+body.touchScreen #actlist button svg{width:42%;height:42%;stroke-width:2.4}
+body.touchScreen #actlist button:active{transform:translateY(2px)}
+body.touchScreen[data-mode=yard]:not(.demoMode) #tips{
+ top:auto;bottom:var(--pad-base);padding:7px 11px;font-size:clamp(10px,1.4vw,13px);
+ max-width:min(575px,calc(100% - 2 * (var(--pad-edge) + var(--pad-width) + 11px)))
+}
+body.touchScreen #dashboard{
+ left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right));
+ top:max(8px,env(safe-area-inset-top))
+}
+body.touchScreen #dashboard :is(#pauseGame,#quickSound,#wide){min-width:44px;min-height:44px}
+body.touchScreen #manifestBar{left:var(--pad-edge)}
+body.touchScreen #homeTop{
+ right:var(--pad-edge);top:max(13px,env(safe-area-inset-top));gap:9px;white-space:nowrap
+}
+body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:6px}
+#homeTop #installHome{background:#9bffe1;color:#0c3c47}
+#homeTop #installHome:hover{background:#ccfff1}
+#sheet.install{width:min(94vw,505px);max-height:94dvh}
+#sheet.install .inside{padding:14px 20px 19px}
+#sheet .installTabs{
+ display:flex;background:#edf2f9;border-radius:15px;padding:4px;gap:4px
+}
+#sheet .installTabs button{flex:1;min-height:39px;font-size:14px;font-weight:700}
+#sheet .installTabs [aria-pressed=true]{color:#fff;background:#1d509b;box-shadow:0 2px 4px #1e417a26}
+#sheet.install ol{
+ list-style:none;counter-reset:steps;display:grid;gap:13px;margin:17px 0;padding:0
+}
+#sheet.install li{counter-increment:steps;position:relative;padding-left:37px;font-size:14px;line-height:1.6}
+#sheet.install li:before{
+ content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:-1px;
+ width:26px;height:26px;border-radius:50%;font-weight:800;color:#104840;background:#97f1de
+}
+#sheet.install li svg{display:inline-block;width:1.36em;height:1.36em;vertical-align:text-bottom;color:#1457be}
+#sheet.install li strong{font-size:1.6em;line-height:.8;vertical-align:middle}
+#sheet.install p{margin:0;color:#3e5370;padding:9px 13px;background:#f2f6fb;border-radius:11px;font-size:12px}
+@media(max-width:740px){
+ body.touchScreen #homeTop{gap:6px}
+ body.touchScreen #homeTop button,body.touchScreen #starsNow{font-size:11px;padding:0 8px;min-height:40px}
+ body.touchScreen #settingsHome{min-width:42px}
+ body.touchScreen #settingsHome span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+}
+@media(max-height:420px){
+ #sheet.install .sheetTop{padding:6px 16px}
+ #sheet.install h2{font-size:17px}
+ #sheet.install .inside{padding:9px 16px 12px}
+ #sheet.install ol{margin:11px 0;gap:9px}
+ #sheet.install li{font-size:12.5px;line-height:1.6;padding-left:31px}
+ #sheet.install li:before{width:22px;height:22px}
+ #sheet.install p{font-size:11.5px;padding:7px 10px}
+ #sheet .installTabs button{min-height:36px;font-size:13px}
+}
 
 /* Rooms */
 #roomHome{background:#97f1de}

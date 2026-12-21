@@ -2,8 +2,8 @@ import {orient} from './footprint.mjs';
 // The room creator owns one physics simulation. Only controls travel back.
 // Fixed field lists keep WebRTC frames small and exclude all engine references.
 const fields=s=>s.split(' ');
-const hero=fields('x z y walk walking phase look yaw aim turning hug reaching straining air gripSide stun slow');
-const body=fields('x y z hx hz rot vx vy vz age detached lifting shot inBay delivered loaded rest strikes shattered shatterSeq respawn');
+const hero=fields('x z y walk walking phase look yaw aim turning hug reaching straining air gripSide stun slow throwFlash throwYaw throwX throwY throwZ');
+const body=fields('x y z hx hz rot pitch roll spin vx vy vz age detached lifting shot inBay delivered loaded rest strikes shattered shatterSeq respawn');
 const frame=fields('seq count elapsed started finished finishAge toast ttl par');
 const prop=fields('x z open pressed');
 const critter=fields('x z yaw running resting time mode stage');

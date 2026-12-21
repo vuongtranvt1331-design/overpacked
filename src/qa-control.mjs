@@ -73,8 +73,8 @@ async function run(kind){
   step='grab toggle';await tap('grab');await check(true);await tap('grab');await check();
   await tap('grab');await check(true);
   step='turn toggle';await tap('turn');await check(true,true);await tap('turn');await check(true);
-  step='throw toggle';await tap('context');await check(true,false,true);await tap('context');await check();
-  console.log(kind,'default E / Q / F toggles OK');
+  step='instant throw on keydown';await down('context');await check();await up('context');await check();
+  console.log(kind,'default E / Q toggles and instant F throw OK');
 
   // Keep E latched so each hold can be tested independently with one finger.
   step='change independent controls from pause';await press('#pauseGame');await settings(toggle,mixed);

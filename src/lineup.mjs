@@ -3,9 +3,9 @@ const dir=fileURLToPath(new URL('./',import.meta.url));
 const {outputFiles}=await build({stdin:{contents:`
 import * as T from 'three';import {crew,makeCharacter,material,flatten} from './rig.mjs';import {pose} from './motion.mjs';import {prop,shadow,lights} from './scene.mjs';
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setSize(1920,734);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+renderer.setSize(1920,854);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 document.body.style.margin='0';document.body.appendChild(renderer.domElement);
-const scene=new T.Scene(),cam=new T.OrthographicCamera(-5.65,5.65,2.16,-2.16,.02,60);
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-5.65,5.65,2.866,-2.16,.02,60);
 const light=lights(scene);light.shadow.mapSize.set(2048,2048);light.intensity=1.88;
 cam.position.set(0,8.5,17);cam.lookAt(0,1.10,0);
 const mat=new T.MeshStandardMaterial({color:0x80cfc7});const floor=new T.Mesh(new T.PlaneGeometry(42,42),mat);floor.rotation.x=-Math.PI/2;floor.position.y=-.027;scene.add(floor);floor.receiveShadow=true;
@@ -23,7 +23,7 @@ for(let i=0;i<6;i++){
 renderer.render(scene,cam);`,resolveDir:dir},bundle:true,write:false});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-swiftshader']});
 try{
- const p=await browser.newPage({viewport:{width:1920,height:734}});
+ const p=await browser.newPage({viewport:{width:1920,height:854}});
  p.on('pageerror',e=>console.log(e.message.slice(0,170)));
  await p.addScriptTag({content:outputFiles[0].text});
  await p.evaluate(async logo=>{

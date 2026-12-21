@@ -10,6 +10,8 @@ const port=8787;
 const pathFor=name=>fileURLToPath(new URL('./'+name,import.meta.url));
 const files=new Map([
  ['Overpacked.html','text/html; charset=utf-8'],
+ ['manifest.webmanifest','application/manifest+json; charset=utf-8'],
+ ...['icon-192','icon-512','apple-touch-icon','icon-maskable'].map(name=>['assets/'+name+'.png','image/png']),
  ['assets/overpacked.js','text/javascript; charset=utf-8'],
  ['assets/tour.js','text/javascript; charset=utf-8'],
  ['assets/monkeys.mp3','audio/mpeg'],

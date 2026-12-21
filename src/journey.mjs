@@ -20,6 +20,8 @@ const az=.185,world=(x,y)=>[Math.cos(az)*x+Math.sin(az)*y,Math.cos(az)*y-Math.si
 const arrow=(dx,dz,sign)=>'→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dz,dx)+az)*4/Math.PI)+(sign<0?4:0)+8)%8];
 const pic=id=>'<img alt="" draggable="false" src="'+thumbs[id]+'">';
 const installed=new Map(),waiting=new Map();
+// Player and cargo field order must match across the two browsers.
+const roomRevision=10;
 globalThis.overpackedLevel=r=>{if(!waiting.has(r.id))return;installed.set(r.id,r);waiting.get(r.id).ok(r);waiting.delete(r.id)};
 function house(id){
  if(installed.has(id))return Promise.resolve(installed.get(id));
@@ -54,7 +56,7 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
      <div class="homeCols">${button('learn','school','Tập chơi')}${button('rulesHome','guide','Cách chơi')}</div>
     </div>
    </div>
-   <div id="homeTop"><span id="starsNow"></span>${button('settingsHome','prefs','Tùy chỉnh')}</div>
+   <div id="homeTop"><span id="starsNow"></span>${button('installHome','down','Cài game')}${button('settingsHome','prefs','Tùy chỉnh')}</div>
    <div id="pinHome"></div>
   </div>
   <div id="loadArea" hidden></div><div id="tips" class="hud"></div>
@@ -69,24 +71,109 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
    <div class="rightD">${button('wide','view','Toàn cảnh')}${button('quickSound','loud','')}</div>
   </div>
   <div id="manifestBar"></div>
-  <div id="keytips"><b>WASD</b> Đi / ngắm <b>E</b> Nắm / đặt <b>F</b> Ngắm / ném <b>Q</b> Xoay / dừng <b>Space</b> Nhảy</div>
+  <div id="keytips"><b>WASD</b> Đi <b>E</b> Nắm / đặt <b>F</b> Ném / vả <b>Q</b> Xoay / dừng <b>Space</b> Nhảy</div>
   <div id="vanBeacon">${icon('van')}<span>Xe</span> ›</div>`);
  $('#actlist').innerHTML=input.map(([a,name,k])=>'<button data-act="'+a+'">'+icon(a==='context'?'slap':a==='turn'?'turn':a)+'<span>'+name+'</span><kbd>'+k+'</kbd></button>').join('');
  const stateMusic=()=>music(home||!scene.visible?'menu':'play',vertical.matches?0:bgm,!!screen);
  track(alternate);music('menu',bgm);
- const vertical=matchMedia('(any-pointer:coarse) and (orientation:portrait), (max-width:600px) and (orientation:portrait)');
+ // A connected mouse can make a phone report a fine primary pointer.
+ // Detect its touch screen at startup, before the first gameplay event.
+ const coarse=matchMedia('(any-pointer:coarse), (pointer:coarse)');
+ const portrait=matchMedia('(orientation:portrait)');
+ const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+ // Some Windows mouse-only browsers report touch points unconditionally.
+ // Also cover iPadOS in desktop mode and mobile embedded webviews.
+ const fine=matchMedia('(any-pointer:fine)');
+ const touchControls={get matches(){return coarse.matches||mobile||
+  navigator.maxTouchPoints>0&&(!fine.matches||navigator.platform==='MacIntel'||'ontouchstart' in window)}};
+ const vertical={get matches(){return portrait.matches&&touchControls.matches}};
+ const joystick=$('#joystick'),loading=$('#loadArea');
+ const installButton=$('#installHome');
+ const portraitInstall=document.createElement('button');
+ portraitInstall.id='installPortrait';
+ portraitInstall.innerHTML='<img alt="" src="./assets/apple-touch-icon.png"><span>Cài Overpacked</span>';
+ portraitInstall.onclick=()=>installButton.click();
+ const standalone=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+ const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>0;
+ let installPrompt=null,installedHere=false;
+ function syncInstall(){
+  installButton.hidden=!touchControls.matches||!isSecureContext||!/^https?:$/.test(location.protocol)||
+    standalone.matches||navigator.standalone===true||installedHere;
+  portraitInstall.hidden=installButton.hidden;
+ }
+ function installGuide(){
+  const share='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V11a1 1 0 0 0-1-1h-3M12 15V2m-4 4 4-4 4 4"/></svg>';
+  modal('install','Cài Overpacked',`
+   <div class="installTabs" role="group" aria-label="Thiết bị">
+    <button id="iosGuide" aria-controls="iosSteps">iPhone / iPad</button>
+    <button id="androidGuide" aria-controls="androidSteps">Android</button>
+   </div>
+   <section id="iosSteps">
+    <ol><li>Mở trang này trong <b>Safari</b> rồi chạm ${share} <b>Chia sẻ</b>.</li>
+     <li>Cuộn xuống và chọn <b>Thêm vào Màn hình chính</b>.</li>
+     <li>Bật <b>Mở dưới dạng ứng dụng web</b> nếu có, rồi chạm <b>Thêm</b>.</li></ol>
+    <p>Thiếu tùy chọn ở bước 2? Chọn <b>Sửa tác vụ</b> ở cuối danh sách.</p>
+   </section>
+   <section id="androidSteps">
+    <ol><li>Mở trang này trong <b>Chrome</b> rồi chạm <strong>⋮</strong> cạnh thanh địa chỉ.</li>
+     <li>Chọn <b>Cài đặt và tạo lối tắt</b> hoặc <b>Thêm vào Màn hình chính</b>.</li>
+     <li>Chọn <b>Cài đặt</b> và xác nhận.</li></ol>
+    <p>Nếu chỉ có <b>Tạo lối tắt</b>, chọn mục đó để mở nhanh trò chơi.</p>
+   </section>`);
+  function platform(ios){
+   $('#iosSteps').hidden=!ios;$('#androidSteps').hidden=ios;
+   $('#iosGuide').setAttribute('aria-pressed',String(ios));
+   $('#androidGuide').setAttribute('aria-pressed',String(!ios))
+  }
+  click('#iosGuide',()=>platform(true));click('#androidGuide',()=>platform(false));
+  platform(appleMobile)
+ }
+ // Save the browser's one-use prompt. Only this explicit home action
+ // can request installation, never a page load or gameplay gesture.
+ window.addEventListener('beforeinstallprompt',event=>{
+  if(installButton.hidden)return;
+  event.preventDefault();installPrompt=event
+ });
+ function markInstalled(){
+  installedHere=true;installPrompt=null;syncInstall();
+  if(screen==='install')exitPanel()
+ }
+ window.addEventListener('appinstalled',markInstalled);
+ standalone.addEventListener('change',syncInstall);
+ window.addEventListener('pageshow',syncInstall);
+ click('#installHome',async()=>{
+  const request=installPrompt;
+  if(!request)return installGuide();
+  installPrompt=null;installButton.disabled=true;
+  try{
+    const answer=await request.prompt();
+    if((answer?.outcome||(await request.userChoice)?.outcome)==='accepted')markInstalled()
+  }catch{
+    if(home&&!screen&&!installButton.hidden)installGuide()
+  }finally{installButton.disabled=false}
+ });
+ syncInstall();
+ function syncTouch(){
+  const touchScreen=touchControls.matches;
+  syncInstall();
+  document.body.classList.toggle('touchScreen',touchScreen);
+  joystick.hidden=!(touchScreen&&active()&&loading.hidden&&!sheet.open)
+ }
  const curtain=document.createElement('div');curtain.id='turnPhone';curtain.innerHTML='<img src="'+$('.brand img').src+'" alt="Overpacked"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="39" y="18" width="42" height="84" rx="9"/><path d="M57 93h6"/></svg><h2>Xoay ngang điện thoại</h2><p>Để thấy trọn căn nhà và dùng hai tay điều khiển, hãy xoay máy sang ngang.</p><small>Nếu màn hình chưa xoay, hãy bật tự động xoay.</small>';
+ curtain.append(portraitInstall);
  document.body.append(curtain);
  function turnPhone(){
   if(room?.ready&&vertical.matches&&!screen&&!sim?.finished)pauseRoom();
-  if(vertical.matches){if(sheet.open)sheet.close();clear()}
+  if(vertical.matches){if(sheet.open&&screen!=='install')sheet.close();clear()}
   else if(screen&&!sheet.open)sheet.showModal();
   document.body.classList.toggle('vertical',vertical.matches);
-  stateMusic();refit()
+  syncTouch();stateMusic();refit()
  }
- vertical.addEventListener('change',turnPhone);
+ portrait.addEventListener('change',turnPhone);
+ coarse.addEventListener('change',turnPhone);
+ fine.addEventListener('change',turnPhone);
  document.body.classList.toggle('vertical',vertical.matches);
- const timing=$('#sync'),rail=$('#swingRail'),touchControls=matchMedia('(any-pointer:coarse)');
+ const timing=$('#sync'),rail=$('#swingRail');
  const keyName=(i,action)=>touchControls.matches?({grab:'Nắm',context:'Ném',turn:'Xoay'})[action]:
   input.find(row=>row[0]===action)[!room&&i===1?3:2];
  const occupied=p=>!!(p?.hold||p?.reaching||p?.hug);
@@ -123,17 +210,17 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
    replace('#goNow span',label);replace('#starsNow','★  '+progress()+' / '+routes.length*5);
    $('#pinHome').innerHTML=icon('loc')+'<span>Nhà '+pad(id)+' · '+routes[id-1].name+'</span>';
  }
- function exitPanel(){if(driving){driving();driving=null}screen='';sheet.close();clear();stateMusic()}
+ function exitPanel(){if(driving){driving();driving=null}screen='';sheet.close();clear();syncTouch();stateMusic()}
  function modal(type,title,inner,back=exitPanel){
   if(driving){driving();driving=null}
   clear();screen=type;sheet.className=type;
   sheet.innerHTML='<div class="sheetTop"><h2>'+title+'</h2>'+(type==='result'?'':'<button id="closeSheet" aria-label="Đóng">'+icon('close')+'</button>')+'</div><div class="inside">'+inner+'</div>';
   sheet.scrollTop=0;sheet.oncancel=e=>{e.preventDefault();if(type!=='result')back()};
-  if(!sheet.open&&!vertical.matches)sheet.showModal();click('#closeSheet',back);stateMusic()
+  if(!sheet.open&&(!vertical.matches||type==='install'))sheet.showModal();click('#closeSheet',back);syncTouch();stateMusic()
  }
  function lobby(on){
   home=on;document.body.classList.toggle('atHome',on);$('#splash').hidden=!on;clear();
-  document.body.classList.toggle('demoMode',demo&&!home);if(on)refreshHome();stateMusic();refit()
+  document.body.classList.toggle('demoMode',demo&&!home);if(on)refreshHome();syncTouch();stateMusic();refit()
  }
  function menu(){exitPanel();lobby(true)}
  function chooseSkin(id){
@@ -141,7 +228,7 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
   if(current&&sim.players.length===(duo?2:1))current.swap([getActor(who),...(duo?[getActor(second)]:[])]);
  }
  function park(){
-  clear();scene.visible=false;$('#gamehud')?.remove();document.body.classList.remove('atHome');
+  clear();scene.visible=false;$('#gamehud')?.remove();document.body.classList.remove('atHome');syncTouch();
   stateMusic()
  }
  function start(id){
@@ -151,7 +238,7 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
  async function load(index=idx,preview=false,kind=""){
   if(index<0||index>=routes.length||kind!=='guest'&&index>=unlock())return;
   const job=++loadId;
-  exitPanel();const out=$('#loadArea');out.hidden=false;out.textContent='Đang đến nhà '+pad(index+1)+'…';
+  exitPanel();const out=loading;out.hidden=false;syncTouch();out.textContent='Đang đến nhà '+pad(index+1)+'…';
   let r;try{r=await house(index+1)}catch(e){
    if(job===loadId){out.hidden=true;lobby(true);modal('error','Không thể mở căn nhà','<p>Hãy giải nén cả thư mục game. Tệp cần đặt cạnh Overpacked.html trong thư mục <b>'+e.message+'</b>.</p>')}return
   }
@@ -200,12 +287,12 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
  function guide(back=exitPanel){
   modal('guide','Sổ tay chuyển nhà',`
   <p><b>01 · Chọn nhà.</b> Lái xe trên bản đồ bằng phím mũi tên hoặc chạm vào ngôi nhà. Hoàn thành một nhà để mở nhà tiếp theo.</p>
-  <div class="keygrid"><b>Thao tác</b><b>Người 1</b><b>Người 2</b><span>Đi / ngắm</span><kbd>WASD</kbd><kbd>← ↑ ↓ →</kbd>${input.map(([id,name,k,j])=>'<span>'+({grab:'Nắm / đặt',context:'Ném / vả',turn:'Xoay / dừng',jump:'Nhảy'}[id])+'</span><kbd>'+k+'</kbd><kbd>'+j+'</kbd>').join('')}</div>
-  <p>Trong <b>Tùy chỉnh → Điều khiển</b>, chọn riêng cách dùng Nắm, Ném và Xoay. Mặc định bấm lần đầu để bắt đầu, lần hai để kết thúc. Nếu chọn <b>Bấm giữ</b>, nhả nút để kết thúc. Nhảy và Vả chỉ cần bấm một lần.</p>
+  <div class="keygrid"><b>Thao tác</b><b>Người 1</b><b>Người 2</b><span>Di chuyển</span><kbd>WASD</kbd><kbd>← ↑ ↓ →</kbd>${input.map(([id,name,k,j])=>'<span>'+({grab:'Nắm / đặt',context:'Ném / vả',turn:'Xoay / dừng',jump:'Nhảy'}[id])+'</span><kbd>'+k+'</kbd><kbd>'+j+'</kbd>').join('')}</div>
+  <p>Trong <b>Tùy chỉnh → Điều khiển</b>, chọn riêng cách dùng Nắm, Ném và Xoay. Mặc định bấm một lần để ném đồ nhẹ. Với Nắm và Xoay, bấm lại để dừng. Nếu chọn <b>Bấm giữ</b>, nhả nút để kết thúc. Nhảy và Vả chỉ cần bấm một lần.</p>
   <p><b>02 · Chọn đồ.</b> Chơi đơn chỉ chuyển đồ nhẹ có sao xanh. Đồ nặng ở nguyên vị trí và có thể chắn lối. Chơi đôi chuyển đủ danh sách. Mỗi người nắm một đầu có sao tím để cùng khiêng đồ nặng.</p>
   <p><b>Tốc độ khi bê đồ.</b> Trên nền phẳng, ôm thùng hoặc ghế đi được 80% tốc độ chạy tay không. Bê TV hay máy giặt còn 65%. Hai người cùng khiêng sofa đi được 50%, khiêng giường còn 40%. Hãy đi cùng hướng để đạt tốc độ này.</p>
   <p><b>Nắm tay không.</b> Giơ tay trước rồi bước tới món đồ hoặc đồng đội. Có thể ôm và kéo bạn khi đứng sát nhau. Hai người cũng có thể nắm cùng một kiện nhỏ từ hai phía. Đi cùng hướng để kéo đi, ngược hướng để giằng co, lệch nhau để xoay. Để buông tay, ${held('grab')?'nhả':'bấm lại'} nút Nắm.</p>
-  <p><b>03 · Ném đồ nhẹ.</b> ${beginVerb('context')}F hoặc P, dùng phím đi hay cần ảo để ngắm rồi ${held('context')?'nhả nút':'bấm lại'} để ném. Vật bay thẳng theo hướng bạn chọn, tầm cố định 4,92 m. Chơi qua mã dùng F trên mỗi máy.</p>
+  <p><b>03 · Ném đồ nhẹ.</b> ${held('context')?'Giữ F hoặc P, chỉnh hướng bằng phím đi hoặc cần ảo rồi thả để ném.':'Quay mặt về phía cần ném rồi bấm F, P hoặc nút Ném. Đồ rời tay ngay, mũi tên lóe lên theo hướng ném.'} Tầm ném là 4,92 m. Đồ đang bay có thể xoay và đẩy lệch kiện khác khi va vào. Chơi qua mã dùng F trên mỗi máy.</p>
   <p><b>04 · Xếp lên xe.</b> Bê đồ qua dốc đến khi toàn bộ đáy món đồ nằm trên sàn gỗ. Một người ${held('grab')?'nhả':'bấm lại'} E hoặc O để đặt nhẹ. Thả trước xe, đồ rơi ngay tại chỗ. Trên dốc, đồ có thể trượt ngược xuống. Chỉ tính điểm khi đồ nằm yên trong xe. Hàng xếp quá cao có thể trượt qua thành xe. Đến gần món hàng trên cùng và nắm lại nếu muốn xếp lại.</p>
   <p><b>05 · Xoay từ từ.</b> ${beginVerb('turn')}Q, U hoặc nút Xoay rồi ${held('turn')?'nhả nút':'bấm lại'} khi vừa góc. Đồ giữ nguyên góc khi đặt xuống. Khi đổi hướng đi, đồ nhẹ quay dần theo bạn.</p>
   <p>Trong lượt chơi đôi, một người nắm một đầu đồ nặng chỉ có thể đẩy hoặc kéo nhích tối đa ${Math.round(SOLO_NUDGE*100)} cm để chỉnh vị trí. Đi vòng để xoay đồ. Cần hai người để khiêng. Vị trí và hướng nhìn của hai người quyết định hướng ném, kể cả hướng chéo.</p>
@@ -216,11 +303,11 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
   <p>V đổi góc nhìn · R chơi lại · Esc tạm dừng. Điện thoại dùng cần ảo và nút trên màn hình.</p>
   <button id="backGuide" class="go">Đã hiểu</button>`,back);click('#backGuide',back)
  }
- const bindingList=[['grab','modeGrab','Nắm / đặt'],['context','modeThrow','Ngắm / ném'],['turn','modeTurn','Xoay / dừng']];
+ const bindingList=[['grab','modeGrab','Nắm / đặt'],['context','modeThrow','Ném / lấy đà'],['turn','modeTurn','Xoay / dừng']];
  function controlPanel(){
    return '<section class="controlPrefs" aria-label="Cách bấm nút"><div><b>Điều khiển</b><button id="restoreModes" type="button">Mặc định</button></div>'+
    bindingList.map(([k,id,title])=>'<label for="'+id+'"><span>'+title+'</span><select id="'+id+'"><option value="toggle">Bấm một lần</option><option value="hold">Bấm giữ</option></select></label>').join('')+
-   '<p>Bấm một lần để bắt đầu, bấm lần nữa để đặt, ném hoặc dừng xoay. Với <b>Bấm giữ</b>, nhả nút để kết thúc.</p></section>'
+   '<p>Đồ nhẹ bay ngay khi bấm Ném. Chọn <b>Bấm giữ</b> để ngắm rồi thả. Khi cùng khiêng, cả hai lấy đà rồi một người bấm lại hoặc nhả nút.</p></section>'
  }
  function bindModes(){
    function setMode(k,value){
@@ -261,7 +348,7 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
  let onTime=null,practice=false,demo=false,tape=[],tick=0,bank=0;
  function practiceMenu(){
   modal('brief','Tập chơi · Nhà 01',`
-    <p><b>Tập chơi đôi · 7 món.</b> ${beginVerb('grab')}E để nắm thùng. ${beginVerb('context')}F để ngắm, ${held('context')?'nhả nút':'bấm lại'} để ném. ${beginVerb('turn')}Q hoặc U để xoay, ${held('turn')?'nhả nút':'bấm lại'} để dừng. Với sofa, mỗi người nắm một đầu. Cùng bê qua dốc lên sàn gỗ rồi ${held('grab')?'nhả':'bấm lại'} E để đặt nhẹ. Muốn ném, cả hai ${held('context')?'giữ':'bấm'} F và P. Khi mũi tên sáng đúng hướng, chỉ một người cần ${held('context')?'nhả nút':'bấm lại'} để cả hai cùng ném.</p>
+    <p><b>Tập chơi đôi · 7 món.</b> ${beginVerb('grab')}E để nắm thùng. ${held('context')?'Giữ F để ngắm, nhả để ném.':'Bấm F để ném ngay theo hướng đang nhìn.'} ${beginVerb('turn')}Q hoặc U để xoay, ${held('turn')?'nhả nút':'bấm lại'} để dừng. Với sofa, mỗi người nắm một đầu. Cùng bê qua dốc lên sàn gỗ rồi ${held('grab')?'nhả':'bấm lại'} E để đặt nhẹ. Muốn ném, cả hai ${held('context')?'giữ':'bấm'} F và P. Khi mũi tên sáng đúng hướng, chỉ một người cần ${held('context')?'nhả nút':'bấm lại'} để cả hai cùng ném.</p>
    <p>Chế độ tập và lượt chơi mẫu không tính sao hay mở khóa nhà mới.</p>
    <button class="go" id="train">${icon('game')} Tự tập chơi</button>
    <button id="watch" class="outline">${icon('play')} Xem chơi mẫu · Phối hợp đôi</button>`);
@@ -318,11 +405,14 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
    }
    async function onData(m){
     if(room!==r)return;
+    if(((m.k==='begin'&&!host)||(m.k==='ready'&&host))&&m.rev!==roomRevision){
+     disconnected('Hai máy khác phiên bản. Hãy tải lại game trên cả hai máy rồi tạo phòng mới.');return
+    }
     if(m.k==='begin'&&!host){
      if(!Number.isInteger(m.id)||!routes[m.id]||!crew.some(c=>c.id===m.a)||!crew.some(c=>c.id===m.b)||m.a===m.b){disconnected('Hai máy cần mở cùng phiên bản game.');return}
      r.ready=false;r.inGame=true;r.index=m.id;duo=true;assist=!!m.assist;who=m.a;second=m.b;
      await load(m.id,false,'guest');
-     if(room===r){r.ready=true;r.link.send({k:'ready'})}
+     if(room===r){r.ready=true;r.link.send({k:'ready',rev:roomRevision})}
      return
     }
     if(m.k==='ready'&&host&&!r.ready){
@@ -351,7 +441,7 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
      document.body.classList.add('paired');
      if(host){
       if(second===who)second=who==='ppa'?'tbv':'ppa';
-      r.link.send({k:'begin',id:index,a:who,b:second,assist})
+      r.link.send({k:'begin',rev:roomRevision,id:index,a:who,b:second,assist})
      }
     }
    })
@@ -441,7 +531,9 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
     if(mode!=='hold')sim.act('release',i)
    }else{
     for(const v of sim.players)if(v.hold===p.hold)sim.act('unturn',v.i);
-    sim.act('aim',i)
+    // A tap commits the current facing immediately for a solo carrier.
+    // Both carriers still arm the shared swing. Hold mode aims until keyup.
+    sim.act(mode!=='hold'&&!p.hold.large&&!p.hold.mate?'throw':'aim',i)
    }
    return
   }
@@ -537,7 +629,8 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
    point.set(t.x,1,t.z).project(camera);const beacon=$('#vanBeacon');
    beacon.hidden=Math.abs(point.x)<.97&&Math.abs(point.y)<.94;
    beacon.style.left=T.MathUtils.clamp((point.x*.5+.5)*w,40,w-43)+'px';
-   beacon.style.top=T.MathUtils.clamp((.5-point.y*.5)*h,104,h-124)+'px';
+   const bottom=joystick.hidden?h-124:Math.max(84,h-182);
+   beacon.style.top=T.MathUtils.clamp((.5-point.y*.5)*h,Math.min(104,bottom),bottom)+'px';
   }
  }
  function draw(dt){
@@ -576,6 +669,7 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
    room.lastSend=now;room.link.send(snapshot(sim,room.sounds))
   }
   follow(dt);
+  if(sim.finished&&!joystick.hidden)syncTouch();
   if(sim.finished&&sim.finishAge>1.72&&!won){won=true;result();return}
   const me=guest?1:0,p=sim.players[me],h=p.hold,candidate=sim.handTarget(me),hit=candidate?.human?null:candidate,f=sim.sceneryNear(p),partner=sim.players[1-me];
   replace('#countGoods',sim.count+' / '+sim.pieces.length);replace('#timer',time(sim.elapsed));
@@ -607,9 +701,9 @@ export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage
     thrower?(aligned?'Đúng hướng xe':'Ngắm bằng '+(touchControls.matches?'cần ảo':'phím đi'))+' · '+finishKey(thrower.i,'context')+' để ném':
     gentle?'Đã lên sàn gỗ · '+finishKey(gentle.i,'grab')+' để đặt nhẹ':
     h?.id==='bed'?'Cùng đưa giường qua cửa rộng lên sàn gỗ của xe':h?.plug?.state==='connected'?'Kéo để giật dây ra':
-    nearby?beginVerb('context')+keyName(nearby.i,'context')+' để ngắm hoặc bê lên sàn gỗ':
+    nearby?beginVerb('context')+keyName(nearby.i,'context')+(held('context')?' để ngắm':' để ném ngay')+' hoặc bê lên sàn gỗ':
     h?'Đưa '+names[h.id].toLowerCase()+' ra xe bên phải':hit?'Nắm '+names[hit.id].toLowerCase()+(hit.large?' · Mỗi người một đầu':''):sim.retrievable(me)?'Nắm món trên cùng để xếp lại':
-    f?.id==='glass'?'Ném đồ nhỏ qua kính':f?.breakable?'Dùng Vả để phá vật cản':sim.devices.some(d=>d.type==='gate'&&d.pressed)?'Giữ nút để mở cửa · Nhắm và ném qua':duo?'Tìm món có sao xanh lá hoặc tím':'Tìm món có sao xanh lá';
+    f?.id==='glass'?'Ném đồ nhỏ qua kính':f?.breakable?'Dùng Vả để phá vật cản':sim.devices.some(d=>d.type==='gate'&&d.pressed)?'Đứng trên nút để mở cửa · Ném đồ qua':duo?'Tìm món có sao xanh lá hoặc tím':'Tìm món có sao xanh lá';
   const heavy=sim.players.find(v=>v.hold?.large||v.hold?.mate)?.hold;
   if(heavy&&!heavy.mate){
    const holder=heavy.owner.i,other=1-holder;

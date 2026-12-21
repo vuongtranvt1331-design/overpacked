@@ -2,13 +2,28 @@
 
 ## Mở trò chơi
 
-Giải nén toàn bộ gói rồi mở **Overpacked.html** bằng trình duyệt hỗ trợ JavaScript và WebGL 2. Bạn có thể chơi ngoại tuyến ngay trên máy, không cần khởi động máy chủ. Trên thiết bị cảm ứng, hãy **xoay màn hình ngang**. Nếu điện thoại chỉ mở bản xem trước, chọn mở bằng trình duyệt hoặc truy cập bản đã đăng lên web.
+Giải nén toàn bộ gói rồi mở **Overpacked.html** bằng trình duyệt hỗ trợ JavaScript và WebGL 2. Bạn có thể chơi ngoại tuyến ngay trên máy, không cần khởi động máy chủ. Trên thiết bị cảm ứng, hãy **xoay màn hình ngang**. Cần ảo và các nút thao tác tự hiện khi vào nhà. Có thể vừa kéo cần vừa bấm nút bằng ngón khác. Nếu điện thoại chỉ mở bản xem trước, chọn mở bằng trình duyệt hoặc truy cập bản đã đăng lên web.
 
-Giữ nguyên ba mục dưới đây trong cùng một thư mục khi sao chép hoặc đăng trò chơi lên web.
+### Cài lên màn hình chính
+
+Mở [Overpacked](https://vuongtranvt1331-design.github.io/overpacked/) rồi chạm **Cài game**. Nếu đang cầm điện thoại dọc, chạm **Cài Overpacked** dưới hướng dẫn xoay màn hình.
+
+- **iPhone hoặc iPad**. Trong Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Bật **Mở dưới dạng ứng dụng web** nếu có, rồi bấm **Thêm**. [Hướng dẫn của Apple](https://support.apple.com/vi-vn/guide/iphone/iphea86e5236/ios).
+- **Android**. Trong Chrome, bấm **Cài game** và xác nhận. Nếu không hiện hộp thoại, mở menu **⋮** và chọn **Thêm vào Màn hình chính**.
+
+Mở biểu tượng hộp chữ O lần đầu khi đang có mạng để ứng dụng lưu đủ mười nhà, nhạc và lượt chơi mẫu. Sau đó có thể chơi đơn hoặc dùng chung bàn phím khi mất mạng, miễn là trình duyệt còn giữ dữ liệu. Chơi qua mã Internet vẫn cần kết nối. Khi có bản mới, hãy đóng game trên cả hai máy rồi mở lại khi có mạng.
+
+Giữ nguyên các tệp sau trong cùng một thư mục khi sao chép trò chơi.
 
 ```text
 Overpacked.html
+manifest.webmanifest
+sw.js
 assets/
+  apple-touch-icon.png
+  icon-192.png
+  icon-512.png
+  icon-maskable.png
   overpacked.js
   tour.js
   monkeys.mp3
@@ -47,7 +62,7 @@ Mở **Tùy chỉnh** từ menu chính hoặc khi tạm dừng. Bạn có thể 
 | Thao tác | Bấm một lần | Bấm giữ |
 | --- | --- | --- |
 | Nắm | Bấm để nắm, bấm lại để đặt. | Giữ trong lúc bê, thả để đặt. |
-| Ném | Bấm để ngắm hoặc lấy đà, bấm lại để ném. | Giữ để ngắm hoặc lấy đà, thả để ném. |
+| Ném | Bấm để ném ngay. Nếu cùng khiêng, cả hai bấm lấy đà rồi một người bấm lại để ném. | Giữ để ngắm hoặc lấy đà, thả để ném. |
 | Xoay | Bấm để bắt đầu xoay, bấm lại để dừng. | Giữ để xoay, thả khi đạt góc mong muốn. |
 
 Với **Bấm một lần**, bạn có thể nhấc tay khỏi phím ngay sau lần bấm đầu. Giữ nguyên phím không kích hoạt lần bấm thứ hai. **Nhảy** và **Vả** vẫn thực hiện một lần mỗi khi bấm.
@@ -62,7 +77,7 @@ Hai cột người chơi dưới đây dành cho chế độ dùng chung bàn ph
 | --- | --- | --- | --- |
 | Di chuyển hoặc chỉnh hướng khi ngắm | WASD | Phím mũi tên | Kéo cần ảo |
 | Nắm, cùng bê hoặc đặt | E | O | Nắm, Cùng bê hoặc Đặt |
-| Ngắm hoặc cùng lấy đà, rồi ném | F | P | Ném |
+| Ném ngay hoặc cùng lấy đà | F | P | Ném |
 | Vả khi tay trống | F | P | Vả |
 | Xoay món đồ đang nắm | Q | U | Xoay |
 | Nhảy | Space | I | Nhảy |
@@ -97,7 +112,8 @@ Nếu chỉ một người nắm đồ hai sao tím, người đó có thể ké
 - **Chơi đơn** chỉ chuyển đồ nhẹ có sao xanh lá. Đồ nặng ở nguyên chỗ và có thể chắn lối. **Chơi đôi** chuyển toàn bộ danh sách. Mỗi người nắm một đầu có sao tím của món nặng để cùng khiêng.
 - **Thả tại chỗ.** Buông Nắm khi muốn thả đồ. Vật rơi thẳng xuống dưới tay, giữ vị trí ngang và góc xoay lúc buông. Thả trước đuôi xe thì đồ rơi ra sân. Thả trên dốc thì đồ có thể trượt ngược xuống và bị chặn bởi chân người hoặc hàng khác.
 - **Đặt trên sàn gỗ.** Đi theo mũi tên trên dốc cho đến khi toàn bộ đáy món đồ qua mép sàn. Khi thấy **Đặt nhẹ**, bấm lại **Nắm** hoặc nhả nút nếu đã chọn **Bấm giữ**. Với vật nặng, cả hai cùng bê lên sàn rồi một người ra lệnh đặt. Muốn xếp lại, đến gần và nắm món trên cùng.
-- **Ném đồ nhẹ** bằng cách bắt đầu ngắm, dùng phím di chuyển hoặc cần ảo để chỉnh hướng rồi bấm lại nút **Ném** hoặc thả nút theo cài đặt. Tầm ném cố định **4,92 m** dù ngắm bao lâu. Hãy căn đường bay qua đuôi xe mở.
+- **Ném đồ nhẹ** bằng cách quay mặt về phía muốn ném rồi bấm **F**, **P** hoặc **Ném**. Vật bay ngay theo hướng đang nhìn, mũi tên lóe lên trong 0,42 giây. Tầm ném **4,92 m**. Nếu chọn **Bấm giữ**, giữ nút để chỉnh hướng rồi buông để ném.
+- **Khi va chạm**, đồ nặng có thể đẩy lệch hoặc làm xoay đồ nhỏ. Vật có thể lộn vòng khi bay, đáp chéo và giữ góc đó trên xe. Đặt nhẹ khi muốn giữ góc đã căn.
 - **Xoay đồ** theo góc tùy ý trong vòng 360°. Dừng xoay khi món đồ vừa thẳng với cửa. Nếu chọn **Bấm giữ**, chạm nhanh để chỉnh vài độ. Khi đi, đồ nhẹ quay dần theo hướng di chuyển.
 - **Phối hợp khiêng đồ nặng.** Người nắm đầu tiên có thể đi vòng quanh đầu mình đang giữ để xoay món đồ tại chỗ. Cần đủ hai người để khiêng. Đi cùng hướng để di chuyển, khác hướng để xoay cùng nhau. Vị trí và hướng nhìn của cả hai quyết định hướng ném. Muốn ném chéo, hãy đổi góc đứng và nhìn mũi tên báo hướng.
 - **Cùng lấy đà.** Khi cả hai đang nắm đồ, mỗi người dùng nút **Ném** của mình. Hai lần bắt đầu phải cách nhau tối đa **1,8 giây**. Với **Bấm một lần**, mỗi người bấm rồi nhấc tay. Với **Bấm giữ**, mỗi người giữ nút trong lúc lấy đà.
@@ -151,6 +167,7 @@ node tour.mjs
 node build.mjs Overpacked.html
 ```
 
+- `node test-spin.mjs` kiểm tra góc xoay, quán tính, độ ổn định khi xếp chồng và đồng bộ góc giữa hai máy.
 - `node test-grip.mjs` kiểm tra nắm tay không, ôm đồng đội, kéo đồ chung và đồng bộ qua mạng. Sau khi chạy `npm run build`, dùng `node qa-control.mjs Overpacked.html` để thử ba tùy chọn bằng bàn phím và cảm ứng trong Chromium.
 - `node test-truck.mjs` kiểm tra mô phỏng nhặt, chuyển và xếp đồ lên xe.
 - `node yard-check.mjs` kiểm tra cảnh báo, nhảy né và giới hạn sân. `node neighborhoods.mjs --check-doors` kiểm tra đường đi và ném xuyên cửa kính. `node clearance.mjs` kiểm tra đường vận chuyển hình học cho 26 món nặng sau khi đã dọn đồ nhẹ.
@@ -178,7 +195,7 @@ node build.mjs Overpacked.html
 
 ## Video chơi mẫu
 
-Video **Overpacked-Man-01.mp4** dài 54,5 giây, quay từ trò chơi ở 30 khung hình mỗi giây. Hai nhân vật thực hiện chuỗi lệnh mô phỏng điều khiển của hai người chơi. Để thử giống video, chọn **Bấm một lần** cho **Nắm** và **Bấm giữ** cho **Ném** và **Xoay**. Khi giằng co, phần trăm bên cạnh P1 và P2 biểu thị độ nghiêng cần điều khiển của từng người.
+Video **Overpacked-Man-01.mp4** của bản 9 dài 54,5 giây, quay từ trò chơi ở 30 khung hình mỗi giây. Hai nhân vật thực hiện chuỗi lệnh mô phỏng điều khiển của hai người chơi. Để thử giống video, chọn **Bấm một lần** cho **Nắm** và **Bấm giữ** cho **Ném** và **Xoay**. Khi giằng co, phần trăm bên cạnh P1 và P2 biểu thị độ nghiêng cần điều khiển của từng người.
 
 | Mốc video | Thao tác |
 | --- | --- |

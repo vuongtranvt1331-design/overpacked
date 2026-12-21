@@ -3,14 +3,14 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('./',import.meta.url)),req=createRequire(import.meta.url);
 const dir=path.dirname(req.resolve('@fontsource/be-vietnam-pro/700.css'));
 const css=[400,600,700,800].map(w=>fs.readFileSync(path.join(dir,w+'.css'),'utf8').split('/*').filter(x=>x.includes('-latin-')||x.includes('-vietnamese-')).filter(x=>!x.includes('-latin-ext-')).map(x=>('/*'+x).replace(/src: url\(([^)]+\.woff2)\)[^;]*;/,'src: url(data:font/woff2;base64,'+fs.readFileSync(path.join(dir,'files','be-vietnam-pro-'+(x.includes('-vietnamese-')?'vietnamese':'latin')+'-'+w+'-normal.woff2')).toString('base64')+') format("woff2");')).join('\n')).join('\n');
 const r=await build({entryPoints:[root+'main.mjs'],write:false,bundle:true,minify:true,target:'es2020',legalComments:'inline',charset:'utf8'});
 const license=['three','lucide','@fontsource/be-vietnam-pro','peerjs','@msgpack/msgpack','eventemitter3','peerjs-js-binarypack','sdp','webrtc-adapter'].map(p=>{let d=path.dirname(req.resolve(p==='@fontsource/be-vietnam-pro'?p+'/700.css':p));const notice=p==='webrtc-adapter'?'LICENSE.md':'LICENSE';while(!fs.existsSync(path.join(d,notice))&&path.dirname(d)!==d)d=path.dirname(d);return p+'\n'+fs.readFileSync(path.join(d,notice),'utf8')}).join('\n');
 const template=fs.readFileSync(root+'app.html','utf8')
- .replace('%%ICON%%',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(root+'icon.svg').toString('base64'))
- .replace('%%TOUCH%%',()=> 'data:image/png;base64,'+fs.readFileSync(root+'icon.png').toString('base64'));
+ .replace('%%ICON%%',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(root+'icon.svg').toString('base64'));
 const html=template.replace('%%LOGO%%',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(root+'logo.svg').toString('base64')).replace('%%CAMPAIGN%%',()=>fs.readFileSync(root+'campaign.css','utf8')+'\n'+fs.readFileSync(root+'town.css','utf8')).replace('%%FONTS%%',()=>css).replace('</body>',()=>'<script type="text/plain" id="notices">'+license+'</script></body>');
 const output=path.resolve(process.argv[2]||root+'Overpacked.html');const folder=path.dirname(output);
 fs.mkdirSync(path.join(folder,'assets'),{recursive:true});
@@ -23,7 +23,18 @@ for(const entry of JSON.parse(fs.readFileSync(root+'index-levels.json','utf8')))
  const dst=path.join(folder,'levels',file);
  if(path.resolve(dst)!==path.resolve(root+'levels/'+file))fs.copyFileSync(root+'levels/'+file,dst);
 }
-fs.writeFileSync(output,html);
+const hash=data=>createHash('sha256').update(data).digest('hex').slice(0,12);
+const bundle=hash(r.outputFiles[0].text);
+const page=html.replace('./assets/overpacked.js"','./assets/overpacked.js?v='+bundle+'"');
+fs.writeFileSync(output,page);
+for(const file of ['apple-touch-icon','icon-192','icon-512','icon-maskable'])
+ fs.copyFileSync(root+'pwa/'+file+'.png',path.join(folder,'assets',file+'.png'));
+fs.copyFileSync(root+'pwa/manifest.webmanifest',path.join(folder,'manifest.webmanifest'));
+const files=['manifest.webmanifest',...['apple-touch-icon','icon-192','icon-512','icon-maskable'].map(name=>'assets/'+name+'.png'),
+ 'assets/tour.js','assets/monkeys.mp3',...Array.from({length:10},(_,i)=>'levels/'+String(i+1).padStart(2,'0')+'.js')];
+const sw=fs.readFileSync(root+'pwa/service-worker.js','utf8');
+const revision=hash([hash(page),hash(sw),...files.map(file=>hash(fs.readFileSync(path.join(folder,file))))].join('.'));
+fs.writeFileSync(path.join(folder,'sw.js'),sw.replace('__REVISION__',revision).replace('__BUNDLE__',bundle).replace('[/*__ASSETS__*/]',JSON.stringify(files)));
 console.log(output,Buffer.byteLength(html))
 
 for(const name of ['lan.mjs','Choi-LAN.cmd']){

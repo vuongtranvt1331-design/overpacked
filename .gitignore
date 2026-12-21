@@ -3,4 +3,6 @@ src/dist/
 src/audio/
 src/assets/
 src/Overpacked.html
+src/sw.js
+src/manifest.webmanifest
 .DS_Store

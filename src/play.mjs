@@ -129,7 +129,8 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
    return new T.Vector3(sign*size.x*.483,box.max.y*lift,0)
   }
   const grips=o.large?[anchor(-1),anchor(1)]:[anchor(0)];
-  o.height=size.y*scale; return {m,scale,grips,icon,other,sh,height:size.y*scale}
+  const half=size.multiplyScalar(.5*scale);
+  o.height=2*half.y; return {m,scale,grips,icon,other,sh,half,height:o.height}
  });
  const dots=add(new T.InstancedMesh(new T.SphereGeometry(.052,8,6),new T.MeshBasicMaterial({color:0xffffff}),17));
  dots.frustumCulled=false;
@@ -165,9 +166,54 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
  }
  const swingArrow=actors.length>1?swingCue(true):null;
  const swingWait=actors.length>1?swingCue(false):null;
+ // A tap has no aiming phase. Leave a short-lived arrow at the actual
+ // launch point, even if the mover turns or picks up another item.
+ const throwMarks=actors.map(()=>{
+   const mark=swingCue(true);mark.name='Throw_direction';return mark
+ });
+ function showThrows(preview){
+   let visible=false;
+   for(const [i,p] of sim.players.entries()){
+     const mark=throwMarks[i];
+     mark.visible=!preview&&p.throwFlash>0;
+     if(!mark.visible)continue;
+     visible=true;
+     const remaining=min(1,p.throwFlash/.42),yaw=p.throwYaw;
+     const distance=.14+.56*(1-remaining*remaining);
+     mark.position.set(p.throwX+distance*sin(yaw),p.throwY+.29,p.throwZ+distance*cos(yaw));
+     mark.rotation.set(-PI/2,yaw,0,'YXZ');
+     mark.scale.setScalar(1.04+.25*(1-remaining));
+     const alpha=min(1,remaining*2.45);
+     mark.material.opacity=alpha*alpha*(3-2*alpha)
+   }
+   return visible
+ }
  const inclineAxis=new T.Vector3(0,0,1),incline=new T.Quaternion();
  const inclineAngle=Math.atan(sim.truck.deck/sim.truck.ramp);
  const slopeAt=(x,z)=>x<sim.truck.rear&&sim.ground(x,z)>0?inclineAngle:0;
+ const bedAxes=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),PI/2);
+ const centre=new T.Vector3(),normal=new T.Vector3(),inversePose=new T.Quaternion();
+ function orientCargo(o,m,half,floor,slope,lean){
+  // Use the same physical orientation during flight, contact and settling.
+  // The bed's model is long in Z, while its collision shape is long in X.
+  const pitch=o.pitch||0,roll=o.roll||0;
+  m.rotation.set(pitch,o.rot||0,roll,'YXZ');
+  if(o.id==='bed')m.quaternion.multiply(bedAxes);
+  if(lean)m.quaternion.premultiply(incline.setFromAxisAngle(inclineAxis,lean));
+  if(!pitch&&!roll)return;
+
+  // All cargo meshes are based at y=0. Rotate about the visual centre,
+  // keeping the upright ramp pose as the reference when a parcel slides.
+  const cx=-half.y*sin(lean),cy=m.position.y+half.y*cos(lean);
+  centre.set(0,half.y,0).applyQuaternion(m.quaternion);
+  // Project the tilted box onto the support normal in model coordinates.
+  // Its unnormalised Y is 1 so clearance is a vertical displacement.
+  const grade=slope?sim.truck.deck/sim.truck.ramp:0;
+  normal.set(-grade,1,0).applyQuaternion(inversePose.copy(m.quaternion).invert());
+  const span=Math.abs(normal.x)*half.x+Math.abs(normal.y)*half.y+Math.abs(normal.z)*half.z;
+  const support=o.inBay&&(o.delivered||o.rest>0)?max(floor,o.y):floor;
+  m.position.set(o.x+cx,max(cy,support+grade*cx+span),o.z).sub(centre);
+ }
  const axis=new T.Vector3(),tilt=new T.Quaternion(),down=new T.Vector3(0,-1,0);
  const inverse=new T.Matrix4(),reach=new T.Vector3(),elbow=new T.Vector3(),pole=new T.Vector3(),undo=new T.Quaternion();
  const targetRotation=new T.Quaternion();
@@ -286,11 +332,12 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
     mark.rotation.set(-PI/2,sign?Math.atan2(dx*sign,dz*sign):0,0,'YXZ');
    }
   }
+  const showingThrow=showThrows(preview);
   const shooter=swing?sim.players[swing.first]:
-   sim.players.find(p=>p.hold&&p.aim!=null)||sim.players.find(p=>p.hold&&sim.inRange(p.i));
+   sim.players.find(p=>p.hold&&p.aim!=null)||sim.players.find(p=>p.hold?.id==='fragile'&&sim.inRange(p.i));
   truckPin.position.set(sim.truck.x-sim.truck.hx-.45,2.18+.16*sin(clock*3),sim.truck.z);
   const nearRamp=sim.pieces.some(b=>!b.delivered&&b.x>sim.truck.rear-sim.truck.ramp-.58&&b.x<sim.truck.rear+1.36&&Math.abs(b.z-sim.truck.z)<sim.truck.hz+.25);
-  truckPin.visible=!preview&&!sim.swing&&!shooter&&!sim.finished&&!nearRamp;
+  truckPin.visible=!preview&&!sim.swing&&!shooter&&!showingThrow&&!sim.finished&&!nearRamp;
   dots.visible=aimSpot.visible=false;
   const arc=shooter?.hold&&shooter.hold.id!=='fragile'&&(!shooter.hold.large||swing?.sign)
    ?sim.trajectory(shooter):null;
@@ -396,7 +443,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
     }
    }else label.userData.side=0;
   }
-  for(const [i,{m,scale,height,grips,icon,other,sh}] of objects.entries()){
+  for(const [i,{m,scale,height,half,grips,icon,other,sh}] of objects.entries()){
    const o=renderPieces[i],hot=nearest.includes(o);
    if(o.shattered){m.visible=sh.visible=icon.visible=false;if(other)other.visible=false;continue}
    m.visible=true;sh.visible=!o.delivered&&!o.inBay;
@@ -409,17 +456,11 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
     if(!o.detached)m.position.y=.68;
     else if(o.lifting)m.position.y=max(.69,m.position.y);
    }
-   const rot=o.rot||0,yaw=rot+(o.id==='bed'?PI/2:0);
-   m.rotation.set(0,yaw,o.shot&&!o.delivered&&!o.inBay?.19*sin(clock*9):0);
    const floor=sim.ground(o.x,o.z),slope=slopeAt(o.x,o.z);
-   sh.rotation.set(-PI/2,rot,0,'YXZ');
-   if(slope){
-     sh.quaternion.premultiply(incline.setFromAxisAngle(inclineAxis,slope));
-     if(!hand&&!o.inBay&&!o.shot){
-       const weight=min(1,max(0,1-(o.y-floor)/.17));
-       m.quaternion.premultiply(incline.setFromAxisAngle(inclineAxis,slope*weight));
-     }
-   }
+   const lean=slope&&!hand&&!o.inBay&&!o.shot?slope*min(1,max(0,1-(o.y-floor)/.17)):0;
+   orientCargo(o,m,half,floor,slope,lean);
+   sh.rotation.set(-PI/2,o.rot||0,0,'YXZ');
+   if(slope)sh.quaternion.premultiply(incline.setFromAxisAngle(inclineAxis,slope));
    if(swing?.piece===o){
     m.position.y=swingHeight;
     axis.set(swing.dz,0,-swing.dx);

@@ -206,17 +206,14 @@ function van(g,{x,z,cols,rows}){
     cab.b(0xa0f2f8,.812,1.864,s*.821,.028,.422,.087,0,0,-.495);
     cab.b(gold,1.158,.942,s*.299,.028,.055,.405,0,0,-s*.312);
   }
-  // Small parcel face embossed on the roof, visible from above.
+  // The roof repeats the taped carton O from the title.
   const logo=cab.sub(-.136,2.458,0,.201);
   logo.rb(navy,0,0,0,1.198,.084,1.156,.038);
   logo.rb(0xff9638,0,.045,0,1.043,.054,.998,.026);
-  logo.b(cream,0,.081,-.267,.233,.022,.429);
-  for(const s of pair){
-    logo.o(ink,s*.249,.09,.037,.068,.028,.106);
-    logo.o(cream,s*.249-.014,.114,.013,.018,.009,.022);
-    logo.b(navy,s*.081,.093,.241,.203,.024,.052,s*.443);
-    logo.o(0xec5845,s*.334,.084,.199,.068,.013,.035);
-  }
+  logo.b(gold,0,.078,-.331,1.01,.018,.294);
+  logo.b(cream,0,.091,-.296,.218,.022,.394);
+  logo.o(cream,0,.095,.177,.211,.024,.256);
+  logo.o(ink,0,.108,.158,.188,.027,.235);
 }
 
 export function makeTown({scene,prop,route,theme={}}){

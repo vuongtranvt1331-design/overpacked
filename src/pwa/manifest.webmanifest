@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Overpacked",
+  "short_name": "Overpacked",
+  "description": "Chuyển nhà cùng TBV và PPA qua 10 địa điểm. Chơi một mình hoặc cùng bạn bè.",
+  "lang": "vi",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#10233f",
+  "background_color": "#10233f",
+  "start_url": "./",
+  "scope": "./",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "./assets/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
+    {"src": "./assets/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},
+    {"src": "./assets/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}
+

@@ -13,7 +13,7 @@
     <path id="ovpPackage" d="M62 84Q63 74 78 67L128 42Q138 37 152 39L232 56Q246 59 248 73Q258 134 241 192Q238 203 226 210L201 228Q193 234 181 234Q124 237 75 218Q67 215 65 204Q50 143 62 84Z"/>
     <path id="ovpSpeed" fill="none" d="M22 100H73M11 139H57M31 178H69"/>
   </defs>
-  <!-- Express parcel mascot, sprung lid and a folded paper seal. -->
+  <!-- Parcel initial with paper seal and recessed counter. -->
   <g stroke-width="21" stroke="#fff6d7"><use href="#ovpSpeed" x="4"/></g>
   <g stroke-width="16" stroke="#10233f"><use href="#ovpSpeed" x="4"/></g>
   <g stroke-width="7" stroke="#85f6dd"><use href="#ovpSpeed" x="4"/></g>
@@ -30,12 +30,13 @@
     <path d="M112 95L137 100" stroke="#edaa68" stroke-width="5"/>
     <path d="M215 142L224 127L232 134M223 132L221 162" stroke-width="7" fill="none" stroke="#793640"/>
     <path d="M212 174L229 168" stroke="#793640" stroke-width="5"/>
-    <g fill="#11223e">
-      <ellipse cx="95" cy="153" rx="9" ry="14"/><ellipse cx="162" cy="161" rx="9" ry="14"/>
+    <!-- Rounded negative space makes the carton itself the first letter. -->
+    <g transform="rotate(4 128 173)">
+      <rect x="102" y="140" width="52" height="73" rx="23" fill="#ffe789"/>
+      <rect x="102" y="138" width="52" height="72" rx="23" fill="#dc611a"/>
+      <rect x="104" y="143" width="48" height="63" rx="21" fill="#10233f"/>
+      <path d="M106 180V164Q106 144 126 144H133Q149 144 150 164" stroke="#091931" fill="none" stroke-width="5"/>
     </g>
-    <g fill="#fff9da"><circle cx="92" cy="148" r="3"/><circle cx="159" cy="156" r="3"/></g>
-    <path d="M111 178Q124 200 144 182" stroke="#10233f" fill="none" stroke-width="8"/>
-    <g fill="#fb6247"><ellipse cx="87" cy="174" rx="12" ry="6"/><ellipse cx="169" cy="183" rx="12" ry="6"/></g>
   </g>
   <g fill="#ffcf38" stroke="#10233f" stroke-width="7">
     <path d="M66 16Q69 41 92 43Q68 48 66 70Q61 47 41 43Q62 40 66 16Z"/>

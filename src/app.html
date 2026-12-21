@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f6f1">
+<meta name="theme-color" content="#10233f">
+<meta name="application-name" content="Overpacked">
+<meta name="apple-mobile-web-app-title" content="Overpacked">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Chuyển nhà cùng TBV và PPA. Thử sức với 10 căn nhà, chơi một mình hoặc cùng bạn bè.">
 <title>Overpacked • Chuyển nhà 3D</title>
 <link rel="icon" type="image/svg+xml" href="%%ICON%%">
-<link rel="apple-touch-icon" href="%%TOUCH%%">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <style>%%FONTS%%
 :root{--ink:#192d4d;--sub:#546883;--edge:#d7e1e8;--blue:#2559d6;--wash:#e9f1ff;--orange:#ffaf32;--paper:#f7f8f5;font-family:'Be Vietnam Pro',Arial,sans-serif;color:var(--ink);background:var(--paper);font-size:14px}
 *{box-sizing:border-box}
@@ -247,4 +254,15 @@ body[data-mode=yard] #title{padding:5px 9px 5px 13px}
 </main>
 <div role="status" id="toast" hidden></div>
 <script src="./assets/overpacked.js"></script>
+<script>
+// Only the hosted game uses a worker. File URLs and the private LAN
+// signalling server remain fully independent of the offline cache.
+if (window.isSecureContext && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)
+    && !new URL(location.href).searchParams.has('lan')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'})
+      .catch(error => console.warn('Không thể lưu bản chơi ngoại tuyến', error));
+  }, {once:true});
+}
+</script>
 </body></html>

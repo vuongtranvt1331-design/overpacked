@@ -4,7 +4,18 @@ import {overlaps as footprint,contact} from './footprint.mjs';
 // can clear either rail. The cab is a hard stop, the rear edge stays open.
 const {max,min,abs,sign,hypot,sin,cos,sqrt}=Math;
 const clip=(x,a,b)=>max(a,min(b,x));
-const mass=b=>b.large?2.7:['washer','stove','crate'].includes(b.id)?1.65:1;
+export const mass=b=>b.id==='bed'?3.9:b.large?3.05:['washer','stove','crate','toilet','cabinet','bbq'].includes(b.id)?1.7:1;
+// A hit away from the centre turns the receiving piece. 'kick' is the
+// change of its linear velocity, so a small box spins faster than a sofa.
+export function kickSpin(b,a,k,kick){
+ if(abs(kick)<.24)return;
+ const offset=k==='x'?a.z-b.z:b.x-a.x;
+ const r=k==='x'?b.hz:b.hx;
+ const lever=clip(offset,-r,r);
+ const torque=kick*lever*.36/(b.rx*b.rx+b.rz*b.rz);
+ b.spin=clip((b.spin||0)+torque,-5.5,5.5);
+ b.rest=b.quiet=0
+}
 const gravity=17.4;
 export function cargoBay(s,{say,sound,score,unscore,exit}){
  const {truck:t,pieces,players}=s;
@@ -116,6 +127,8 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
    const impulse=(1+(speed>4?.46:.11))*speed/(1/mass(b)+1/mass(o));
    const push=impulse/mass(b);
    b[v]+=d*push;
+   kickSpin(b,o,k,d*push);
+   kickSpin(o,b,k,-d*impulse/mass(o));
    if(push>.15){b.rest=0;b.quiet=0}
    o[v]-=d*impulse/mass(o);
    impact(o,speed);
@@ -153,6 +166,21 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
    o.y=floor;
    const v=-o.vy;
    impact(o,v);
+   // A fast landing on another piece transfers tangential momentum to it.
+   // Gentle placement and resting stacks never get a synthetic shove.
+   if(support&&!o.soft&&v>2.1){
+    const scale=min(.38,v*.047)/(1/mass(o)+1/mass(support));
+    for(const k of ['x','z']){
+     const axis='v'+k,impulse=(o[axis]-support[axis])*scale;
+     if(abs(impulse)<.025)continue;
+     support[axis]+=impulse/mass(support);o[axis]-=impulse/mass(o);
+     kickSpin(support,o,k,impulse/mass(support));
+     support.rest=support.quiet=0
+    }
+   }
+   o.tumble=null;
+   o.spin*=Math.exp(-dt*9);
+   if(abs(o.spin)<.035)o.spin=0;
    const bounce=o.soft?0:mass(o)>1?.156:.219;
    o.vy=v>1.74?v*bounce:0;
    if(!o.vy){
@@ -181,7 +209,7 @@ export function cargoBay(s,{say,sound,score,unscore,exit}){
     if(o.quiet>.47&&o.x>rear+.01&&abs(o.z-t.z)<t.hz&&(rail||support)){
      o.vx=0;o.vz=0
     }
-    stable=!o.vx&&!o.vz&&(!support||support.delivered)
+    stable=!o.vx&&!o.vz&&!o.spin&&!o.pitch&&!o.roll&&(!support||support.delivered)
    }
   }
   o.rest=stable&&abs(o.z-t.z)<=t.hz?o.rest+dt:0;
