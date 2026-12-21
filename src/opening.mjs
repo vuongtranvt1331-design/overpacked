@@ -1,7 +1,6 @@
 import {unlock} from './score.mjs';
 
-// One timeline drives the vector artwork and the ignition recording. The
-// media clock is authoritative, including when a phone decodes its first frame.
+// The visual clock runs even if autoplay is blocked or media decoding is slow.
 const clip=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>{x=clip(x);return x*x*(3-2*x)};
 const beat=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
@@ -17,11 +16,10 @@ export function makeOpening({logo,stage,onMusic,available}){
  intro.innerHTML=`
   <div id="introWash" aria-hidden="true"><div id="introSky"></div></div>
   <div class="titleWrap" aria-hidden="true"></div>
-  <button id="startEngine" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="16" r="7.5"/><path d="M18 16H30M28 16V22M23 16V20M7 16V16.1"/></svg>Nổ máy</button>
   <button id="skipIntro" type="button">Bỏ qua<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5L12 12L5 19M12 5L19 12L12 19"/></svg></button>`;
  stage.append(intro);
  const $=q=>intro.querySelector(q);
- const key=$('#startEngine'),skipButton=$('#skipIntro'),wrap=$('.titleWrap');
+ const skipButton=$('#skipIntro'),wrap=$('.titleWrap');
  // The exact same native SVG is used by the menu, header and opening.
  const parsed=new DOMParser().parseFromString(atob(logo.split(',')[1]),'image/svg+xml');
  const art=document.importNode(parsed.documentElement,true);
@@ -51,7 +49,7 @@ export function makeOpening({logo,stage,onMusic,available}){
   trail.append(el);return el
  });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let covered=false,open=false,started=false,ready=false,raf=0,stamp=0,attempt=0,silent=false,previewing=false;
+ let covered=false,open=false,started=false,raf=0,stamp=0,attempt=0,previewing=false;
  const trans=(o,t)=>o.setAttribute('transform',t);
  const opacity=(o,f)=>o.style.opacity=String(clip(f));
  const shift=t=>{const u=clip((t-2.43)/1.28);return slot.exit*u*u*(.8+.2*u)};
@@ -113,57 +111,50 @@ export function makeOpening({logo,stage,onMusic,available}){
  }
  function advance(now){
   if(!open||!started||previewing)return;
-  if(!silent&&motor.ended){finish();return}
-  let elapsed=now-stamp;
-  if(!silent&&!motor.error&&!motor.ended&&elapsed<duration+650)elapsed=Math.max(elapsed-650,motor.currentTime*1000);
+  const elapsed=Math.max(0,now-stamp);
   if(elapsed>=duration){finish();return}
   pose(elapsed);raf=requestAnimationFrame(advance)
  }
- function run(noSound=false){
-  if(!open||started||previewing)return;
-  started=true;silent=noSound;stamp=performance.now();
-  intro.classList.add('running');key.hidden=true;
-  if(!noSound)unlock(true);
-  pose(0);raf=requestAnimationFrame(advance)
- }
- function ignite(auto=false){
-  if(!available()||!open||started||previewing)return;
-  const n=++attempt;
-  if(!auto)unlock(true);
-  let timeout;
-  const begin=()=>{clearTimeout(timeout);if(attempt===n&&open&&!started)run()};
-  const blocked=()=>{clearTimeout(timeout);if(attempt!==n||!open||started)return;
-   if(auto)key.hidden=false;else run(true)
-  };
+ function joinSound(gesture=false){
+  if(!open||!started||previewing||motor.muted)return;
+  if(gesture)unlock(true);
+  const n=attempt;
   try{
    motor.volume=.86;
-   const job=motor.play();
-   timeout=setTimeout(()=>{if(n===attempt&&open&&!started){motor.pause();blocked()}},1100);
-   if(job)job.then(begin,blocked);else begin()
-  }catch{blocked()}
+   if(!motor.paused)return;
+   if(motor.readyState>=1)motor.currentTime=Math.min(6.89,(performance.now()-stamp)/1000);
+   motor.play()?.then(()=>{
+    if(n!==attempt||!open||previewing)return;
+    const t=(performance.now()-stamp)/1000;
+    if(t<duration/1000&&Math.abs(motor.currentTime-t)>.10)motor.currentTime=t
+   }).catch(()=>{})
+  }catch{}
+ }
+ function startIfVisible(gesture=false){
+  if(!open||started||previewing||document.hidden||!available())return;
+  started=true;stamp=performance.now();intro.classList.add('running');
+  raf=requestAnimationFrame(advance);joinSound(gesture)
  }
  function show(again=false){
   if(open)return;
   if(reduced.matches&&!again){onMusic();return}
   open=true;home.inert=true;intro.hidden=false;previewing=false;
-  measure();pose(0);key.hidden=false;onMusic();
-  if(again)ignite()
+  measure();pose(0);onMusic();startIfVisible(again)
  }
  function keys(e){
   if(!open||!available())return;
   if(e.key==='Escape'){e.preventDefault();finish()}
   if((e.code==='Space'||e.key==='Enter')&&!e.repeat&&e.target!==skipButton){
-   e.preventDefault();if(!started)ignite()
+   e.preventDefault();joinSound(true)
   }
  }
  intro.addEventListener('click',e=>{
   if(e.target.closest('#skipIntro')){unlock(true);finish();return}
-  if(!started)ignite();
-  else if(skipButton.style.visibility==='hidden'){
+  if(skipButton.style.visibility==='hidden'){
    const {clientX,clientY}=e;finish();
    const button=document.elementFromPoint(clientX,clientY)?.closest('button');
    if(button&&home.contains(button))button.click()
-  }
+  }else joinSound(true)
  });
  replay.setAttribute('role','button');replay.setAttribute('tabindex','0');
  replay.setAttribute('aria-label','Xem lại màn nổ máy của Overpacked');
@@ -171,19 +162,12 @@ export function makeOpening({logo,stage,onMusic,available}){
  replay.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();show(true)}};
  window.addEventListener('keydown',keys);
  const suspend=()=>{if(open&&!previewing){attempt++;if(started)finish();else motor.pause()}};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else startIfVisible()});
  // A deterministic timeline is also used for exporting the opening sequence.
  intro.previewAt=ms=>{
   if(!open)show();
   if(!previewing){previewing=true;attempt++;cancelAnimationFrame(raf);motor.pause()}
-  key.hidden=true;skipButton.hidden=true;pose(Math.max(0,Math.min(duration,ms)));
+  skipButton.hidden=true;pose(Math.max(0,Math.min(duration,ms)));
  };
- return {show,skip:finish,suspend,get active(){return open},get covered(){return open&&covered&&ready},ready(){
-   if(ready)return;
-   // Compile the menu scene once before starting the recording.
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     ready=true;
-     if(open&&!previewing&&!document.hidden&&available()&&!started)ignite(true)
-   }))
- }}
+ return {show,skip:finish,suspend,ready:()=>startIfVisible(),get active(){return open},get covered(){return open&&covered}}
 }

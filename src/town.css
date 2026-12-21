@@ -24,13 +24,10 @@ body[data-mode=yard] main .viewport{height:100%;margin:0;padding:0;border:0;bord
 #intro .titleWrap>svg{display:block;width:100%;height:auto;aspect-ratio:1488/345;overflow:visible}
 #intro button{position:absolute;z-index:3;font-weight:800;user-select:none;touch-action:manipulation}
 #intro button:focus-visible{outline:3px solid white;outline-offset:5px}
-#startEngine{top:76%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(#ffea7b,#ffbd35);color:#122643;font-size:clamp(17px,3.2vh,25px);border:3px solid #10233f;border-radius:22px;box-shadow:inset 0 -5px #ff9527,0 6px #0c203d;min-height:48px;padding:clamp(9px,1.7vh,17px) clamp(25px,4.7vw,65px);gap:15px}
-#startEngine svg{width:1.46em;height:1.46em;transform:rotate(-34deg)}
-#startEngine:active{transform:translate(-50%,-42%);box-shadow:inset 0 -2px #ff9527,0 1px #0c203d}
 #skipIntro{top:max(12px,env(safe-area-inset-top));right:max(15px,env(safe-area-inset-right));background:#10233f6b;color:white;font-size:14px;border-radius:21px;padding:8px 16px;gap:4px}
 #skipIntro svg{width:16px;height:16px}
 #skipIntro:hover{background:#10233f}
-@media(max-height:425px){#startEngine{top:81%}#skipIntro{top:6px;min-height:35px;font-size:12px}}
+@media(max-height:425px){#skipIntro{top:6px;min-height:35px;font-size:12px}}
 .homeList{width:86%;display:grid;gap:clamp(12px,2.3vh,25px)}
 .homeList button,#homeTop button,#homeTop>span,#pinHome{border:3px solid #152945;border-radius:18px;color:#182c4a;background:#fff9ec;box-shadow:0 5px 0 #11243d;min-height:clamp(48px,7.3vh,85px);padding:8px 11px;font-size:clamp(15px,1.4vw,24px);font-weight:800;gap:10px}
 .homeList button.gold{background:linear-gradient(#ffe676,#ffbb34);box-shadow:inset 0 -5px #fca029,0 6px 0 #11243d;min-height:clamp(58px,9.3vh,103px);font-size:clamp(20px,1.85vw,32px)}
@@ -110,7 +107,6 @@ body[data-mode=yard] #tips{bottom:74px;max-width:75%;font-weight:700;background:
  body[data-mode=yard] #tips{bottom:142px;font-size:11px;max-width:87%;padding:7px 10px}
  #sync{top:68px;width:205px;font-size:11px;padding:6px 10px;border-radius:12px}
  #swingRail{height:7px;margin:6px 1px 2px}
- #wide span{display:none}
  #homeTop{top:13px;right:15px}#homeTop button,#homeTop>span,#pinHome{font-size:12px;min-height:35px;padding:0 10px}
 }
 @media(max-aspect-ratio: 1/1){
@@ -170,7 +166,7 @@ body[data-mode=yard].demoMode #tips{bottom:72px}
 .finishPercent{font-size:13px;font-weight:700;text-align:center;color:#027558;margin-top:6px}
 
 @media(any-pointer:coarse),(max-width:819px){#manifestBar{top:81px}#par{font-size:10px}#pct{font-size:12px}}
-@media(orientation:landscape) and (max-height:520px){#dashboard #manifest{gap:2px}#wide span{display:none}#dashboard{top:6px;left:8px;right:8px}}
+@media(orientation:landscape) and (max-height:520px){#dashboard #manifest{gap:2px}#dashboard{top:6px;left:8px;right:8px}}
 
 /* Keep both thumb zones usable in wide mobile browsers and above the
    home indicator. The hint gets only the space between those zones. */
@@ -304,7 +300,7 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
 }
 
 /* Group the task card and camera controls above the right thumb. */
-#dashboard{top:18px;right:21px;width:234px;display:grid;gap:9px;pointer-events:none}
+#dashboard{top:18px;left:21px;right:21px;display:grid;grid-template-columns:234px;justify-content:end;gap:9px;pointer-events:none}
 #dashboard button{pointer-events:auto;touch-action:manipulation}
 #dashboard #manifest{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-height:44px;padding:11px 13px 12px;text-align:left;border:2px solid #fff8e7;border-radius:18px;background:#132b49f5;box-shadow:0 4px 0 #0c203a70}
 #dashboard #manifest:hover{background:#1b4268}
@@ -327,9 +323,9 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
 #manifestBar .held{background:#ffdb6b}
 .hudControls{display:flex;justify-content:end;align-items:center;gap:8px}
 #dashboard .hudControls button{min-height:46px;border:2px solid #122a47;box-shadow:0 3px 0 #10223e88;background:#fff9eb;color:#142c4a;font-weight:800}
-#dashboard #pauseGame{width:48px;background:linear-gradient(#ffe980,#ffbf39);box-shadow:inset 0 -3px #f9a735,0 3px 0 #10223e88}
+#dashboard #pauseGame{position:absolute;left:0;top:0;width:48px;background:linear-gradient(#ffe980,#ffbf39);box-shadow:inset 0 -3px #f9a735,0 3px 0 #10223e88}
 #pauseGame svg{fill:currentColor;stroke-width:2.8}
-#dashboard #wide{min-width:48px}
+#dashboard #wide{width:48px;padding:0}
 #dashboard #wide[aria-pressed=true],#dashboard .hudControls button:hover{background:#90ffe3}
 #dashboard #pauseGame:hover{filter:brightness(1.09)}
 #dashboard button:active{transform:translateY(2px)}
@@ -380,7 +376,7 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
 .cargoRows img{width:37px;aspect-ratio:1;object-fit:contain}
 .missionFooter{position:sticky;bottom:0;padding:12px 0 16px;background:#fffdf8}
 @media(any-pointer:coarse),(max-width:819px),(max-height:580px){
- #dashboard,body.touchScreen #dashboard{left:auto;top:max(8px,env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));width:193px;gap:7px}
+ #dashboard,body.touchScreen #dashboard{left:max(11px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));grid-template-columns:193px;gap:7px}
  #dashboard #manifest{padding:6px 10px 9px;gap:4px;border-radius:14px}
  #dashboard .hudName{gap:5px}
  #dashboard .hudName strong{font-size:12px}
@@ -391,11 +387,9 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
  #dashboard .meters{height:4px}
  #dashboard .hudControls button{min-height:44px;border-radius:13px}
  #dashboard #pauseGame{width:44px}
- #dashboard #wide{min-width:44px;padding-inline:10px}
- #dashboard #wide span{display:inline;font-size:11px}
+ #dashboard #wide{width:44px;padding:0}
  #dashboard .hudControls{gap:7px}
- #dashboard #wide[aria-pressed=true] span{font-size:10px}
- #sync{left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));transform:none}
+ #sync{left:calc(max(11px,env(safe-area-inset-left)) + 54px);top:max(9px,env(safe-area-inset-top));transform:none}
 }
 @media(max-height:500px){
  #sheet:is(.pause,.netPause,.mission) .sheetTop{padding:5px 11px 5px 16px}
@@ -411,9 +405,8 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
 }
 @media(max-width:465px){.cargoRows{grid-template-columns:1fr}#sheet .pauseSound{grid-template-columns:1fr}}
 @media(max-height:285px) and (orientation:landscape){
- #dashboard,body.touchScreen #dashboard{width:auto;display:flex;align-items:flex-start}
+ #dashboard,body.touchScreen #dashboard{grid-template-columns:170px}
  #dashboard #manifest{width:170px}
- #dashboard #wide span{display:none}
 }
 
 @media(orientation:landscape) and (max-height:480px) and (min-width:500px){
@@ -437,6 +430,7 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
  #sheet.mission .cargoRows img{width:25px}
  #sheet.mission .cargoRows b{gap:2px}
 }
+@media(max-width:520px){#sync{top:calc(max(8px,env(safe-area-inset-top)) + 57px);left:max(11px,env(safe-area-inset-left))}}
 /* A single orthographic view shares the game's WebGL context. */
 body.onRoad :is(#splash,#dashboard,#manifestBar,#keytips,#tips,#joystick,#vanBeacon,#sync){display:none!important}
 #district{position:absolute;inset:0;overflow:hidden;z-index:9;touch-action:none;--edge:max(15px,env(safe-area-inset-left),env(safe-area-inset-right))}

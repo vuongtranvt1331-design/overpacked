@@ -78,7 +78,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
     <span id="manifestBar" aria-hidden="true"></span>
    </button>
    <div class="hudControls">
-    <button id="wide" aria-label="Toàn cảnh" aria-pressed="false" aria-keyshortcuts="V" title="Toàn cảnh (V)">${icon('view')}<span>Toàn cảnh</span></button>
+    <button id="wide" aria-label="Toàn cảnh" aria-pressed="false" aria-keyshortcuts="V" title="Toàn cảnh (V)">${icon('view')}</button>
     <button id="pauseGame" aria-haspopup="dialog" aria-label="Tạm dừng" title="Tạm dừng (Esc)" aria-keyshortcuts="Escape">${icon('pause')}</button>
    </div>
   </div>
@@ -176,7 +176,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
  curtain.append(portraitInstall);
  document.body.append(curtain);
  function turnPhone(){
-  if(vertical.matches)opening?.suspend();
+  if(vertical.matches)opening?.suspend();else opening?.ready();
   if(room?.ready&&vertical.matches&&!screen&&sim&&!sim.finished)pauseRoom();
   if(vertical.matches)driving?.clear();
   if(vertical.matches){if(sheet.open&&screen!=='install')sheet.close();clear()}
@@ -888,7 +888,7 @@ export function campaign({scene,releaseWorld,getActor,sound,audioEnabled,toggleA
   if(viewToggle.getAttribute('aria-pressed')!==String(wide)||!viewToggle.dataset.ready){
    viewToggle.dataset.ready='1';
    const label=wide?'Theo nhân vật':'Toàn cảnh';
-   replace('#wide span',label);viewToggle.setAttribute('aria-label',label);
+   viewToggle.setAttribute('aria-label',label);
    viewToggle.title=label+' (V)';viewToggle.setAttribute('aria-pressed',String(wide));
    viewToggle.querySelector('svg').outerHTML=icon(wide?'exit':'view')
   }

@@ -4,7 +4,7 @@
 
 Giải nén toàn bộ gói rồi mở **Overpacked.html** bằng trình duyệt hỗ trợ JavaScript và WebGL 2. Bạn có thể chơi ngoại tuyến ngay trên máy, không cần khởi động máy chủ. Trên thiết bị cảm ứng, hãy **xoay màn hình ngang**. Cần ảo và các nút thao tác tự hiện khi vào nhà. Có thể vừa kéo cần vừa bấm nút bằng ngón khác. Nếu điện thoại chỉ mở bản xem trước, chọn mở bằng trình duyệt hoặc truy cập bản đã đăng lên web.
 
-Nếu game chờ thao tác, bấm **Nổ máy**. Chữ **OVER** đứng yên khi xe **PACKED** chạy đi. Khi chuyển sang menu, cả cụm **OVER** nằm ở góc trái để xe lùi về ghép thành logo. Bấm **Bỏ qua** để vào menu ngay, hoặc chạm logo trong menu để xem lại. Nếu máy đang bật giảm chuyển động, game tự bỏ qua hoạt cảnh lần đầu.
+Khi xoay ngang điện thoại, hoạt cảnh tự chạy ngay khi tệp game tải xong. Nếu trình duyệt chặn âm thanh, bạn có thể chạm vào hoạt cảnh để nghe phần tiếng còn lại. Chữ **OVER** đứng yên khi xe **PACKED** chạy đi. Khi chuyển sang menu, cả cụm **OVER** nằm ở góc trái để xe lùi về ghép thành logo. Bấm **Bỏ qua** để vào menu ngay, hoặc chạm logo trong menu để xem lại. Nếu máy đang bật giảm chuyển động, game tự bỏ qua hoạt cảnh lần đầu.
 
 ### Cài lên màn hình chính
 
@@ -93,7 +93,7 @@ Hai cột người chơi dưới đây dành cho chế độ dùng chung bàn ph
 
 Nhấn **Nhiệm vụ** ở góc trên bên phải hoặc **M** để xem hàng còn thiếu, đồ đang bê, thời gian và thử thách của nhà. Đóng bảng để chơi tiếp. Khi chơi qua mã, bảng này tạm dừng cả hai máy.
 
-Bên dưới bảng tiến độ, **Toàn cảnh** nằm bên trái nút **Tạm dừng**. Trong **Tạm dừng**, bạn có thể bật hoặc tắt toàn bộ âm thanh, chỉnh riêng âm lượng nhạc và trở về menu chính. Mỗi trình duyệt ghi nhớ âm thanh của mình. Rời phòng sẽ đưa cả hai người về menu chính.
+**Tạm dừng** nằm ở góc trên bên trái. Biểu tượng **Toàn cảnh** nằm sát bên phải, ngay dưới bảng Nhiệm vụ. Trong **Tạm dừng**, bạn có thể bật hoặc tắt toàn bộ âm thanh, chỉnh riêng âm lượng nhạc và trở về menu chính. Mỗi trình duyệt ghi nhớ âm thanh của mình. Rời phòng sẽ đưa cả hai người về menu chính.
 
 Dùng **V** hoặc nút **Toàn cảnh** để chuyển góc nhìn, **Esc** để tạm dừng và **R** để chơi lại. Khi chơi đơn, bạn cũng có thể di chuyển bằng phím mũi tên.
 
