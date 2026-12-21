@@ -31,9 +31,9 @@ for(const kind of ['dog','cat']){
 for(const id of [2,5,8]){
  await import('./levels/'+String(id).padStart(2,'0')+'.js');
  const s=makeSim(r),a=s.pet;
- assert(a.zone&&inTerritory(a,a.x,a.z)&&!s.bump(a,a.x,a.z));
+ assert(a.house&&inTerritory(a,a.x,a.z)&&!s.bump(a,a.x,a.z));
  assert.ok(!inTerritory(a,s.players[0].x,s.players[0].z));
- assert.ok(!inTerritory(a,s.truck.x-s.truck.hx-.7,s.truck.z));
+ assert.ok(inTerritory(a,s.truck.x-s.truck.hx-.7,s.truck.z));
  const player=s.players[0];
  s.act('slap');s.step(2);assert.equal(a.mode,'idle');
  const pos=id===2?[2.4,1.4]:id===5?[3.4,-3.35]:[1.94,-3.78];

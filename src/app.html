@@ -211,6 +211,8 @@ body[data-mode=yard] #title{padding:5px 9px 5px 13px}
 </style>
 </head>
 <body data-mode="crew">
+<audio id="tripMotor" preload="auto" playsinline src="%%TRIP%%"></audio>
+<audio id="ignition" preload="auto" playsinline src="%%ENGINE%%"></audio>
 <header>
 <div class="brand"><img alt="Overpacked" src="%%LOGO%%" draggable="false"></div>
 <nav aria-label="Chế độ"><button class="active" data-mode="yard"><i i="game"></i>Menu</button><button data-mode="crew"><i i="users"></i>Nhân vật</button><button data-mode="props"><i i="box"></i>Đạo cụ</button></nav>
@@ -253,16 +255,4 @@ body[data-mode=yard] #title{padding:5px 9px 5px 13px}
 </aside>
 </main>
 <div role="status" id="toast" hidden></div>
-<script src="./assets/overpacked.js"></script>
-<script>
-// Only the hosted game uses a worker. File URLs and the private LAN
-// signalling server remain fully independent of the offline cache.
-if (window.isSecureContext && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)
-    && !new URL(location.href).searchParams.has('lan')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'})
-      .catch(error => console.warn('Không thể lưu bản chơi ngoại tuyến', error));
-  }, {once:true});
-}
-</script>
 </body></html>

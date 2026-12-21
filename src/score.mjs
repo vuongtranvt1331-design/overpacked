@@ -210,8 +210,8 @@ function start(){
  }
  playing={mode,source,gain}
 }
-function unlock(){
- if(!level)return;
+export function unlock(prime){
+ if(!level&&prime!==true)return;
  try{
   if(!context){
    const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return;

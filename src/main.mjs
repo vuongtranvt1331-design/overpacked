@@ -117,7 +117,13 @@ function getMover(id){
  if(!movers.has(id))movers.set(id,makeCharacter(id));
  return movers.get(id)
 }
-const game=campaign({scene:gameLayer,prop,getActor:getMover,sound,icon,selectSkin:chooseCharacter,camera,stage,switchMode,notify});
+function releaseWorld(){
+ for(const {skin,rig} of movers.values()){
+  rig.removeFromParent();skin.skeleton.dispose();skin.geometry.dispose();skin.material.dispose()
+ }
+ movers.clear();renderer.renderLists.dispose()
+}
+const game=campaign({scene:gameLayer,releaseWorld,getActor:getMover,sound,icon,selectSkin:chooseCharacter,camera,stage,switchMode,notify});
 const pic=(id,name)=>'<img draggable="false" alt="" src="'+thumbs[id]+'">'+name;
 $('#crew').innerHTML=[...crew.slice(4),...crew.slice(0,4)].map(c=>'<button data-char="'+c.id+'" title="'+c.species+'">'+pic(c.id,c.name)+'</button>').join('');
 $('#objects').innerHTML=catalog.map(c=>'<button data-object="'+c.id+'">'+pic(c.id,c.name)+'</button>').join('');
@@ -217,9 +223,12 @@ switchMode('yard');
 let last=performance.now();
 function frame(now){
  const dt=Math.max(0,Math.min((now-last)/1000,.128));last=now;
+ if(yard&&game.covered){requestAnimationFrame(frame);return}
  if(yard)game.draw(dt);
  else if(mode==='crew')tickPreview(dt);
  else if(model){if(auto)turn+=dt*.72;model.rotation.y=turn;itemShade.rotation.z=turn}
- renderer.render(scene,camera);requestAnimationFrame(frame)
+ renderer.render(scene,camera);
+ for(const k of ['geometries','textures'])if(stage.dataset[k]!==String(renderer.info.memory[k]))stage.dataset[k]=renderer.info.memory[k];
+ requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame);

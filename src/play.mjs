@@ -366,7 +366,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
   place.update(clock,sim);fountains.update(clock);ceramics.update(clock);
   const showHazards=!preview&&!sim.finished;
   if(pet){
-   const q=sim.pet;pet.root.position.set(q.x,.02,q.z);pet.root.rotation.y=q.yaw;pet.update(clock,q.running,q.resting,q.mode,q.stage);
+   const q=sim.pet;pet.root.position.set(q.x,.02+sim.ground(q.x,q.z),q.z);pet.root.rotation.y=q.yaw;pet.update(clock,q.running,q.resting,q.mode,q.stage);
    alertAt(petAlert,q,showHazards&&(q.mode==='warn'||q.mode==='chase'||q.mode==='bite')&&q.mode,dt);
   }
   for(const {i,icon} of bumpers){

@@ -82,22 +82,18 @@ function first(){
 }
 first();
 
-// Each job defines its own packing list, architectural plan and equipment.
-// An upper-case S/T is a long sofa/table, lower-case s/t is luggage/a television.
-const goods={b:'box',s:'suitcase',c:'chair',S:'sofa',T:'table',g:'fragile',t:'tv',h:'bag',p:'plant',
-  r:'radio',u:'battery',k:'books',w:'washer',f:'fan',x:'crate',B:'bed'};
-const jobs=`
-Sân phơi nắng|B|-|bswhcfkp|Kéo máy giặt ra sân. Giữ lối vào xe thông thoáng để mang chậu cây lên sau.
-Gara của bác Tư|H|gate|uxrhtcbws|Đứng trên nút để ném hàng qua cổng hoặc đi vòng ra cửa bên.
-Quán cóc dọn bàn|G|-|bTcchBfskx|Dọn lối qua phòng khách, nhấc bếp từ và đưa đồ qua cửa rộng.
-Vườn sau cơn mưa|D|mud garden|pgbhuSxrcwsk|Đưa hàng qua cửa hông và tránh vùng bùn giữa vườn.
-Đèn treo hai lối|C|split auto|brusckftwbShxu|Đến gần cửa tự động rồi chọn một trong hai bệ bật để chuyển đồ nhẹ.
-Xưởng in cuối ngõ|E|gate warp|kSbhtfwucrkxghsb|Chọn nút mở cửa, cổng dịch chuyển hoặc đi bộ qua lối bên.
-Đường ray sơn đỏ|A|double|cxuhskbrtwfTbghurs|Quan sát hai thanh chắn và chọn thời điểm đưa hàng qua sân.
-Kho hàng thất lạc|B|lanes home|sShukTbwxfBcrgshkcub|Theo băng chuyền ra xe và dùng cổng bên sân để quay về.
-Đêm hội bên hồ|F|double warp|bxSTucfrhBskwuftgchksbx|Lấy đồ ở cả trong nhà lẫn sân sau và đưa lên xe trước giờ hội.
-`.trim().split('\n').map(s=>s.split('|'));
-
+// The packing order is part of the replay and truck capacity contract.
+const jobs=[
+  {"id":2,"name":"Sân phơi nắng","brief":"Kéo máy giặt ra sân. Giữ lối vào xe thông thoáng để mang chậu cây lên sau.","region":0,"difficulty":1,"par":115,"bonus":"noJump","spawn":[-3.71,-0.38],"items":["workstation","washer","chair","fan","plant","suitcase","bag","box"],"devices":[],"truck":{"x":9.8,"z":-0.8,"cols":3,"rows":2},"house":[-6.09,0,13.9,14.72],"patio":[-1.7,-9.38,9.74,3.48],"pet":{"kind":"dog","x":3.42,"z":3.66,"zone":[[1.06,-0.75,5.58,7.55]]}},
+  {"id":3,"name":"Gara của bác Tư","brief":"Đứng trên nút để ném hàng qua cổng hoặc đi vòng ra cửa bên.","region":1,"difficulty":2,"par":145,"bonus":"useDevice","spawn":[-2.98,-0.07],"items":["tv","toilet","battery","radio","chair","crate","suitcase","bbq","box"],"devices":[],"truck":{"x":9.8,"z":0.8,"cols":3,"rows":2},"house":[-5.595,0,14.37,14.72],"patio":[-1.7,-9.38,9.74,3.48]},
+  {"id":4,"name":"Quán cóc dọn bàn","brief":"Dọn lối qua phòng khách, nhấc bếp từ và đưa đồ qua cửa rộng.","region":1,"difficulty":2,"par":185,"bonus":"jumpOnce","spawn":[-2.98,-0.38],"items":["bed","table","monitor","chair","chair","toilet","crate","suitcase","bag","parasol","stove","cabinet"],"devices":[],"truck":{"x":9.8,"z":0.8,"cols":3,"rows":2},"house":[-5.825,0,14.83,14.72],"patio":[-1.7,-9.38,9.74,3.48]},
+  {"id":5,"name":"Vườn sau cơn mưa","brief":"Đưa hàng qua cửa hông và tránh vùng bùn giữa vườn.","region":2,"difficulty":3,"par":220,"bonus":"noSlap","spawn":[-3.19,-0.66],"items":["sofa","bench","washer","toilet","monitor","fragile","radio","chair","plant","suitcase","bag","box","coffeeTable","plant","cabinet"],"devices":[["mud",4.44,-0.27,3.8,4.16,0,0]],"truck":{"x":9.8,"z":-0.8,"cols":3,"rows":2},"house":[-5.93,0,14.62,14.72],"patio":[-1.7,-9.38,9.74,3.48],"pet":{"kind":"cat","x":4.52,"z":-4.52,"zone":[[1.6,-7.26,5.58,0.66]]}},
+  {"id":6,"name":"Đèn treo hai lối","brief":"Đến gần cửa tự động rồi chọn một trong hai bệ bật để chuyển đồ nhẹ.","region":2,"difficulty":3,"par":245,"bonus":"useDevice","spawn":[-3.43,-0.07],"items":["sofa","workstation","bookcase","tv","washer","battery","toilet","radio","chair","fan","bbq","suitcase","bag","box","box","stove","cabinet","coffeeTable"],"devices":[["spring",2.93,-1.32,1.57,1.51,3.01,0.98],["spring",2.93,1.94,1.57,1.51,3.01,-0.98]],"truck":{"x":9.8,"z":-0.8,"cols":3,"rows":3},"house":[-5.95,0,14.18,14.72],"patio":[-1.7,-9.38,9.74,3.48]},
+  {"id":7,"name":"Xưởng in cuối ngõ","brief":"Chọn nút mở cửa, cổng dịch chuyển hoặc đi bộ qua lối bên.","region":3,"difficulty":4,"par":295,"bonus":"useDevice","spawn":[-3.43,0.12],"items":["sofa","workstation","bookcase","tv","washer","battery","monitor","fragile","radio","chair","fan","crate","suitcase","bag","bag","box","parasol","coffeeTable","nightstand","cabinet"],"devices":[["portal",-11.71,-0.32,1.53,1.53,4.57,-3.49]],"truck":{"x":9.8,"z":-0.8,"cols":3,"rows":3},"house":[-6.05,0,14.38,14.72],"patio":[-1.7,-9.38,9.74,3.48]},
+  {"id":8,"name":"Đường ray sơn đỏ","brief":"Quan sát hai thanh chắn và chọn thời điểm đưa hàng qua sân.","region":3,"difficulty":4,"par":310,"bonus":"noHit","spawn":[-3.71,-0.66],"items":["table","workstation","bench","sideboard","tv","washer","battery","battery","fragile","radio","bbq","chair","fan","suitcase","suitcase","toilet","bag","box","box","stove","coffeeTable","nightstand","plant"],"devices":[["bumper",3.18,-0.43,0.83,1.05,0,2.33],["bumper",5.63,-0.21,0.85,1.09,0,-2.53]],"truck":{"x":9.8,"z":-0.8,"cols":3,"rows":3},"house":[-5.96,0,13.64,14.72],"patio":[-1.7,-9.38,9.74,3.48],"pet":{"kind":"dog","x":2.6,"z":-4.76,"zone":[[1.06,-8.74,5.58,0.08],[-6.34,-11.15,3.94,-7.55]]}},
+  {"id":9,"name":"Kho hàng thất lạc","brief":"Theo băng chuyền ra xe và dùng cổng bên sân để quay về.","region":4,"difficulty":5,"par":365,"bonus":"useDevice","spawn":[-3.71,-0.38],"items":["bed","sofa","table","bookcase","washer","battery","battery","monitor","toilet","fragile","radio","chair","chair","fan","bbq","suitcase","suitcase","parasol","bag","box","box","stove","cabinet","nightstand","coffeeTable","plant"],"devices":[["belt",4.23,-1.14,3.79,1.84,1.72,0],["belt",4.23,1.14,3.79,1.84,-1.76,0],["portal",4.89,4.1,1.53,1.53,-11.23,1.13]],"truck":{"x":9.8,"z":0.8,"cols":3,"rows":4},"house":[-6.19,0,14.1,14.72],"patio":[-1.7,-9.38,9.74,3.48]},
+  {"id":10,"name":"Đêm hội bên hồ","brief":"Lấy đồ ở cả trong nhà lẫn sân sau và đưa lên xe trước giờ hội.","region":5,"difficulty":5,"par":405,"bonus":"noHit","spawn":[-2.98,-0.07],"items":["bed","sofa","table","workstation","bench","bookcase","tv","washer","battery","battery","toilet","fragile","radio","chair","chair","fan","bbq","parasol","suitcase","suitcase","bag","bag","box","box","stove","cabinet","nightstand","coffeeTable","plant","cabinet"],"devices":[["portal",-11.25,-0.51,1.53,1.53,4.57,-3.68],["bumper",3.18,0.16,0.83,1.05,0,2.33],["bumper",5.63,0.38,0.85,1.09,0,-2.53]],"truck":{"x":9.8,"z":-0.8,"cols":3,"rows":4},"house":[-5.595,0,14.37,14.72],"patio":[-1.7,-9.38,9.74,3.48]}
+];
 const hit=([x,z,w,d],[a,b,u,v],pad=0)=>
   Math.abs(x-a)<(w+u)/2+pad-1e-5&&Math.abs(z-b)<(d+v)/2+pad-1e-5;
 const bounds=([x,z,w,d])=>Math.abs(x)+w/2<13.945&&Math.abs(z)+d/2<11.445;
@@ -115,236 +111,259 @@ function obstacles(l){
   }
   return map;
 }
-const patterns={
-  // Top and bottom wing split points, central wall count and preferred egress.
-  A:[[.348],[.36,.63],0,0],B:[[.393],[.327,.665],1,-1],C:[[.325,.656],[.499],0,1],
-  D:[[.473],[.424],1,2],E:[[.328,.674],[.355,.678],2,0],F:[[.339],[.327,.689],0,-1],
-  G:[[.34,.663],[.388],2,1],H:[[.5],[.339,.664],1,0]
-};
-function house(id,job,pass){
-  const [name,key,machines,tiles,brief]=job,has=k=>machines.split(' ').includes(k);
-  const region=id===10?5:Math.floor((id-1)/2),difficulty=Math.ceil(id/2);
-  let seed=id*971623+pass*82279;
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const pick=a=>a[Math.floor(random()*a.length)];
-  const [up,down,partitions,dir]=patterns[key];
-  const L=pick([-13.24,-13.04,-12.78]),R=pick([.86,1.14,1.38,1.59]);
-  const width=R-L,z=pick([-.48,-.28,0,.31,.5]),hh=pick([2.42,2.52,2.61]);
-  const gate=has('gate'),closed=dir===2&&!gate,side=dir<0?-1:dir>0?1:pick([-1,1]);
-  const truckZ=pick([-.8,0,.8]);
-  const large=[...tiles].filter(c=>long(goods[c])).length;
-  const par=Math.round((tiles.length*12+large*8+16+(gate||closed?15:0)+(partitions*4))/5)*5;
-  const bonus=['noSlap','noJump','useDevice','jumpOnce','noSlap','useDevice','useDevice','noHit','useDevice','noHit'][id-1];
-  const spawn=[R-4.57,z-.38];
-  const {l,h,v,cargo,prop,room,device}=address(id,name,brief,region,difficulty,par,bonus,spawn,truckZ);
-  l.truck.rows=id<=5?2:id===10?4:3;
-  l.house=row([(R+L)/2,0,width,14.72]);
-  l.patio=row([-1.7,-9.38,9.74,3.48]);
-  const rooms=[],extra=[];
-  // Both wings open onto a common hall. Several homes have a second outside door.
-  const right=[gate?[z,3.68,'gate',R-1.63,z]:closed?[z,3.57,'glass']:[z,pick([3.24,3.42,3.78,4.01]),has('auto')?'auto':undefined]];
-  for(const s of [-1,1]){
-    const spans=s===-1?up:down,divs=[L,...spans.map(f=>L+width*f+(random()-.5)*.36),R];
-    const outer=s*7.36,inner=z+s*hh,len=Math.abs(outer-inner),mid=(outer+inner)/2;
-    const low=Math.min(inner,outer),high=Math.max(inner,outer);
-    const rear=[],gaps=[];
-    const exterior=s===side||(gate&&key==='H')||key==='E';
-    right.push([mid-s*.16,Math.min(len-1,exterior?2.96:2.82),exterior?undefined:'glass']);
-    const names=s===-1?['bath',...(divs.length===4?['study']:[]),'kitchen']:
-      ['bed',...(divs.length===4?['study']:[]),up.length===2||down.length===2?'garage':'study'];
-    for(let j=0;j<divs.length-1;j++){
-      const a=divs[j],b=divs[j+1],w=b-a,x=(a+b)/2,kind=names[j];
-      const opening=kind==='bed'&&tiles.includes('B')?3.24:Math.min(w-1.05,pick([2.56,2.76,3.04,3.24]));
-      const door=x+(random()-.5)*Math.min(1.28,w-opening-.72);
-      gaps.push([door,opening]);
-      if(w>7.12&&key!=='H'&&kind!=='bed') {
-        gaps.pop();gaps.push([a+w*.253,2.48],[b-w*.246,2.53]);
-      }
-      if(j>0){
-        const gap=(key==='B'||key==='F'||key==='E')&&j===divs.length-2&&j>1;
-        v(a,low+.14,high-.14,gap?[[mid-s*.28,2.28]]:[]);
-      }
-      if(j===divs.length-2&&s<0&&w>6.1){
-        rear.push([b-1.89,2.46]);
-      }else if(j===divs.length-2||w>6.47){
-        rear.push([b-1.66,2.21,'glass']);
-      }
-      rooms.push({s,kind,x,mid,inner,outer,a,b,w,len,door,exit:exterior&&j===divs.length-2});
-      room(kind,a,low,b,high);
-    }
-    h(outer,L-.14,R+.14,rear);
-    h(inner,L+.14,R-.14,gaps);
-  }
-  v(L,-7.22,7.22,[[z,2.72,'glass']]);v(R,-7.22,7.22,right);
-  const sections=[L,...partitions===2?[L+3.83,L+7.06]:partitions===1?[L+5.33]:[],R];
-  for(let i=1;i<sections.length;i++){
-    room('living',sections[i-1],z-hh,sections[i],z+hh);
-    if(i>1)v(sections[i-1],z-hh+.14,z+hh-.14,[[z+(tiles.includes('B')||gate?0:((id+i)%2?-.52:.52)),tiles.includes('B')||gate?3.53:2.86]]);
-  }
-  const front=(type,x,dz,w,d,a=0,b=0)=>device(type,x,z+dz,w,d,a,b);
-  if(has('belt'))front('belt',4.06,0,3.77,2.07,1.88,0);
-  if(has('reverse'))front('belt',4.39,.12,3.48,2.17,-1.73,0);
-  if(has('lanes')){front('belt',4.23,-1.14,3.79,1.84,1.72,0);front('belt',4.23,1.14,3.79,1.84,-1.76,0)}
-  if(has('mud'))front('mud',4.44,.01,3.8,4.16);
-  if(has('current'))front('belt',4.43,0,2.43,5.07,0,id%2?1.46:-1.46);
-  if(has('ice'))front('ice',4.49,0,4.07,4.78);
-  if(has('pair')){front('ice',4.29,-1.45,3.73,2.31);front('mud',4.21,1.45,3.68,2.31)}
-  if(has('spring'))front('spring',2.92,0,1.5,1.5,3.09,0);
-  if(has('split'))for(const s of [-1,1])front('spring',2.93,s*1.63,1.57,1.51,3.01,-s*.98);
-  if(has('warp')||has('round')){
-    front('portal',L+1.53,-.82,1.53,1.53,4.57,z-3.99);
-  }
-  if(has('home')||has('round'))front('portal',4.89,4.1,1.53,1.53,L+2.01,z+1.13);
-  if(has('bumper'))front('bumper',4.85,0,.93,1.09,0,2.86);
-  if(has('double')){
-    front('bumper',3.18,-.15,.83,1.05,0,2.33);
-    front('bumper',5.63,.07,.85,1.09,0,-2.53);
-  }
-  if(has('drift')||has('slip')||has('dodge')){
-    front('bumper',4.84,.02,.84,1.05,0,2.47);
-    if(has('dodge'))front('spring',2.59,0,1.36,1.36,3.67,0);
-    else front(has('drift')?'belt':'ice',2.99,0,2.09,2.78,has('drift')?1.77:0,0);
-  }
-  const fixed=obstacles(l);
-  fixed.push([...spawn,.89,.89],[spawn[0],spawn[1]+1.37,.89,.89]);
-  const free=(r,pad=.055)=>bounds(r)&&!fixed.some(q=>hit(q,r,pad));
-  function place(id,x,z,turn=0,k=1){
-    const [w,d]=dims[id],r=[x,z,(turn%2?d:w)*k,(turn%2?w:d)*k];
-    if(!free(r,.038))return false;
-    fixed.push(r);prop(id,x,z,turn,k);return true;
-  }
-  for(const r of rooms){
-    const {a,b,s,outer,kind,w,inner,mid}=r,t=s===1?2:0;
-    const along=(id,offset,k=1)=>place(id,a+offset,outer-s*(.25+dims[id][1]*k/2),t,k);
-    if(kind==='bath'){
-      along('toilet',.79,.95);along(id%2?'vanity':'sink',1.97,.93);
-      if(w>5.71&&id%3===0)along('bathtub',3.92,.96);else along('shower',3.38,.9);
-      if(w>6.37)along('towelRack',w-1.01);
-    }else if(kind==='bed'){
-      if(tiles.includes('B')){
-        const at=[r.door,r.inner+r.s*2.08];
-        cargo('bed',...at);fixed.push([...at,2.38,1.47]);
-      }else along('bed',w>5.64?1.48:1.17,.96);
-      along('nightstand',tiles.includes('B')?.79:w>5.64?2.73:2.39,.99);
-      along('cabinet',w-1.03,.95);
-    }else if(kind==='kitchen'){
-      if(w<5.24){
-        along('fridge',.73,.8);along('stove',1.78,.82);along('kitchenSink',3.14,.76);
-      }else{
-        along('fridge',.82,.96);along('stove',2.07,.96);along('kitchenSink',3.71,.91);
-        if(w>9.66)along('counter',5.62,.85);
-      }
-    }else if(kind==='study'){
-      along('desk',1.19,.99);
-      along('bookcase',2.97,w>4.3?.92:.73);
-    }else if(kind==='garage'){
-      along('sideboard',1.15);along('cabinet',2.69,.89);
+// Every split subdivides its parent rectangle and makes a real opening in
+// the partition. X splits west/east, Z splits north/south. The coordinate
+// in each opening is measured along the rail, in world metres.
+const X=(at,gaps,a,b)=>['x',at,gaps,a,b],Z=(at,gaps,a,b)=>['z',at,gaps,a,b];
+const G=(mid,w)=>[mid,w,'glass'];
+function buildAddress(job){
+  const {id,name,brief,region,difficulty,par,bonus,spawn,truck,house,patio,pet}=job;
+  const {l,h,v,cargo,prop:f,room}=address(id,name,brief,region,difficulty,par,bonus,spawn,truck.z);
+  Object.assign(l,{truck,house,patio});if(pet)l.pet=pet;
+  const L=round(house[0]-house[2]/2),R=round(house[0]+house[2]/2),N=-7.36,D=7.36;
+  function divide(node,left,top,right,bottom){
+    if(typeof node==='string'){room(node,left,top,right,bottom);return}
+    const [axis,at,gaps,a,b]=node;
+    if(axis==='x'){
+      v(at,top+.14,bottom-.14,gaps);
+      divide(a,left,top,at,bottom);divide(b,at,top,right,bottom)
     }else{
-      along('piano',1.33,.96);along('plant',2.89,.86);
+      h(at,left+.14,right-.14,gaps);
+      divide(a,left,top,right,at);divide(b,left,at,right,bottom)
     }
-    if(w>6.2&&!r.exit&&kind!=='bath')place(kind==='bed'||kind==='study'?'lamp':'plant',b-.72,mid+s*.49,t,.8);
-    if(!r.exit&&w>5.5&&kind==='bath')place('towelRack',a+.53,inner+s*1.51,1,.85);
   }
-  // A matching sofa and low table face one another. Avoid blocking room doors.
-  const offers=[];
-  for(let x=L+1.3;x<R-1.16;x+=.2){
-    if(partitions===2&&x<sections.at(-2)+1.23&&x>L+1.86)continue;
-    const y=z-hh+.87,chair=[x,y,1.86,.8],table=[x,y+1.17,1.08,.58];
-    if(!free(chair,.12)||!free(table,.16))continue;
-    const avoidDoors=Math.min(...rooms.filter(r=>r.s<0).map(r=>Math.abs(x-r.door)));
-    offers.push({x,y,score:Math.min(avoidDoors,2.5)-Math.abs(x-L-4)*.14});
+  function plan(interior,east,north,south,west){
+    h(N,L-.14,R+.14,north);h(D,L-.14,R+.14,south);
+    v(L,N+.14,D-.14,west);v(R,N+.14,D-.14,east);
+    divide(interior,L,N,R,D);
+    l.devices.push(...job.devices)
   }
-  const seat=offers.sort((a,b)=>b.score-a.score)[0];
-  if(!seat)throw Error('No lounge area');
-  if(tiles.includes('S')){
-    cargo('sofa',seat.x,seat.y);fixed.push([seat.x,seat.y,...size('sofa')]);
-  }else place('loveseat',seat.x,seat.y);
-  place('coffeeTable',seat.x,seat.y+1.17);
+  const packed=new Map();
+  function c(kind,x,z){
+    if(!packed.has(kind))packed.set(kind,[]);
+    packed.get(kind).push([x,z])
+  }
+  const starter=()=>c(id===4?'suitcase':'box',spawn[0]+1.23,spawn[1]);
+  function fit(...rows){for(const args of rows)f(...args)}
+  const eastGate=(z)=>[z,3.68,'gate',R-1.63,z];
+  // WEST WING. Bath, washroom and bedroom line a vertical run of doors.
+  // The washer has its own backyard exit. The workstation has a direct
+  // path down the bright south studio and out of the side of the house.
+  if(id===2){
+    plan(X(-8.21,[[-5.10,1.41],[-.3,2.39],[4.62,1.82]],
+      Z(-2.51,[[-10.28,1.36]],'bath',Z(2.23,[],'laundry','bed')),
+      Z(-1.82,[[-5.76,2.05],[-1.53,1.78]],'kitchen',Z(2.47,[[-4.27,2.98]],'living','study'))),
+      [G(-4.31,2.84),[.14,3.03],[4.93,2.58]],
+      [[-5.12,2.54],G(-1.61,2.36)],[G(-10.35,2.3),G(-3.16,2.33)],[G(-.6,2.81)]);
+    fit(['shower',-12.08,-6.38],['toilet',-10.72,-6.43],['sink',-9.31,-6.51],
+        ['towelRack',-12.48,-3.74,1],['radiator',-10.94,1.78,2],['cabinet',-9.30,1.59,2,.83],
+        ['bed',-11.88,5.77,2],['nightstand',-11.88,4.23],['lamp',-9.2,3.06],
+        ['fridge',-7.26,-6.54],['counter',-7.41,-4.84,1],['kitchenSink',-3.61,-3.36,2],
+        ['stove',.1,-6.41],['table',-3.78,-5.07,0,.72],
+        ['loveseat',-6.66,1.73,2],['coffeeTable',-6.58,.46],['plant',-.04,1.79],
+        ['bookcase',-6.75,6.81,2],['lamp',-.04,6.62],['sideboard',-2.17,3.04]);
+    c('workstation',-5.58,4.96);c('washer',-11.97,-1.68);c('chair',-2.24,-5.03);
+    c('fan',-7.33,3.45);c('plant',-2.47,-8.64);c('suitcase',-10.21,3.24);
+    c('bag',-9.01,6.46);starter()
+  }
+  // GARAGE. An uninterrupted tall motor bay with a side gate and a
+  // separate walk-out at the south end. The flat occupies the west half.
+  if(id===3){
+    plan(X(-5.83,[[-4.95,1.68],[.45,2.44],[4.85,1.54]],
+      Z(-3.09,[[-11.36,1.6],[-7.15,1.48]],
+        X(-9.03,[],'bath','bed'),Z(2.38,[[-9.38,2.26]],'living','kitchen')),
+      Z(-3.45,[[-3.68,2.60],[-.42,1.85]],'study','garage')),
+      [G(-5.39,2.57),eastGate(.31),[5.14,2.28]],
+      [[-1.69,2.58],G(-7.34,1.83)],[G(-3.14,3.01),G(-7.72,1.92)],[G(-.21,2.38)]);
+    fit(['shower',-11.84,-6.44],['sink',-10.29,-6.52],['towelRack',-9.56,-4.3,3,.8],
+        ['bed',-8.04,-5.94,0,.88],['nightstand',-6.69,-3.94],['lamp',-8.19,-3.87],
+        ['loveseat',-9.84,-2.41],['coffeeTable',-9.84,-1.1],['plant',-12.02,1.22],
+        ['fridge',-11.87,6.41,2],['stove',-10.62,6.52,2],['kitchenSink',-8.52,3.09],
+        ['table',-10.10,4.83,2,.76],['desk',-4.48,-6.61],['bookcase',-2.67,-4.08,2],
+        ['sideboard',-4.50,6.65,2],['cabinet',-1.18,6.57,2],['lamp',.73,2.93],
+        ['cone',-5.13,-2.75],['cone',-4.34,-2.75],['slats',.66,-2.74,0,.64]);
+    c('tv',-10.61,1.61);c('toilet',-11.83,-4.58);c('battery',-4.85,3.51);
+    c('radio',-3.44,-5.65);c('chair',-8.41,4.82);c('crate',-2.43,5.05);
+    c('suitcase',-6.78,-6.48);c('bbq',-5.28,-9.86);starter()
+  }
+  // STREET CAFE. The long bedroom opens directly to the van side.
+  // The cafe uses a service counter rather than a central corridor.
+  if(id===4){
+    plan(Z(2.46,[[-10.4,1.52],[-4.54,3.28]],
+      X(-7.68,[[-4.67,2.84],[-.23,1.52]],
+       Z(-2.24,[],'kitchen','bath'),Z(-2.82,[[-5.62,2.56],[-1.46,2.97]],'study','dining')),
+      X(-5.73,[[4.95,3.35]],'bed','living')),
+      [G(-5.22,2.71),[.14,3.38],[4.98,3.18]],
+      [[-2.25,2.57],G(-10.06,2.63)],[G(-7.59,2.38),G(-2.98,2.44)],[G(-4.76,2.3)]);
+    fit(['fridge',-12.26,-6.45],['kitchenSink',-10.38,-3.06,2],['counter',-10.33,-6.54],
+        ['shower',-12.16,-1.27],['vanity',-10.42,-1.51],['towelRack',-12.72,.94,1],
+        ['bookcase',-6.38,-6.71],['plant',.78,-6.59],['desk',-3.83,-4.35,2],
+        ['counter',-6.11,-2.07],['coffeeTable',-5.75,1.78],['plant',.83,1.75],
+        ['nightstand',-12.24,6.55,2],['lamp',-12.37,3.23],['loveseat',-4.37,6.66,2],
+        ['sideboard',-.21,3.11],['lamp',.83,6.62]);
+    c('bed',-10.24,4.91);c('table',-5.98,-.29);
+    c('monitor',-4.2,-6.48);c('chair',-6.03,.81);c('chair',-4.62,-.26);
+    c('toilet',-8.53,-1.26);c('crate',-8.47,-3.16);starter();c('bag',-8.39,6.41);
+    c('parasol',1.99,-9.68);c('stove',-8.41,-6.51);c('cabinet',-10.01,6.73)
+  }
+  // COURTYARD. A glass garden room with a wide opening into a lower
+  // lounge. The dry exit is well south of the mud. The bench is outside.
+  if(id===5){
+    plan(Z(-1.43,[[-10.36,1.81],[-5.54,2.58],[-1.16,2.06]],
+      X(-8.38,[[-4.24,1.48]],'kitchen','garden'),
+      X(-9.25,[[.67,1.51]],Z(3.04,[[-10.47,1.68]],'bath','laundry'),
+        Z(3.55,[[-6.68,1.74],[-1.79,2.1]],'living',X(-4.68,[[5.21,1.53]],'bed','study')))),
+      [[-4.89,2.84],G(-.08,2.31),[2.29,1.96],G(5.52,2.24)],
+      [[-4.96,3.72],G(-1.03,2.8)],[G(-2.56,2.82),G(-10.61,2.14)],[G(-3.6,2.47)]);
+    fit(['fridge',-12.42,-6.47],['kitchenSink',-10.49,-6.55],['stove',-9.21,-2.32],
+        ['counter',-12.35,-3.26,1],['shower',-12.29,2.03,2],['sink',-11.08,-.67],
+        ['radiator',-12.82,5.85,1],['towelRack',-10.54,6.7,2],
+        ['bed',-8.12,5.88,2,.94],['nightstand',-6.91,6.75,2],
+        ['bookcase',.04,6.74,2],['desk',-3.35,4.24],['lamp',.72,4.32],
+        ['pottery',-7.71,-6.59],['bench',-7.65,-4.61,1],['bush',-2.07,-6.5],
+        ['planter',-3.42,-3.96,1],['pottery',.52,-6.6],['plant',.65,-2.22],
+        ['sideboard',-7.39,-.78],['lamp',-8.58,2.82]);
+    c('sofa',-6.23,2.51);c('bench',-3.18,-10.47);c('washer',-10.55,3.9);
+    c('toilet',-12.45,-.50);c('monitor',-2.28,6.46);c('fragile',-6.34,-4.16);
+    c('radio',-8.11,.62);c('chair',-.49,-3.93);c('plant',-4.98,-8.64);
+    c('suitcase',-5.54,4.35);c('bag',-11.61,5.16);starter();
+    c('coffeeTable',-6.18,1.19);c('plant',-2.11,-2.22);c('cabinet',-5.58,6.72)
+  }
+  // CROSSROADS. The vertical gallery has no lateral partitions, so both
+  // freight traffic and a couple of side exits can use the entire strip.
+  if(id===6){
+    plan(X(-8.53,[[-4.33,2.12],[.23,2.68],[5.18,1.79]],
+      Z(-2.31,[],'bath',Z(2.73,[[-10.61,2.82]],'study','laundry')),
+      X(-4.82,[[-4.62,2.26],[.52,3.08],[4.96,1.67]],'hall',
+        Z(-2.39,[[-2.27,1.82]],'kitchen',Z(3.09,[[-1.36,1.87]],'living','bed')))),
+      [G(-4.89,2.73),[.31,3.24,'auto'],[5.17,2.02]],
+      [[-6.68,2.66],G(-11.01,2.52)],[[-6.62,2.41],G(-1.74,2.18)],[G(-.28,2.49)]);
+    fit(['shower',-12.04,-3.33,2],['sink',-9.39,-6.57],['radiator',-12.62,-5.3,1,.81],
+        ['towelRack',-9.32,6.78,2],['lamp',-12.25,3.44],
+        ['fridge',-4.03,-6.47],['kitchenSink',-1.08,-6.56],['counter',-.06,-3.21,2,.74],
+        ['bed',-3.42,5.76,2],['nightstand',-2.22,6.66,2],['lamp',.32,3.93],
+        ['plant',-7.99,-6.36,0,.77],['pottery',-5.6,6.41],['sideboard',-6.69,3.18,0,.8]);
+    c('sofa',-2.53,2.27);c('workstation',-10.88,-1.49);c('bookcase',-10.71,1.96);
+    c('tv',-3.84,-1.62);c('washer',-12.16,6.39);c('battery',-9.52,3.49);
+    c('toilet',-11.18,-6.28);c('radio',-6.04,-2.39);c('chair',-11.29,-.12);
+    c('fan',-3.93,4.07);c('bbq',-5.28,-9.86);c('suitcase',-1.54,4.83);c('bag',-6.93,5.67);
+    starter();c('box',6.42,-4.16);c('stove',-2.68,-6.48);c('cabinet',.09,6.7);c('coffeeTable',-2.08,1.17)
+  }
+  // PRINT SHOP. The two movers can re-grip in a wide production room
+  // and take the north delivery door while the central gate is shut.
+  if(id===7){
+    plan(X(-4.94,[[-4.83,3.17],[.22,2.92],[5.15,1.54]],
+      Z(2.09,[[-11.26,1.68],[-7.26,2.48]],'workshop',X(-9.49,[],'bath','bed')),
+      Z(-2.19,[[-2.44,3.17]],'study',Z(2.83,[[-2.38,1.94]],'living','kitchen'))),
+      [[-4.8,3.16],eastGate(.5),G(5.25,2.75)],
+      [G(-10.37,3.08),[-1.42,2.67]],[G(-7.3,2.53),G(-1.97,2.2)],[G(-3.89,2.64)]);
+    fit(['toilet',-12.46,6.33,2],['sink',-10.37,4.54,3],['shower',-10.47,6.33,2],
+        ['bed',-8.44,5.71,2],['fridge',-4.09,6.47,2],['stove',-3.96,3.66],
+        ['kitchenSink',-.13,6.59,2],['counter',-12.05,-6.53],['counter',-6.59,-6.57],
+        ['radiator',-12.81,-2.04,1,.86],['slats',-6.17,.88],['lamp',-4.12,-6.55],
+        ['plant',.37,-6.43],['sideboard',-2.21,-1.55]);
+    c('sofa',-8.81,.43);c('workstation',-9.73,-4.83);c('bookcase',-2.94,-3.11);
+    c('tv',-.06,-1.44);c('washer',-12.29,3.17);c('battery',-6.31,-5.34);
+    c('monitor',-3.3,-5.97);c('fragile',-.31,4.28);c('radio',-8.28,-6.57);
+    c('chair',-10.37,-3.69);c('fan',-5.92,3.09);c('crate',-7.71,-3.65);
+    c('suitcase',-6.34,5.18);c('bag',-8.43,3.19);c('bag',-1.91,5.61);starter();
+    c('parasol',1.99,-9.68);c('coffeeTable',-8.81,-.92);c('nightstand',-7.18,6.57);c('cabinet',-6.02,6.59)
+  }
+  // RAIL WORKSHOP. The open plan runs across the south half. Its doors
+  // bypass the bumpers, while the north bedroom sits behind a private den.
+  if(id===8){
+    plan(Z(1.56,[[-10.9,1.6],[-6.92,2.72],[-2.09,1.98]],
+      X(-7.67,[[-4.6,2.06],[-.47,1.95]],Z(-2.61,[],'bed','bath'),
+        Z(-3.28,[[-5.93,1.59],[-1.57,1.68]],'kitchen','living')),
+      X(-4.43,[[4.41,3.61]],'workshop','garage')),
+      [G(-5.42,2.53),[-.66,2.49],[4.49,3.27]],
+      [[-4.23,2.57],G(-9.76,2.54)],[G(-10.17,2.26),[-2.33,2.66]],[G(4.56,2.7)]);
+    fit(['bed',-11.61,-5.66],['cabinet',-8.71,-6.49],['lamp',-11.87,-3.4],
+        ['shower',-11.71,-1.55],['sink',-8.54,-1.81],['radiator',-12.29,.28,1,.86],
+        ['kitchenSink',-6.31,-6.53],['fridge',-.07,-6.47],['counter',-1.78,-6.51],
+        ['loveseat',-5.84,-2.46],['plant',-6.83,.72],
+        ['counter',-11.33,6.59,2],['bookcase',-5.85,6.72,2],['pottery',-5.29,2.39],
+        ['cone',.06,2.23],['cone',-.78,2.23],['slats',-3.91,2.74,1]);
+    c('table',-10.44,4.45);c('workstation',-7.51,2.49);c('bench',-3.18,-10.47);
+    c('sideboard',-1.86,5.85);c('tv',-4.1,-2.49);c('washer',-9.84,-1.71);
+    c('battery',-.02,6.58);c('battery',-8.85,6.45);c('fragile',-2.59,-4.22);
+    c('radio',-9.74,2.52);c('bbq',-5.28,-9.86);c('chair',-8.64,3.74);c('fan',-9.64,-3.4);
+    c('suitcase',-10.4,-5.22);c('suitcase',-4.96,.57);c('toilet',-8.67,.73);c('bag',-8.39,-4.02);
+    starter();c('box',6.42,-4.16);c('stove',-6.7,-4.18);c('coffeeTable',-5.94,-.94);
+    c('nightstand',-10.35,-6.53);c('plant',-3.79,-8.65)
+  }
+  // STORAGE LOFT. Three north rooms feed an open loading floor. The
+  // storage area is a double-height bay on the left with its own portal.
+  if(id===9){
+    plan(X(-8.04,[[-5.02,1.84],[-.12,3.66],[4.76,2.68]],
+      Z(-3.04,[],'bath','storage'),
+      Z(-2.64,[[-5.86,2.45],[-1.87,1.74]],
+        X(-3.55,[[ -4.83,1.6]],'study','kitchen'),
+        Z(2.52,[[-5.18,2.86],[-1.18,1.67]],'living','bed'))),
+      [[-4.72,1.92],[-.03,3.06],G(4.92,3.14)],
+      [G(-11.28,2.32),[-5.71,2.89]],[G(-9.94,2.08),[-1.61,2.32]],[G(-.73,2.83),G(5.59,1.98)]);
+    fit(['shower',-9.06,-6.41],['vanity',-11.45,-3.76,2],['towelRack',-12.69,-5.09,1],
+        ['fridge',-.08,-6.52],['kitchenSink',-2.03,-6.56],['counter',-11.85,6.57,2],
+        ['sideboard',-11.76,-2.37],['slats',-8.89,6.08,1],['lamp',-7.37,6.56],
+        ['desk',-5.72,-6.56],['lamp',-4.38,-6.56],['plant',-.02,1.71]);
+    c('bed',-5.86,4.89);c('sofa',-5.81,1.67);c('table',-10.52,4.48);c('bookcase',-9.71,-1.89);
+    c('washer',-11.74,-6.48);c('battery',-12.36,3.35);c('battery',-8.89,2.22);
+    c('monitor',-7.19,-6.45);c('toilet',-9.10,-4.04);c('fragile',-2.68,3.55);
+    c('radio',-6.97,-3.45);c('chair',-5.63,-4.07);c('chair',-10.13,3.09);c('fan',-3.85,6.57);
+    c('bbq',-5.28,-9.86);c('suitcase',-.51,5.8);c('suitcase',-6.97,3.37);
+    c('parasol',1.99,-9.68);c('bag',3.27,3.47);starter();c('box',4.63,-4.16);
+    c('stove',-2.77,-3.61);c('cabinet',-5.88,6.66);c('nightstand',-4.04,4.97);
+    c('coffeeTable',-5.64,.24);c('plant',-9.1,-.43)
+  }
+  // LAKESIDE PARTY. The band and the dining room share a broad opening,
+  // with an exit from the bedroom wing and glass along the service wing.
+  if(id===10){
+    plan(Z(-2.72,[[-9.13,3.28],[-3.7,2.35]],
+      X(-5.37,[[-5.18,3.5]],'bed','living'),
+      Z(2.58,[[-10.43,1.56],[-5.13,2.4],[-1.17,1.84]],
+        X(-6.46,[[-.26,3.63]],'music','dining'),
+        X(-8.54,[],'bath',X(-3.94,[[4.53,2.69]],'study','kitchen')))),
+      [[-5.21,3.28],[.32,3.48],G(4.86,2.79)],
+      [G(-10.08,3.17),[-3.13,2.54]],[G(-6.33,2.63),G(-.72,2.7)],[G(.03,3.82)]);
+    fit(['shower',-11.84,6.44,2],['sink',-10.24,6.52,2],['towelRack',-12.29,3.84,1,.82],
+        ['fridge',-3.11,6.57,2],['kitchenSink',-2.66,3.3],['counter',-.92,6.56,2,.78],
+        ['lamp',-4.8,6.58],['piano',-12.09,1.34,1],['pottery',-7.28,1.83],
+        ['lamp',-11.88,-6.43],['plant',-6.19,-6.56],['sideboard',-.06,-6.59]);
+    c('bed',-9.71,-5.12);c('sofa',-2.87,-3.58);c('table',-4.94,1.57);
+    c('workstation',-6.49,3.41);c('bench',-3.18,-10.47);c('bookcase',-8.28,-1.99);
+    c('tv',-4.56,-6.51);c('washer',-9.44,3.53);c('battery',-9.26,1.83);c('battery',-7.66,5.42);
+    c('toilet',-11.12,3.53);c('fragile',-1.39,1.81);c('radio',-11.58,-1.94);
+    c('chair',-4.86,.34);c('chair',-6.55,4.68);c('fan',-4.59,-1.81);
+    c('bbq',-5.28,-9.86);c('parasol',1.99,-9.68);c('suitcase',-6.52,-3.56);
+    c('suitcase',-9.25,-3.49);c('bag',-7.34,-5.33);c('bag',6.42,4.16);starter();c('box',2.71,4.16);
+    c('stove',.83,6.48);c('cabinet',-7.16,6.69);c('nightstand',-11.61,-5.08);
+    c('coffeeTable',-2.84,-4.83);c('plant',-.58,-3.68);c('cabinet',-8.01,-6.61)
+  }
+  // Side yards, back patios and civic fittings. Preserve openings in both
+  // long paths around the house, including a 72 cm pet corridor.
+  if([2,4,5,7].includes(id))f('bbq',-5.28,-9.86);
+  if(![5,8,10].includes(id))f('bench',-3.18,-10.47);
+  if(![4,7,9,10].includes(id))f('parasol',id===8?1.05:1.99,id===8?-8.92:-9.68);
+  f('tree',-11.92,-9.61,0,.97);
+  if([4,7,10].includes(id))f('pool',-8.34,-9.14);
+  else fit(['bench',-8.78,-8.67],['bush',-7.21,-10.11]);
+  f('tree',4.63,-8.98,0,.8);
   for(const s of [-1,1]){
-    place(s===1?'plant':'lamp',L+.79,z+s*(hh-.73),0,.85);
-    for(const x of [L+4.09,L+9.15,R-1.89]){
-      if(!l.walls.some(([wx,wz,ww])=>Math.abs(wz-(z+s*hh))<.03&&Math.abs(wx-x)<ww*.5-.78))continue;
-      place(s===1?'sideboard':'radiator',x,z+s*(hh-.59),s===1?2:0,.81);
-    }
+    f(s===-1?'hedge':'fence',3.98,s*6.91,1);
+    f('planter',2.65,s*6.64,1,.84);
+    f(s===-1?'hydrant':'mailbox',5.72,s*5.96,3)
   }
-  // The backyard is kept free of cargo clutter at dining-table height.
-  place('bbq',-5.28,-9.86);place('bench',-3.18,-10.47);
-  place('parasol',1.99,-9.68);place('tree',-11.92,-9.61,0,.97);
-  if(id%3===1)place('pool',-8.34,-9.14);
-  else {place('bench',-8.78,-8.67);place('bush',-7.21,-10.11)}
-  place('tree',4.63,-8.98,0,.8);
-  for(const s of [-1,1]){
-    place(s===-1?'hedge':'fence',3.98,s*6.91,1);
-    place('planter',2.65,s*6.64,1,.84);
-    place(s===-1?'hydrant':'mailbox',5.72,s*5.96,3);
+  fit(['tree',-11.84,9.42],['bush',-9.21,10.51],
+    [id===2||id===8?'doghouse':'planter',-7.51,8.59,2],['hedge',-5.67,10.34],
+    [id%2?'planter':'bench',-.64,8.34],['tree',2.68,9.54],['fence',.29,10.83]);
+  if(id===5)fit(['slats',-3.11,10.44],['pottery',4.74,4.14]);
+  for(const kind of job.items){
+    const at=packed.get(kind)?.shift();if(!at)throw Error('Missing '+kind+' at house '+id);
+    cargo(kind,...at)
   }
-  place('tree',pick([-11.84,-10.84]),9.42);place('bush',-9.21,10.51);
-  if(id===2||id===8)place('doghouse',-7.51,8.59,2);
-  else place('planter',-7.51,8.59,2);
-  place('hedge',-5.67,10.34);
-  place(id%2?'planter':'bench',-.64,8.34);
-  place('tree',2.68,9.54);place('fence',.29,10.83);
-  if(has('garden')){
-    place('slats',-3.11,10.44);
-    place('pottery',4.74,z+side*4.42);
-  }
-  if(id===2||id===5||id===8){
-    const [x,y]=id===2?[-5.41,8.73]:id===5?[4.52,-4.52]:[-3.46,8.63];
-    if(!free([x,y,.72,.72],.22))throw Error('No room for pet');
-    l.pet={kind:id===5?'cat':'dog',x,z:y};fixed.push([x,y,.72,.72]);
-  }
-  // Only offer plausible addresses for each item. Packed boxes on the path
-  // have already been carried outside. Clothes and luggage stay in dry rooms.
-  const candidates=[];
-  const spot=(x,y,zone)=>candidates.push({x,z:y,zone,roll:random()});
-  for(const r of rooms){
-    const d=(r.kind==='bed'?1.35:1.99);
-    for(const x of [r.door,r.a+r.w*.49,r.b-1.17,r.a+1.14])spot(x,r.inner+r.s*d,r.kind);
-    for(let x=r.a+.97;x<r.b-.89;x+=1.65){
-      spot(x,r.inner+r.s*.93,r.kind);spot(x,r.inner+r.s*2.42,r.kind);
-    }
-  }
-  for(const xx of [L+1.55,L+3.15,L+5.47,L+7.96,R-2.24]){
-    for(const dz of [-1.25,.19,1.31])spot(xx,z+dz,'living');
-  }
-  for(const [x,y] of [[-1.11,-9.2],[-4.98,-8.64],[-2.47,-8.64],[.23,-8.64]])spot(x,y,'patio');
-  for(const s of [-1,1]){
-    for(const x of [2.71,4.63,6.42])spot(x,4.16*s,'yard');
-    for(const x of [3.27,5.31])spot(x,3.47*s,'yard');
-  }
-  const used={};
-  const areas={
-    table:['kitchen','living'],tv:['living'],washer:['bath','garage'],battery:['garage','study'],
-    books:['study','bed','living'],fragile:['living','study','kitchen'],radio:['living','study','garage','kitchen'],
-    chair:['kitchen','study','patio'],fan:['study','bed','living','kitchen'],
-    crate:['garage','yard','patio'],plant:['patio','yard','living'],
-    suitcase:['bed','living','garage','yard'],bag:['bed','living','garage','yard'],
-    box:['yard','garage','living','study','bed']
-  };
-  for(const type of Object.keys(areas)){
-    for(let j=0;j<[...tiles].filter(c=>goods[c]===type).length;j++){
-    const prefer=areas[type];
-    const score=p=>p.roll*.52-prefer.indexOf(p.zone)*.69-(used[p.zone]||0)*.27;
-    const trySpots=candidates.filter(p=>prefer.includes(p.zone)).sort((a,b)=>score(b)-score(a));
-    if(type==='box'&&!j)trySpots.unshift({x:spawn[0]+1.23,z:spawn[1],zone:'living'});
-    let ok=false;
-    for(const p of trySpots){
-      const r=[p.x,p.z,...size(type)];
-      if(!free(r,j===0?.21:.27))continue;
-      if(long(type)&&!['living','garage','kitchen'].includes(p.zone))continue;
-      if(l.cargo.some(([,a,b])=>Math.hypot(a-p.x,b-p.z)<1.67))continue;
-      cargo(type,p.x,p.z);fixed.push(r);used[p.zone]=(used[p.zone]||0)+1;ok=true;break;
-    }
-    if(!ok)throw Error('No cargo position for '+type);
-    }
-  }
-  if(l.cargo.length!==tiles.length)throw Error('Wrong cargo count');
-  for(const required of ['nightstand','coffeeTable','toilet','stove','kitchenSink','fridge','bbq']){
-    if(!l.fixtures.some(([type])=>type===required))throw Error('Missing '+required);
-  }
-  return l;
+  if([...packed.values()].some(q=>q.length))throw Error('Unexpected cargo at '+id);
+  return l
 }
-
 function validate(l,solo=false){
   const obs=obstacles(l);
   if(l.pet)obs.push([l.pet.x,l.pet.z,.72,.72]);
@@ -381,144 +400,23 @@ function validate(l,solo=false){
   for(const d of l.devices)if(d[0]==='gate'&&!walk(d[5],d[6],.47))throw Error('inaccessible pressure plate');
 }
 validate(levels[0]);
-for(const [i,job] of jobs.entries()){
-  let error;
-  const approvedSeed=[0,0,4,0,0,0,0,0,70][i];
-  for(let trial=0;trial<88;trial++){
-    const pass=(trial+approvedSeed)%88;
-    levels.length=i+1;
-    try{
-      const l=house(i+2,job,pass);validate(l);
-      console.log(l.id,l.name,l.cargo.length,'items',l.fixtures.length,'fixtures, pass',pass);
-      error=null;break;
-    }catch(e){error=e}
-  }
-  if(error)throw Error('Mission '+(i+2)+' '+error.message);
-}
-// Convert actual fittings into removal targets. Unhook them from the room's
-// static collision list so the player never grabs a duplicate object.
-function prepareRemoval(l){
-  const find=id=>l.cargo.find(q=>q[0]===id);
-  function swap(old,id,which=0){
-    const target=l.cargo.filter(q=>q[0]===old)[which];
-    if(!target)throw Error('Missing '+old+' at '+l.id);
-    if(id==='monitor'){target[0]=id;return}
-    const i=l.fixtures.findIndex(q=>q[0]===(id==='workstation'?'desk':id));
-    if(i<0)throw Error('Missing fixture '+id);
-    const [,x,z]=l.fixtures.splice(i,1)[0];
-    target.splice(0,4,id,x,z,0);
-  }
-  switch(l.id){
-    case 2:swap('books','workstation');break;
-    case 3:swap('bag','bbq');swap('washer','toilet');break;
-    case 4:
-      find('bed')[1]=-10.84;
-      swap('box','parasol');swap('books','monitor');swap('fan','toilet');break;
-    case 5:
-      swap('battery','toilet');swap('books','monitor');swap('crate','bench');break;
-    case 6:
-      swap('books','workstation');swap('battery','toilet',1);swap('crate','bbq');break;
-    case 7:
-      swap('books','workstation');swap('books','monitor');swap('box','parasol',1);break;
-    case 8:
-      swap('books','workstation');swap('bag','toilet');swap('radio','bbq',1);swap('crate','bench');break;
-    case 9:
-      swap('books','monitor');swap('books','toilet');swap('crate','bbq');swap('bag','parasol');break;
-    case 10:
-      swap('books','workstation');swap('books','toilet');swap('fan','bbq',1);swap('crate','parasol');swap('crate','bench');break;
-  }
-  const starter=find(l.id===4?'suitcase':'box');
-  starter[1]=round(l.spawn[0]+1.23);starter[2]=l.spawn[1];
-  // Keep each piece in its actual furnished room, including the display
-  // objects modelled on the shelves and the lamp attached to the nightstand.
-  const extras={
-    4:['stove','cabinet'],
-    5:['coffeeTable','plant','cabinet'],
-    6:['stove','bookcase','cabinet','coffeeTable'],
-    7:['bookcase','coffeeTable','nightstand','cabinet'],
-    8:['stove','sideboard','coffeeTable','nightstand','plant'],
-    9:['stove','bookcase','cabinet','nightstand','coffeeTable','plant'],
-    10:['stove','bookcase','cabinet','nightstand','coffeeTable','plant','cabinet']
-  }[l.id]||[];
-  for(const type of extras){
-    const i=l.fixtures.findIndex(q=>q[0]===type);
-    if(i<0)throw Error('Missing '+type+' for address '+l.id);
-    const [,x,z]=l.fixtures.splice(i,1)[0];
-    l.cargo.push([type,x,z,0]);
-  }
-  if(l.id===9)l.truck.rows=4;
-  if(extras.length)l.par=5*Math.round((l.par+12*extras.length+8*extras.filter(long).length)/5);
-  const slots=l.cargo.length+l.cargo.filter(q=>long(q[0])).length;
-  if(slots>3*l.truck.cols*l.truck.rows)throw Error('Review load size for this address');
-  l.cargo.sort((a,b)=>Number(long(b[0]))-Number(long(a[0])));
-  if(find('books'))throw Error('Books should be shelved');
-  validate(l);
-}
-for(const l of levels.slice(1))prepareRemoval(l);
-
-// Adjust jambs only after furnishing, so the addresses and furniture stay
-// stable when a passage width changes. Keep all load-bearing routes intact.
-function passages(l){
-  const east=round(l.house[0]+l.house[2]/2);
-  const close=(a,b)=>Math.abs(a-b)<.001;
-  const span=(rail,axis)=>rail[axis+2]/2;
-  const change=(a,b,axis,desired)=>{
-    const before=b[axis]-span(b,axis)-a[axis]-span(a,axis);
-    if(before<=desired)return;
-    const add=(before-desired)*.5;
-    for(const [piece,sign] of [[a,1],[b,-1]]){
-      piece[axis]=round(piece[axis]+sign*add*.5);
-      piece[axis+2]=round(piece[axis+2]+add-.00004)
-    }
-  };
-  for(const [x,z,w,d,type] of l.rooms){
-    if(type==='living')continue;
-    const inner=z-Math.sign(z)*d/2;
-    const rails=l.walls.filter(([a,b,u,v])=>close(b,inner)&&v===.28).sort((a,b)=>a[0]-b[0]);
-    const heavy=l.cargo.some(([id,a,b])=>long(id)&&Math.abs(a-x)<w/2&&Math.abs(b-z)<d/2);
-    // Larger exits also carry furniture arriving from a different room.
-    if(heavy||type==='study'&&[4,5].includes(l.id)||type==='kitchen'&&[5,7].includes(l.id)||type==='garage'&&l.id===7)continue;
-    const limit={bed:1.58,bath:l.id%2?1.34:1.22,study:1.38,garage:1.52,kitchen:1.54}[type];
-    for(let j=1;j<rails.length;j++){
-      const a=rails[j-1],b=rails[j];
-      const mid=(a[0]+span(a,0)+b[0]-span(b,0))*.5;
-      if(Math.abs(mid-x)<w/2)change(a,b,0,limit)
-    }
-  }
-  const eastWall=l.walls.filter(([x,z,w])=>close(x,east)&&w===.28).sort((a,b)=>a[1]-b[1]);
-  const [north,gateA,gateB,south]=eastWall;
-  if(eastWall.length!==4)throw Error('Unexpected facade');
-  if(l.id===3||l.id===7){
-    const [a,b]=l.id===3?[north,gateA]:[gateB,south];
-    const start=a[1]+span(a,1),end=b[1]-span(b,1);
-    l.fixtures.push(row(['glass',east,(start+end)/2,.28,end-start,1]));
-  }
-  if([2,9,10].includes(l.id))change(north,gateA,1,l.id===2?1.63:2.32);
-  if([4,6,8].includes(l.id))change(gateB,south,1,l.id===8?2.35:1.61);
-  const central={2:2.36,8:2.52,9:2.72,10:2.84}[l.id];
-  if(central)change(gateA,gateB,1,central);
-}
-for(const l of levels.slice(1)){
-  passages(l);
-  if(l.id===2)l.pet={kind:'dog',x:3.42,z:3.66,zone:[[1.06,-.75,5.58,7.55]]};
-  if(l.id===5)l.pet={kind:'cat',x:4.52,z:-4.52,zone:[[1.6,-7.26,5.58,.66]]};
-  if(l.id===8)l.pet={kind:'dog',x:2.6,z:-4.76,zone:[[1.06,-8.74,5.58,.08],[-6.34,-11.15,3.94,-7.55]]};
-  for(const solo of [false,true])try{validate(l,solo)}catch(e){
-    console.error('Address',l.id,solo?'solo':'duo',e.message);
-    process.exitCode=1;
-  }
+for(const job of jobs){
+ const l=buildAddress(job);
+ for(const solo of [false,true])try{validate(l,solo)}catch(e){
+   console.error('Address',l.id,solo?'solo':'duo',e.message);process.exitCode=1
+ }
 }
 function publish(){
   const index=[];
   for(const l of levels){
     const {id,name,region,brief,par,difficulty,cargo,bonus}=l;
-    const body='globalThis.overpackedLevel('+JSON.stringify(l)+');\n';
+    const body='globalThis.overpackedLevel('+JSON.stringify(l)+');\r\n';
     const out=new URL(String(id).padStart(2,'0')+'.js',files);
     if(!existsSync(out)||readFileSync(out,'utf8')!==body)writeFileSync(out,body);
     console.log('Address',id,cargo.length,'to move,',l.fixtures.length,'stationary,',par,'seconds');
     index.push({id,name,region,brief,par,difficulty,items:cargo.map(c=>c[0]),bonus});
   }
-  const manifest=new URL('index-levels.json',here),text=JSON.stringify(index,null,2)+'\n';
+  const manifest=new URL('index-levels.json',here),text=JSON.stringify(index,null,2).replaceAll('\n','\r\n')+'\r\n';
   if(!existsSync(manifest)||readFileSync(manifest,'utf8')!==text)writeFileSync(manifest,text);
   console.log('Published',levels.length,'independent addresses');
 }

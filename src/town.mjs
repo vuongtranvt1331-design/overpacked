@@ -1,6 +1,7 @@
 // OVERPACKED · house, garden and loading street. Units are metres, +Y up.
 import * as T from 'three';
 import {flatten,material} from './rig.mjs';
+import {dressHome,styleFor} from './interiors.mjs';
 import {kit} from './extra-decor.mjs';
 const {min,max,abs,PI,round,ceil,sin,cos,hypot,atan2}=Math,H=PI/2,tau=2*PI,pair=[-1,1];
 const navy=0x203a52,ink=0x192b47,cream=0xfff4d6,white=0xfffcee,teal=0x11afa4,
@@ -219,7 +220,7 @@ function van(g,{x,z,cols,rows}){
 export function makeTown({scene,prop,route,theme={}}){
   const root=new T.Group();root.name='Home_'+route.id;
   const ground=kit(),objects=kit(),shared=material(),owned=[],updates=[];
-  const trim=theme.trim??0x288b89,accent=theme.accent??0xff9a39;
+  const style=styleFor(route.id),{trim,accent,lawn,path,road}=style;
   let seed=941+31*(route.id||1);
   const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const batch=(g,name,shadow=true)=>{
@@ -240,16 +241,16 @@ export function makeTown({scene,prop,route,theme={}}){
   const {b,rb,cyl,o}=objects;
   // Garden, pavements and narrow street. A second strip of lawn provides
   // scenery beyond the play boundary in extra-wide camera views.
-  paint(0x88c872,0,-.061,0,110,88);
-  for(let i=-10;i<=10;i++)paint(i%2?0x94d67b:0x9adb7e,-3,-.045,i*1.69,19.1,1.69);
-  paint(0x607387,10.54,-.042,0,8.57,78);
+  paint(mix(lawn,ink,.21),0,-.061,0,110,88);
+  for(let i=-10;i<=10;i++)paint(i%2?lawn:mix(lawn,cream,.079),-3,-.045,i*1.69,19.1,1.69);
+  paint(road,10.54,-.042,0,8.57,78);
   for(const edge of [6.238,14.845]){
     const dir=edge<10?-1:1;
     paint(0xb6bbaf,edge+dir*.763,-.026,0,1.572,47);
     paint(0x506678,edge-dir*.116,-.023,0,.268,47);
     paint(0xffedbd,edge-dir*.385,-.02,0,.078,47);
     for(let i=-13;i<=13;i++){
-      paint(i%2?0xf5e5c5:0xe7d9bd,edge+dir*.847,-.016,i*1.466,1.333,1.437);
+      paint(mix(path,cream,i%2?.47:.311),edge+dir*.847,-.016,i*1.466,1.333,1.437);
       ground.b(0xfaf2d4,edge+dir*.065,-.045,i*1.466,.173,.11,1.428);
       if(i%4===2||i%4===-2){
         paint(navy,edge-dir*.122,-.012,i*1.466,.237,.672);
@@ -265,34 +266,34 @@ export function makeTown({scene,prop,route,theme={}}){
   // Walkway to the loading ramp and lawn edging.
   const cols=max(1,round((4.736-right)/.845)),slab=(4.736-right)/cols;
   for(let i=0;i<cols;i++)for(let j=-1;j<=1;j++)
-    paint((i+j)%2?0xf7dab2:0xefd1aa,right+(i+.5)*slab,-.006,drive+j*.903,slab-.039,.872);
-  for(let j=0;j<4;j++)paint(0x5da760,5.461,-.011,drive-1.019+j*.686,.946,.036);
+    paint((i+j)%2?mix(path,cream,.25):path,right+(i+.5)*slab,-.006,drive+j*.903,slab-.039,.872);
+  for(let j=0;j<4;j++)paint(mix(lawn,trim,.6),5.461,-.011,drive-1.019+j*.686,.946,.036);
   const outsideFence=(x,z,w,angle)=>{
     const g=objects.sub(x,0,z,angle);
-    g.b(0x659c7f,0,.293,0,w,.13,.11);
+    g.b(mix(trim,cream,.1),0,.293,0,w,.13,.11);
     const n=round(w/.656);
     for(let i=0;i<n;i++){
       const a=w*((i+.5)/n-.5),tall=i%5===0;
-      g.b(tall?0xf9ebc4:0xfff7df,a,tall?.43:.342,0,tall?.26:.187,tall?.86:.687,.142);
-      if(tall)g.b(0xe7b070,a,.852,0,.29,.088,.18);
+      g.b(tall?mix(trim,cream,.45):mix(trim,cream,.819),a,tall?.43:.342,0,tall?.26:.187,tall?.86:.687,.142);
+      if(tall)g.b(accent,a,.852,0,.29,.088,.18);
     }
   };
   for(const s of pair)outsideFence(-4.68,s*11.677,18.91,0);
   outsideFence(-14.209,0,23.43,H);
   // Soft landscaping outside the footprint, with low foreground shrubs.
   const shrub=(x,z,sz)=>{
-    o(0x218d67,x,sz*.367,z,sz,sz*.493,sz*.815);
-    o(0x4bb96b,x-.313*sz,sz*.667,z-.032,sz*.655,sz*.488,sz*.629);
-    o(0x79cf66,x+.28*sz,sz*.581,z+.045,sz*.698,sz*.444,sz*.621);
+    o(mix(0x218d67,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x,sz*.367,z,sz,sz*.493,sz*.815);
+    o(mix(0x4bb96b,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x-.313*sz,sz*.667,z-.032,sz*.655,sz*.488,sz*.629);
+    o(mix(0x79cf66,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x+.28*sz,sz*.581,z+.045,sz*.698,sz*.444,sz*.621);
   };
   const tree=(x,z,k)=>{
     cyl(0x80533f,x,1.019*k,z,.219*k,2.16*k,0,0,9);
-    o(0x237d60,x,2.083*k,z,1.284*k,1.065*k,1.29*k);
-    o(0x41a859,x-.52*k,2.5*k,z-.159,1.13*k,.884*k,1.03*k);
-    o(0x68c458,x+.525*k,2.54*k,z+.077,1.016*k,.985*k,1.051*k);
-    o(0x9bd858,x,3.081*k,z,1.044*k,1.037*k,1.065*k);
+    o(mix(0x237d60,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x,2.083*k,z,1.284*k,1.065*k,1.29*k);
+    o(mix(0x41a859,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x-.52*k,2.5*k,z-.159,1.13*k,.884*k,1.03*k);
+    o(mix(0x68c458,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x+.525*k,2.54*k,z+.077,1.016*k,.985*k,1.051*k);
+    o(mix(0x9bd858,route.id===10?trim:route.id===8?accent:lawn,route.id===10?.48:.318),x,3.081*k,z,1.044*k,1.037*k,1.065*k);
   };
-  for(let i=-5;i<=5;i++)for(const s of pair)shrub(-5.11+1.802*i,12.49*s,.623+.44*rng());
+  for(let i=-5;i<=5;i++)for(const s of pair)if(s>0||route.id===1||route.id===6)shrub(-5.11+1.802*i,12.49*s,.623+.44*rng());
   for(let i=-5;i<=5;i++)shrub(-14.946,i*2.154,.826+.36*rng());
   for(const [x,z,k] of [[-14.671,-8.43,1.16],[-14.937,.012,.983],[-11,-13.44,1.02],
     [-5.733,-13.81,1.258],[3.32,-13.14,.94],[17.75,-9.44,1.14],[17.66,.49,.95],
@@ -301,10 +302,10 @@ export function makeTown({scene,prop,route,theme={}}){
     const x=rng()*18.54-13.923,z=rng()*22.68-11.34;
     if(x>left-.18&&x<right+.18&&z>back-.18&&z<front+.18||x>right&&abs(z-drive)<1.48)continue;
     if(route.patio&&abs(x-route.patio[0])<route.patio[2]*.5&&abs(z-route.patio[1])<route.patio[3]*.5)continue;
-    const color=i%3?0x70bc69:0xb4e98c;
+    const color=i%3?mix(lawn,trim,.31):mix(lawn,cream,.295);
     for(const s of pair)paint(color,x+s*.055,-.018,z,.048,.142,-s*.44);
     if(i%6===2){
-      const c=i%4?0xfff7da:0xffaa5e;
+      const c=i%4?0xfff7da:accent;
       for(let j=0;j<4;j++)paint(c,x+.061*cos(j*H),.007,z+.061*sin(j*H),.088,.086,PI/4);
       paint(gold,x,.011,z,.076,.076);
     }
@@ -312,83 +313,10 @@ export function makeTown({scene,prop,route,theme={}}){
   for(const z of [-9.92,8.253])outside('lampPost',15.685,z,.945,-1.23);
   outside('hydrant',15.684,-4.864,.968);outside('mailbox',15.862,3.06,1.1,-1.314);
   for(let i=0;i<3;i++)outside('cone',7.16+i*.723,-11.977,.88);
-  // Floor materials serve as room cues, independent of decor and cargo.
   paint(0xa87355,xx,-.012,zz,ww,dd);
-  function floor([x,z,w,d,type]){
-    const tile=type==='bath'||type==='kitchen'||type==='garage'||type==='patio';
-    if(tile){
-      const [bg,a,b]={
-        bath:[0x61a4b6,0xafe4ea,0xf0fbf2],kitchen:[0xc5b799,0xffeed0,0xe1e9cc],
-        garage:[0x8c9d9f,0xb9c5c1,0xc2ceca],patio:[0xbb8061,0xdfa277,0xe9ad83]
-      }[type];
-      const n=max(1,round(w/(type==='garage'?1.36:.758))),r=max(1,round(d/(type==='garage'?1.36:.758)));
-      paint(bg,x,-.006,z,w,d);
-      for(let i=0;i<n;i++)for(let j=0;j<r;j++){
-        const X=x+((i+.5)/n-.5)*w,Z=z+((j+.5)/r-.5)*d;
-        paint((i+j)%2?a:b,X,.001,Z,w/n-.018,d/r-.018);
-        if(type==='bath'&&i&&j)paint(0x5297ac,X-w/(2*n),.004,Z-d/(2*r),.106,.106,.785);
-      }
-      if(type==='patio')for(const s of pair){
-        paint(0x986745,x+s*(w*.5-.045),.006,z,.09,d);
-        paint(0xffdb9f,x,.006,z+s*(d*.5-.046),w-.183,.092);
-      }
-    }else{
-      const wood={bed:0xffd29d,study:0xe4a771,hall:0xebb074,living:0xf5bc84}[type]??0xf5c68b;
-      paint(mix(wood,0x653d2c,.57),x,-.006,z,w,d);
-      const n=round(d/.537),plank=2.012;
-      for(let j=0;j<n;j++){
-        const Z=z+((j+.5)/n-.5)*d;
-        for(let start=-j%3*.569;start<w;start+=plank){
-          const lo=max(0,start),hi=min(w,start+plank),X=x-w*.5+(hi+lo)*.5;
-          const hue=mix(wood,0xffebc2,rng()*.227);
-          paint(hue,X,.001,Z,hi-lo-.013,d/n-.013);
-          if(hi-lo>1.4&&rng()>.4)paint(mix(hue,0xb3734e,.133),X+.164,.003,Z-.122,.739,.021);
-        }
-      }
-    }
-    if(!['living','bed','study'].includes(type)||w<2.45||d<2.25)return;
-    const rug=mix(type==='living'?0x248d89:type==='bed'?0xc36b82:0x536ba0,trim,.161);
-    const rw=min(w*.641,type==='living'?5.42:3.8),rd=min(d*.554,3.33);
-    paint(rug,x,.005,z,rw,rd);paint(0xffdfaf,x,.007,z,rw-.211,rd-.211);
-    paint(mix(rug,white,.109),x,.009,z,rw-.308,rd-.308);
-    for(const s of pair)for(let j=0;j<11;j++)paint(cream,x+s*(rw/2+.044),.009,z+rd*(j-5)/12,.093,.056);
-    for(let j=-1;j<=1;j++){
-      const r=min(rd*.31,rw*.139)*(j?.68:1);
-      paint(0xffe8c2,x+j*rw*.267,.011,z,r,r,.785);
-      paint(rug,x+j*rw*.267,.013,z,r*.717,r*.717,.785);
-      paint(0xf9b65b,x+j*rw*.267,.015,z,r*.278,r*.278,.785);
-    }
-  }
-  route.rooms?.forEach(floor);
-  if(route.patio)floor([...route.patio,'patio']);
-  for(const [x,z,w,d]of route.walls){
-    const hor=w>=d,len=max(w,d),th=min(w,d);
-    const ext=hor?abs(z-front)<.25||abs(z-back)<.25:abs(x-left)<.25||abs(x-right)<.25;
-    const h=ext?(hor&&z>zz?1.03:1.696):1.066;
-    const wall=objects.sub(x,0,z,hor?0:H);
-    const shell=ext?trim:mix(trim,0xe9fffc,.32);
-    wall.b(shell,0,h/2,0,len,h,th);
-    wall.b(ext?0xffedcd:0xffe3bc,0,h*.593,0,len-.017,h*.692,th+.009);
-    wall.b(shell,0,.175,0,len,.35,th+.019);
-    wall.b(mix(shell,cream,.34),0,.38,0,len,.068,th+.047);
-    wall.b(0x885945,0,.058,0,len,.116,th+.032);
-    wall.b(cream,0,h+.029,0,len,.081,th+.042);
-    for(const s of pair){
-      wall.b(shell,s*(len/2-.054),h/2,0,.106,h,th+.031);
-      wall.b(accent,s*(len/2-.055),h+.084,0,.109,.042,th+.044);
-    }
-    if(len>3.24){
-      for(const s of pair){
-        const X=-len*.168*s,Z=s*(th/2+.037);
-        wall.b(0x9f6945,X,h*.674,Z,.752,.449,.042);
-        wall.b(0x85d5dc,X,h*.674,Z+s*.026,.677,.377,.02);
-        wall.cyl(0xffdd67,X-.176,h*.674+.064,Z+s*.05,.079,.021,H);
-        wall.b(0x47a078,X,h*.674-.102,Z+s*.045,.673,.137,.019);
-      }
-    }
-  }
+  dressHome({route,s:style,paint,ground,objects,rand:rng});
   // Walk markers for the front door.
-  for(let i=-1;i<=1;i++)paint(0xcd8450,right+.413,.008,drive+i*.569,.716,.566);
+  for(let i=-1;i<=1;i++)paint(mix(trim,ink,.18),right+.413,.008,drive+i*.569,.716,.566);
   for(let j=-1;j<2;j++)chevron(ground,cream,right+.414,.02,drive+j*.47,.496,H);
   van(objects,truck);
   addDevices(route,ground,objects,batch,updates);

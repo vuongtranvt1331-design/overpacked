@@ -24,6 +24,8 @@ async function player(i){
  p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))issue(r.status()+' '+r.url())});
  p.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==url.origin)issue('Unexpected LAN request '+r.url())});
  await p.goto(url.href,{waitUntil:'domcontentloaded'});
+ await p.locator('#skipIntro:visible, #goNow:visible').first().waitFor();
+ if(await p.isVisible('#skipIntro'))await p.click('#skipIntro');
  await p.locator('#roomHome').waitFor();
  await p.locator('#loadArea').waitFor({state:'hidden'});
  return p
@@ -50,11 +52,21 @@ const pauseBoth=async(p,q)=>{
 try{
  const [host,guest]=await Promise.all([player(1),player(2)]);
  phase='create LAN room';
- await host.click('#roomHome');await host.click('#createRoom');
+ await host.click('#roomHome');await host.selectOption('#selectHouse','-2');await host.click('#createRoom');
  await host.waitForFunction(()=>/^[A-Z0-9]{6}$/.test(document.querySelector('#roomCode')?.textContent.trim()||''));
  const code=(await host.textContent('#roomCode')).trim();
  phase='join LAN room';
  await guest.click('#roomHome');await guest.fill('#joinCode',code);await guest.click('#joinRoom');
+ phase='shared drive to house 01';
+ await Promise.all([host,guest].map(p=>p.locator('#district').waitFor()));
+ await host.locator('#pins button[data-house="1"]').waitFor();
+ await host.keyboard.down('w');
+ try{await host.locator('#depart').waitFor()}finally{await host.keyboard.up('w')}
+ await guest.locator('#sheet[open] h2').waitFor();
+ for(const p of [host,guest])assert.match(await p.textContent('#sheet h2'),/Nhà 01/);
+ assert(!await guest.isVisible('#depart'),'Only the host can start the house');
+ await host.click('#depart');
+ phase='load a shared house';
  await Promise.all([host,guest].map(async(p,i)=>{
   await p.locator('#pauseGame').waitFor();
   await p.waitForFunction(n=>{

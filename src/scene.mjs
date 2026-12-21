@@ -9,6 +9,16 @@ export function prop(id){
  if(!cache.has(id))cache.set(id,flatten(decorIds.includes(id)?makeDecor(id):makeProp(id)));
  const mesh=new T.Mesh(cache.get(id),mat);mesh.name=id;mesh.castShadow=mesh.receiveShadow=true;return mesh
 }
+// A separate geometry pool for a single active world. Gallery meshes
+// can remain available while the house or neighbourhood is released.
+export function worldProps(){
+ const pool=new Map(),paint=material();
+ function prop(id){
+  if(!pool.has(id))pool.set(id,flatten(decorIds.includes(id)?makeDecor(id):makeProp(id)));
+  const mesh=new T.Mesh(pool.get(id),paint);mesh.name=id;mesh.castShadow=mesh.receiveShadow=true;return mesh
+ }
+ return {prop,dispose(){for(const g of pool.values())g.dispose();pool.clear();paint.dispose()}}
+}
 export function lights(scene){
  const hemi=new T.HemisphereLight(0xfff8fe,0xfff0dc,1.66);scene.add(hemi);
  const light=new T.DirectionalLight(0xfff0d8,2.04);light.position.set(4.2,8.6,5.1);scene.add(light);

@@ -13,6 +13,7 @@ const files=new Map([
  ['manifest.webmanifest','application/manifest+json; charset=utf-8'],
  ...['icon-192','icon-512','apple-touch-icon','icon-maskable'].map(name=>['assets/'+name+'.png','image/png']),
  ['assets/overpacked.js','text/javascript; charset=utf-8'],
+ ['assets/district.js','text/javascript; charset=utf-8'],
  ['assets/tour.js','text/javascript; charset=utf-8'],
  ['assets/monkeys.mp3','audio/mpeg'],
  ...Array.from({length:10},(_,i)=>['levels/'+String(i+1).padStart(2,'0')+'.js','text/javascript; charset=utf-8'])

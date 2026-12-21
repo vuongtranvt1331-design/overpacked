@@ -89,7 +89,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   for(const f of fixed)if(!f.open&&f!==extra&&o.crossing!==f&&!(o.stand===f&&(!o.detached||o.lifting))&&overlaps(o,f,x,z)){
    // The side rails and cab remain solid. Airborne goods still pass through
    // bay.begin so their spin, impact velocity and bounce are preserved.
-   if(f===truck&&(o.human||o.owner||!o.shot&&o.x+o.hx>truck.rear-.001)&&corridor(x,z,o.hx,o.hz))continue;
+   if(f===truck&&(o.human||o.pet||o.owner||!o.shot&&o.x+o.hx>truck.rear-.001)&&corridor(x,z,o.hx,o.hz))continue;
    return f
   }
   for(const b of bodies)if(b!==o&&!b.shattered&&!ignore?.includes(b)&&overlaps(o,b,x,z)){

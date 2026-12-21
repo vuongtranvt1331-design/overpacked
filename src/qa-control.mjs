@@ -66,10 +66,32 @@ async function run(kind){
   await page.locator('#pauseGame').waitFor();await page.locator('#tips').waitFor();
   await check()
  }
+ async function home(){
+  await page.locator('#skipIntro:visible, #goNow:visible').first().waitFor();
+  if(await page.isVisible('#skipIntro'))await press('#skipIntro');
+  await page.locator('#loadArea').waitFor({state:'hidden'});
+  await page.locator('#goNow').waitFor();
+ }
+ async function campaign(){
+  await press('#goNow');
+  await page.locator('#district').waitFor();
+  await page.locator('#pins button[data-house="1"]').waitFor();
+  assert(!await page.isVisible('#depart'));
+  if(phone){
+   await page.locator('#driveStick').waitFor();
+   await press('#pins button[data-house="1"]');
+  }else await page.keyboard.down('w');
+  try{await page.locator('#depart').waitFor()}finally{if(!phone)await page.keyboard.up('w')}
+  assert.match(await page.textContent('#sheet h2'),/Nhà 01/);
+  await press('#depart');await page.locator('#pauseGame').waitFor();
+  await page.locator('#tips').waitFor();
+  assert.match(await page.textContent('#countGoods'),/0\s*\/\s*6/);
+  await check();
+ }
  try{
   step='home defaults';await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.locator('#loadArea').waitFor({state:'hidden'});await settings(toggle,toggle,true);
-  step='practice';await practice();
+  await home();await settings(toggle,toggle,true);
+  step='drive to first house';await campaign();
   step='grab toggle';await tap('grab');await check(true);await tap('grab');await check();
   await tap('grab');await check(true);
   step='turn toggle';await tap('turn');await check(true,true);await tap('turn');await check(true);
@@ -78,14 +100,14 @@ async function run(kind){
 
   // Keep E latched so each hold can be tested independently with one finger.
   step='change independent controls from pause';await press('#pauseGame');await settings(toggle,mixed);
-  await press('#retry');await page.locator('#resume').waitFor({state:'hidden'});await check();
+  await press('#retry');await page.locator('#tripIntro').waitFor({state:'hidden'});await page.locator('#loadArea').waitFor({state:'hidden'});await page.locator('#resume').waitFor({state:'hidden'});await check();
   step='grab still toggles';await tap('grab');await check(true);
   step='turn hold';await down('turn');await check(true,true);await up('turn');await check(true);
   step='throw hold';await down('context');await check(true,false,true);await up('context');await check();
   console.log(kind,'independent Q / F holds and releases OK');
 
   step='save all holds';await press('#pauseGame');await settings(mixed,hold);
-  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#loadArea').waitFor({state:'hidden'});
+  await page.reload({waitUntil:'domcontentloaded'});await home();
   step='preference persistence';await settings(hold,hold,true);await practice();
   step='grab hold';await down('grab');await check(true);await up('grab');await check();
   step='simultaneous '+kind+' holds';await down('grab');await check(true);

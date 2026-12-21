@@ -23,6 +23,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
       throw new Error('Page and build differ');
     await cache.put(url,response);
   }));
+  await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const name of await caches.keys())
