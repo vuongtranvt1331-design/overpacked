@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "lucide": "^1.94.0",
+    "peerjs": "1.5.5",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "name": "overpacked",
+  "version": "9.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node test-truck.mjs && node test-swing.mjs && node test-turn.mjs && node test-grip.mjs && node test-speed.mjs && node test-replay.mjs && node test-piles.mjs && node test-diagonal-pile.mjs && node yard-check.mjs && node capacity.mjs && node neighborhoods.mjs --check-doors && node clearance.mjs",
+    "lan": "node lan.mjs",
+    "demo": "node tour.mjs",
+    "build": "node build.mjs Overpacked.html",
+    "assets": "node export-all.mjs && node export-yard.mjs && node render-audio.mjs && node inventory.mjs",
+    "thumbs": "node thumbs.mjs",
+    "poster": "node lineup.mjs Overpacked-Nhan-Vat.png"
+  }
+}

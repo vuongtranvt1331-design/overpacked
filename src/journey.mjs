@@ -1,0 +1,651 @@
+import {lan,openLink} from './link.mjs';
+import {snapshot,mirror} from './mirror.mjs';
+import * as T from 'three';
+import routes from './index-levels.json';
+import {street} from './atlas.mjs';
+import {bonusText,shapes,carryRate,SOLO_NUDGE} from './sim.mjs';
+import {playScene} from './play.mjs';
+import {crew} from './rig.mjs';
+import {catalog} from './props.mjs';
+import {music,track} from './score.mjs';
+import thumbs from './thumbs.json';
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],pad=n=>String(n).padStart(2,'0'),time=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+const names=Object.fromEntries(catalog.map(c=>[c.id,c.name]));
+Object.assign(names,{monitor:'Màn hình',workstation:'Bàn và màn hình',bbq:'Bếp nướng',bench:'Ghế dài',parasol:'Ô sân vườn',toilet:'Bồn cầu'});
+const themes=[[0x247b83,0xffb638],[0x217699,0xff7857],[0xad5a53,0xfabe44],[0x505d97,0xf29b3c],[0xad5980,0x27cfa7],[0x7650a2,0xffc242]].map(([trim,accent])=>({trim,accent}));
+const areas=['Hẻm Sữa Đá','Bến Dừa Nước','Chợ Đèn Giấy','Xưởng Gió Mùa','Ga Mây Hồng','Hội Trăng Rằm'];
+const key='overpacked.town.v3',input=[['grab','Nắm','E','O'],['context','Vả','F','P'],['jump','Nhảy','Space','I'],['turn','Xoay','Q','U']];
+const az=.185,world=(x,y)=>[Math.cos(az)*x+Math.sin(az)*y,Math.cos(az)*y-Math.sin(az)*x];
+// Inverse of world(): express the signed throw vector in screen directions.
+const arrow=(dx,dz,sign)=>'→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dz,dx)+az)*4/Math.PI)+(sign<0?4:0)+8)%8];
+const pic=id=>'<img alt="" draggable="false" src="'+thumbs[id]+'">';
+const installed=new Map(),waiting=new Map();
+globalThis.overpackedLevel=r=>{if(!waiting.has(r.id))return;installed.set(r.id,r);waiting.get(r.id).ok(r);waiting.delete(r.id)};
+function house(id){
+ if(installed.has(id))return Promise.resolve(installed.get(id));
+ if(waiting.has(id))return waiting.get(id).job;
+ let ok,fail;const job=new Promise((res,rej)=>{ok=res;fail=rej});
+ waiting.set(id,{job,ok});const s=document.createElement('script');s.src='./levels/'+pad(id)+'.js';
+ s.onload=s.onerror=()=>{s.remove();if(!installed.has(id)){waiting.delete(id);fail(new Error('levels/'+pad(id)+'.js'))}};
+ document.head.append(s);return job
+}
+export function campaign({scene,prop,getActor,sound,icon,selectSkin,camera,stage,switchMode,notify}){
+ let idx=0,who='ppa',second='tbv',duo=false,assist=false,current=null,sim=null,screen='',won=false,stickX=0,stickZ=0,touch=null;
+ let home=true,wide=false,driving=null,position=1,route,loadId=0,startedRun=false,bgm=.79,alternate=true;
+ const buttonKeys=new Set(),pointers=new Map(),grabKeys=[null,null],controls={grab:'toggle',context:'toggle',turn:'toggle'},scores={};
+ try{const old=JSON.parse(localStorage.getItem(key)||'{}');Object.assign(scores,old.scores||{});position=old.position||1;bgm=old.bgm??bgm;alternate=old.alternate??true;for(const k of Object.keys(controls))if(old.controls?.[k]==='hold')controls[k]='hold'}catch{}
+ const unlock=()=>Math.min(routes.length,routes.findIndex((r,i)=>!scores[i])<0?routes.length:routes.findIndex((r,i)=>!scores[i])+1);
+ position=Math.max(1,Math.min(position,unlock()));idx=position-1;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify({scores,position,bgm,alternate,controls}))}catch{}};
+ const progress=()=>routes.reduce((n,_,i)=>n+(scores[i]?.stars||0),0);
+ const sheet=document.createElement('dialog');sheet.id='sheet';document.body.appendChild(sheet);
+ const stick=$('#stick'),replace=(q,t)=>{const e=$(q);if(e&&e.textContent!==t)e.textContent=t};
+ const button=(id,ic,txt,cl='')=>'<button id="'+id+'" class="'+cl+'">'+icon(ic)+'<span>'+txt+'</span></button>';
+ const click=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+ const logo=$('.brand img').src;
+ $('#stage').insertAdjacentHTML('beforeend',`
+  <div id="splash">
+   <div class="splashBody">
+    <img class="biglogo" alt="Overpacked" src="${logo}" draggable="false">
+    <div class="homeList">
+     ${button('goNow','play','Bắt đầu','gold')}
+     <div class="homeCols">${button('townMap','map','Khu phố')}${button('roomHome','users','Chơi qua mã')}</div>
+     <div class="homeCols">${button('crewHome','users','Nhân vật')}${button('propHome','box','Đạo cụ')}</div>
+     <div class="homeCols">${button('learn','school','Tập chơi')}${button('rulesHome','guide','Cách chơi')}</div>
+    </div>
+   </div>
+   <div id="homeTop"><span id="starsNow"></span>${button('settingsHome','prefs','Tùy chỉnh')}</div>
+   <div id="pinHome"></div>
+  </div>
+  <div id="loadArea" hidden></div><div id="tips" class="hud"></div>
+  <div id="sync" hidden>
+   <div class="swingHead"><strong id="swingLabel"></strong><span id="swingTime"></span></div>
+   <div id="swingRail" aria-hidden="true"><i></i></div>
+  </div>
+  <div id="dashboard">
+   <div class="leftD"><button id="pauseGame" aria-label="Tạm dừng">${icon('pause')}</button>
+    <button id="manifest"><span class="hudName"><span id="headName"></span><b id="pct"></b></span><span class="numbers">${icon('van')}<b id="countGoods"></b><i></i>${icon('time')}<b id="timer"></b><small id="par"></small></span><span class="meters"><i id="jobFill"></i><i id="timeFill"></i></span></button>
+   </div>
+   <div class="rightD">${button('wide','view','Toàn cảnh')}${button('quickSound','loud','')}</div>
+  </div>
+  <div id="manifestBar"></div>
+  <div id="keytips"><b>WASD</b> Đi / ngắm <b>E</b> Nắm / đặt <b>F</b> Ngắm / ném <b>Q</b> Xoay / dừng <b>Space</b> Nhảy</div>
+  <div id="vanBeacon">${icon('van')}<span>Xe</span> ›</div>`);
+ $('#actlist').innerHTML=input.map(([a,name,k])=>'<button data-act="'+a+'">'+icon(a==='context'?'slap':a==='turn'?'turn':a)+'<span>'+name+'</span><kbd>'+k+'</kbd></button>').join('');
+ const stateMusic=()=>music(home||!scene.visible?'menu':'play',vertical.matches?0:bgm,!!screen);
+ track(alternate);music('menu',bgm);
+ const vertical=matchMedia('(any-pointer:coarse) and (orientation:portrait), (max-width:600px) and (orientation:portrait)');
+ const curtain=document.createElement('div');curtain.id='turnPhone';curtain.innerHTML='<img src="'+$('.brand img').src+'" alt="Overpacked"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="39" y="18" width="42" height="84" rx="9"/><path d="M57 93h6"/></svg><h2>Xoay ngang điện thoại</h2><p>Để thấy trọn căn nhà và dùng hai tay điều khiển, hãy xoay máy sang ngang.</p><small>Nếu màn hình chưa xoay, hãy bật tự động xoay.</small>';
+ document.body.append(curtain);
+ function turnPhone(){
+  if(room?.ready&&vertical.matches&&!screen&&!sim?.finished)pauseRoom();
+  if(vertical.matches){if(sheet.open)sheet.close();clear()}
+  else if(screen&&!sheet.open)sheet.showModal();
+  document.body.classList.toggle('vertical',vertical.matches);
+  stateMusic();refit()
+ }
+ vertical.addEventListener('change',turnPhone);
+ document.body.classList.toggle('vertical',vertical.matches);
+ const timing=$('#sync'),rail=$('#swingRail'),touchControls=matchMedia('(any-pointer:coarse)');
+ const keyName=(i,action)=>touchControls.matches?({grab:'Nắm',context:'Ném',turn:'Xoay'})[action]:
+  input.find(row=>row[0]===action)[!room&&i===1?3:2];
+ const occupied=p=>!!(p?.hold||p?.reaching||p?.hug);
+ const held=id=>demo?id!=='grab':controls[id]==='hold';
+ const beginVerb=id=>held(id)?'Giữ ':'Bấm ';
+ const stopVerb=id=>held(id)?'Nhả ':'Bấm lại ';
+ const otherDevice=i=>room&&i!==(room.host?0:1);
+ const finishKey=(i,id)=>otherDevice(i)?'P'+(i+1)+' dùng nút '+({grab:'Nắm',context:'Ném',turn:'Xoay'})[id]:stopVerb(id)+keyName(i,id);
+ function showSwing(){
+  const s=sim.swing;
+  timing.hidden=!s||sim.finished;if(timing.hidden)return;
+  const moving=s.active,beat=moving&&!!s.sign&&Math.abs(s.wave)>=.78;
+  const next=s.need,local=!room||next===(room.host?0:1);
+  const timer=Math.max(0,s.until-sim.elapsed).toFixed(1).replace('.',',')+' s';
+  const direction=arrow(s.dx,s.dz,s.sign);
+  replace('#swingLabel',!moving?'Chờ P'+(next+1)+(local?' · '+beginVerb('context')+keyName(next,'context'):' lấy đà'):
+   beat?direction+'  '+(held('context')?'Nhả ngay!':'Bấm lại ngay!'):'Chờ mũi tên sáng');
+  replace('#swingTime',moving?'':timer);
+  timing.classList.toggle('beat',beat);
+  rail.hidden=!moving;
+  if(moving)rail.style.setProperty('--beat',Math.max(0,Math.min(100,50+50*s.wave))+'%')
+ }
+ function clear(){
+  stickX=stickZ=0;touch=null;$('#nub').style.transform='';buttonKeys.clear();pointers.clear();
+  if(sim&&!demo&&(!room||room.host))for(const p of sim.players){
+   if(p.turning||p.aim!=null||sim.swing)sim.act('cancel',p.i);
+   if(grabKeys[p.i]!=null&&p.gripId===grabKeys[p.i])sim.act('ungrip',p.i)
+  }
+  grabKeys.fill(null);timing.hidden=true
+ }
+ function refreshHome(){
+   const id=startedRun&&!sim?.finished?idx+1:position;
+   const label=startedRun&&!sim?.finished?'Chơi tiếp':scores[0]?'Tiếp tục hành trình':'Bắt đầu chơi';
+   replace('#goNow span',label);replace('#starsNow','★  '+progress()+' / '+routes.length*5);
+   $('#pinHome').innerHTML=icon('loc')+'<span>Nhà '+pad(id)+' · '+routes[id-1].name+'</span>';
+ }
+ function exitPanel(){if(driving){driving();driving=null}screen='';sheet.close();clear();stateMusic()}
+ function modal(type,title,inner,back=exitPanel){
+  if(driving){driving();driving=null}
+  clear();screen=type;sheet.className=type;
+  sheet.innerHTML='<div class="sheetTop"><h2>'+title+'</h2>'+(type==='result'?'':'<button id="closeSheet" aria-label="Đóng">'+icon('close')+'</button>')+'</div><div class="inside">'+inner+'</div>';
+  sheet.scrollTop=0;sheet.oncancel=e=>{e.preventDefault();if(type!=='result')back()};
+  if(!sheet.open&&!vertical.matches)sheet.showModal();click('#closeSheet',back);stateMusic()
+ }
+ function lobby(on){
+  home=on;document.body.classList.toggle('atHome',on);$('#splash').hidden=!on;clear();
+  document.body.classList.toggle('demoMode',demo&&!home);if(on)refreshHome();stateMusic();refit()
+ }
+ function menu(){exitPanel();lobby(true)}
+ function chooseSkin(id){
+  if(second===id)second=who;who=id;if(who===second)second=who==='ppa'?'tbv':'ppa';
+  if(current&&sim.players.length===(duo?2:1))current.swap([getActor(who),...(duo?[getActor(second)]:[])]);
+ }
+ function park(){
+  clear();scene.visible=false;$('#gamehud')?.remove();document.body.classList.remove('atHome');
+  stateMusic()
+ }
+ function start(id){
+  scene.visible=true;chooseSkin(id);lobby(true);if(!current)load(idx,true)
+ }
+ function resume(){exitPanel();lobby(false);startedRun=true}
+ async function load(index=idx,preview=false,kind=""){
+  if(index<0||index>=routes.length||kind!=='guest'&&index>=unlock())return;
+  const job=++loadId;
+  exitPanel();const out=$('#loadArea');out.hidden=false;out.textContent='Đang đến nhà '+pad(index+1)+'…';
+  let r;try{r=await house(index+1)}catch(e){
+   if(job===loadId){out.hidden=true;lobby(true);modal('error','Không thể mở căn nhà','<p>Hãy giải nén cả thư mục game. Tệp cần đặt cạnh Overpacked.html trong thư mục <b>'+e.message+'</b>.</p>')}return
+  }
+  if(job!==loadId)return;
+  current?.dispose();onTime=null;idx=index;route=r;practice=kind==='practice'||kind==='demo';demo=kind==="demo";tick=bank=0;won=wide=false;
+  current=playScene({scene,prop,actors:[getActor(who),...(duo?[getActor(second)]:[])],sound:id=>{sound(id);if(room?.host&&room.sounds.length<16)room.sounds.push(id)},route:r,assist,theme:themes[r.region]});
+  sim=current.sim;out.hidden=true;
+  if(!preview){if(!practice&&kind!=='guest'){position=index+1;save()}startedRun=true;sound('pickup')}
+  replace('#headName',(room?.inGame?(room.host?'P1 · ':'P2 · '):'')+pad(r.id)+' · '+r.name);
+  $('#manifestBar').innerHTML=sim.pieces.map(o=>'<span title="'+names[o.id]+'">'+pic(o.id)+'</span>').join('');
+  timing.hidden=true;
+  lobby(preview);draw(0)
+ }
+ function atlas(){
+  modal('town','Khu phố · '+unlock()+' / '+routes.length+' nhà đã mở','<div id="street"></div>',home?exitPanel:pause);
+  driving=street($('#street'),{levels:routes,unlocked:unlock(),position,onArrive:id=>brief(id-1,atlas),onPosition:id=>{position=id;save()}})
+ }
+ const faceBar=(player,selected)=>'<div class="partners faces">'+[...crew.slice(4),...crew.slice(0,4)].map(c=>'<button data-'+player+'="'+c.id+'" class="'+(c.id===selected?'picked':'')+'">'+pic(c.id)+c.name+'</button>').join('')+'</div>';
+ function goods(r){
+   const list=[...new Set(r.items)];
+   return '<div class="stock">'+list.map(id=>'<span>'+pic(id)+'<b>'+names[id]+'</b><i>×'+r.items.filter(i=>i===id).length+'</i></span>').join('')+'</div>'
+ }
+ function brief(i,back=exitPanel){
+  if(i<0||i>=unlock())return;
+  const r=routes[i],best=scores[i],items=duo?r.items:r.items.filter(id=>shapes[id][0]<=.7);
+  const par=Math.ceil(r.par*(.3+.7*items.length/r.items.length)*(assist?1.65:1));
+  modal('brief','Nhà '+pad(i+1)+' · '+r.name,`
+  <div class="briefMeta"><b>${areas[r.region]}</b><span>Độ khó ${r.difficulty}/5</span></div>
+  <p>${r.brief}</p>
+  <div class="totals">${icon('van')}${items.length} món ${icon('time')}${time(par)} <b>${best?'★ '+best.stars+'/5':''}</b></div>
+  <p>${duo?'Chuyển tất cả đồ có sao. Cùng nắm hai đầu đồ nặng.':'Chỉ chuyển đồ có sao xanh. Đồ nặng ở lại làm vật cản.'}</p>
+  ${goods({items})}<p class="bonus">★ ${bonusText[r.bonus]||''}</p>
+  ${items.includes('fragile')?'<p><b>Bình gốm</b> · Vỡ sau ba va chạm hoặc một cú ném. Bê hẳn lên sàn gỗ rồi đặt bằng E hoặc O.</p>':''}
+  <div class="options"><button id="soloBtn" class="outline ${!duo?'marked':''}">Chơi đơn</button><button id="duoBtn" class="outline ${duo?'marked':''}">Chơi đôi · Cùng máy</button></div>
+  <button id="netHouse" class="outline">Hai thiết bị · Dùng mã phòng</button>
+  <div class="assign">${duo?'P1 · WASD, E, F, Q, Space':'Chọn nhân vật'}</div>${faceBar('pfirst',who)}
+  ${duo?'<div class="assign">P2 · Phím mũi tên, O, P, U, I</div>'+faceBar('psecond',second):''}
+  <button class="go" id="depart">${icon('van')} Vào nhà ${pad(i+1)}</button>`,back);
+  const redraw=()=>brief(i,back);
+  click('#netHouse',()=>roomMenu(i));
+  click('#soloBtn',()=>{duo=false;redraw()});click('#duoBtn',()=>{duo=true;if(who===second)second=who==='ppa'?'tbv':'ppa';redraw()});
+  all('[data-pfirst]').forEach(b=>b.onclick=()=>{selectSkin(b.dataset.pfirst);redraw()});
+  all('[data-psecond]').forEach(b=>b.onclick=()=>{if(who===b.dataset.psecond)selectSkin(second);second=b.dataset.psecond;redraw()});
+  click('#depart',()=>load(i))
+ }
+ function guide(back=exitPanel){
+  modal('guide','Sổ tay chuyển nhà',`
+  <p><b>01 · Chọn nhà.</b> Lái xe trên bản đồ bằng phím mũi tên hoặc chạm vào ngôi nhà. Hoàn thành một nhà để mở nhà tiếp theo.</p>
+  <div class="keygrid"><b>Thao tác</b><b>Người 1</b><b>Người 2</b><span>Đi / ngắm</span><kbd>WASD</kbd><kbd>← ↑ ↓ →</kbd>${input.map(([id,name,k,j])=>'<span>'+({grab:'Nắm / đặt',context:'Ném / vả',turn:'Xoay / dừng',jump:'Nhảy'}[id])+'</span><kbd>'+k+'</kbd><kbd>'+j+'</kbd>').join('')}</div>
+  <p>Trong <b>Tùy chỉnh → Điều khiển</b>, chọn riêng cách dùng Nắm, Ném và Xoay. Mặc định bấm lần đầu để bắt đầu, lần hai để kết thúc. Nếu chọn <b>Bấm giữ</b>, nhả nút để kết thúc. Nhảy và Vả chỉ cần bấm một lần.</p>
+  <p><b>02 · Chọn đồ.</b> Chơi đơn chỉ chuyển đồ nhẹ có sao xanh. Đồ nặng ở nguyên vị trí và có thể chắn lối. Chơi đôi chuyển đủ danh sách. Mỗi người nắm một đầu có sao tím để cùng khiêng đồ nặng.</p>
+  <p><b>Tốc độ khi bê đồ.</b> Trên nền phẳng, ôm thùng hoặc ghế đi được 80% tốc độ chạy tay không. Bê TV hay máy giặt còn 65%. Hai người cùng khiêng sofa đi được 50%, khiêng giường còn 40%. Hãy đi cùng hướng để đạt tốc độ này.</p>
+  <p><b>Nắm tay không.</b> Giơ tay trước rồi bước tới món đồ hoặc đồng đội. Có thể ôm và kéo bạn khi đứng sát nhau. Hai người cũng có thể nắm cùng một kiện nhỏ từ hai phía. Đi cùng hướng để kéo đi, ngược hướng để giằng co, lệch nhau để xoay. Để buông tay, ${held('grab')?'nhả':'bấm lại'} nút Nắm.</p>
+  <p><b>03 · Ném đồ nhẹ.</b> ${beginVerb('context')}F hoặc P, dùng phím đi hay cần ảo để ngắm rồi ${held('context')?'nhả nút':'bấm lại'} để ném. Vật bay thẳng theo hướng bạn chọn, tầm cố định 4,92 m. Chơi qua mã dùng F trên mỗi máy.</p>
+  <p><b>04 · Xếp lên xe.</b> Bê đồ qua dốc đến khi toàn bộ đáy món đồ nằm trên sàn gỗ. Một người ${held('grab')?'nhả':'bấm lại'} E hoặc O để đặt nhẹ. Thả trước xe, đồ rơi ngay tại chỗ. Trên dốc, đồ có thể trượt ngược xuống. Chỉ tính điểm khi đồ nằm yên trong xe. Hàng xếp quá cao có thể trượt qua thành xe. Đến gần món hàng trên cùng và nắm lại nếu muốn xếp lại.</p>
+  <p><b>05 · Xoay từ từ.</b> ${beginVerb('turn')}Q, U hoặc nút Xoay rồi ${held('turn')?'nhả nút':'bấm lại'} khi vừa góc. Đồ giữ nguyên góc khi đặt xuống. Khi đổi hướng đi, đồ nhẹ quay dần theo bạn.</p>
+  <p>Trong lượt chơi đôi, một người nắm một đầu đồ nặng chỉ có thể đẩy hoặc kéo nhích tối đa ${Math.round(SOLO_NUDGE*100)} cm để chỉnh vị trí. Đi vòng để xoay đồ. Cần hai người để khiêng. Vị trí và hướng nhìn của hai người quyết định hướng ném, kể cả hướng chéo.</p>
+  <p>Hai người bắt đầu lấy đà bằng nút Ném trong vòng 1,8 giây (F và P trên cùng bàn phím). Khi mũi tên sáng đúng hướng, <b>chỉ một người</b> cần ${held('context')?'nhả nút':'bấm lại'} để cả hai cùng ném ngay. Thiếu người hoặc thả giữa nhịp sẽ làm rơi đồ.</p>
+  <p><b>06 · Đồ đặc biệt.</b> Đặt nhẹ bình gốm vì bình vỡ sau ba va chạm hoặc một cú ném. Kéo đồ điện đến khi phích cắm bật ra. Tháo bồn cầu làm nước phun lên. Có thể ném đồ nhỏ qua kính để mở lối.</p>
+  <p><b>07 · Cửa hẹp.</b> Xoay đồ trước khi qua cửa. Ném kiện vừa khung qua cửa sổ để phá kính. Đưa giường qua cửa lớn. Với cửa bàn đạp, đứng giữ nút cho bạn đi qua. Chơi đơn có thể đứng trên nút để ném hàng rồi đi vòng lấy.</p>
+  <p><b>08 · Coi chừng dấu !</b> Chó và mèo chỉ đuổi trong sân chúng canh. Nhảy né hoặc chạy ra ngoài. Nếu bị tóm, bạn đi chậm tới khi vòng cam biến mất. Dấu ! cũng báo thanh chắn đang di chuyển gần bạn.</p>
+  <p>V đổi góc nhìn · R chơi lại · Esc tạm dừng. Điện thoại dùng cần ảo và nút trên màn hình.</p>
+  <button id="backGuide" class="go">Đã hiểu</button>`,back);click('#backGuide',back)
+ }
+ const bindingList=[['grab','modeGrab','Nắm / đặt'],['context','modeThrow','Ngắm / ném'],['turn','modeTurn','Xoay / dừng']];
+ function controlPanel(){
+   return '<section class="controlPrefs" aria-label="Cách bấm nút"><div><b>Điều khiển</b><button id="restoreModes" type="button">Mặc định</button></div>'+
+   bindingList.map(([k,id,title])=>'<label for="'+id+'"><span>'+title+'</span><select id="'+id+'"><option value="toggle">Bấm một lần</option><option value="hold">Bấm giữ</option></select></label>').join('')+
+   '<p>Bấm một lần để bắt đầu, bấm lần nữa để đặt, ném hoặc dừng xoay. Với <b>Bấm giữ</b>, nhả nút để kết thúc.</p></section>'
+ }
+ function bindModes(){
+   function setMode(k,value){
+    // A toggle grip restored as a hold cannot wait for a missing keyup.
+    const local=room?(room.host?0:1):null;
+    if(k==='grab'&&controls[k]!==value&&value==='hold'&&sim&&!home&&!demo){
+     if(room&&!room.host)room.link.send({k:'dropOnResume'});
+     else for(const p of sim.players)if(local===null||local===p.i)grabKeys[p.i]=occupied(p)?p.gripId:null
+    }
+    controls[k]=value;save()
+   }
+   for(const [k,id] of bindingList){
+    const select=$('#'+id);
+    select.value=controls[k];
+    select.onchange=()=>setMode(k,select.value)
+   }
+   click('#restoreModes',()=>{for(const [k,id] of bindingList){
+    setMode(k,'toggle');$('#'+id).value='toggle'
+   }})
+ }
+
+ function prefs(back=exitPanel){
+   modal('prefs','Tùy chỉnh',`
+    ${controlPanel()}
+    <p><b>Nhạc nền</b> · <span id="volNow">${Math.round(bgm*100)}</span>%</p><input type="range" min="0" max="100" id="vol" aria-label="Âm lượng nhạc" value="${Math.round(bgm*100)}">
+    <p>Nhạc trong màn chơi</p><select id="trackSelect"><option value="file" ${alternate?'selected':''}>Monkeys Spinning Monkeys</option><option value="play" ${!alternate?'selected':''}>Overpacked · Chuyến xe mùa hè</option></select>
+    <p class="credit">“Monkeys Spinning Monkeys” · Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011" target="_blank" rel="noopener">incompetech.com</a>) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Bản gốc phát lặp.</p>
+    <div class="options"><button id="fx"  class="outline">${$('#audio').title}</button><button id="assist" class="outline">${assist?'Tắt':'Bật'} thêm giờ</button></div>
+    <p>Thêm giờ áp dụng từ lần vào nhà tiếp theo. Bạn vẫn chơi tiếp được khi quá mốc sao.</p>
+    <button class="go" id="backPref">Xong</button>`,back);
+   bindModes();
+   $('#vol').oninput=e=>{bgm=+e.target.value/100;replace('#volNow',e.target.value);save();music(home?'menu':'play',bgm,false)};
+   $('#trackSelect').onchange=e=>{alternate=e.target.value==='file';track(alternate);save();stateMusic()};
+   click('#fx',()=>{$('#audio').click();replace('#fx',$('#audio').title)});
+   click('#assist',()=>{assist=!assist;replace('#assist',(assist?'Tắt':'Bật')+' thêm giờ')});
+   click('#backPref',back)
+ }
+ let onTime=null,practice=false,demo=false,tape=[],tick=0,bank=0;
+ function practiceMenu(){
+  modal('brief','Tập chơi · Nhà 01',`
+    <p><b>Tập chơi đôi · 7 món.</b> ${beginVerb('grab')}E để nắm thùng. ${beginVerb('context')}F để ngắm, ${held('context')?'nhả nút':'bấm lại'} để ném. ${beginVerb('turn')}Q hoặc U để xoay, ${held('turn')?'nhả nút':'bấm lại'} để dừng. Với sofa, mỗi người nắm một đầu. Cùng bê qua dốc lên sàn gỗ rồi ${held('grab')?'nhả':'bấm lại'} E để đặt nhẹ. Muốn ném, cả hai ${held('context')?'giữ':'bấm'} F và P. Khi mũi tên sáng đúng hướng, chỉ một người cần ${held('context')?'nhả nút':'bấm lại'} để cả hai cùng ném.</p>
+   <p>Chế độ tập và lượt chơi mẫu không tính sao hay mở khóa nhà mới.</p>
+   <button class="go" id="train">${icon('game')} Tự tập chơi</button>
+   <button id="watch" class="outline">${icon('play')} Xem chơi mẫu · Phối hợp đôi</button>`);
+  const begin=kind=>{duo=true;if(second===who)second=who==='ppa'?'tbv':'ppa';load(0,false,kind)};
+  click('#train',()=>begin('practice'));
+  click('#watch',async()=>{if(!tape.length)tape=await playback();begin('demo')})
+ }
+ function playback(){return new Promise(resolve=>{
+   globalThis.overpackedTour=t=>{resolve(t);delete globalThis.overpackedTour};
+   const s=document.createElement('script');s.src='./assets/tour.js';s.onload=()=>s.remove();
+   s.onerror=()=>{s.remove();notify('Thiếu tệp assets/tour.js')};document.head.append(s)
+ })}
+ // A private two-device match. The host sends the authoritative position of every
+ // piece, including bouncing goods. A slower phone never creates a second score.
+ let room=null;
+ function stopRoom(){
+   const r=room;if(!r)return;
+   room=null;r.link.close();document.body.classList.remove('paired');
+   if(r.inGame){loadId++;startedRun=false;$('#loadArea').hidden=true;duo=false;assist=r.oldAssist;menu();load(Math.min(unlock(),position)-1,true)}
+   else exitPanel()
+ }
+ function roomMenu(i=Math.min(position,unlock())-1,error=''){
+   const notice=lan?'Cả hai máy cùng Wi-Fi, mở cùng địa chỉ có đuôi ?lan=1.':'Khi tạo hoặc vào phòng, game dùng PeerJS và STUN qua Internet để kết nối trực tiếp. Chỉ chia sẻ mã với bạn cùng chơi.';
+   modal('brief','Chơi trên hai thiết bị',`
+   <p class="netBadge">${icon('users')} ${lan?'Cùng Wi-Fi · LAN':'Kết nối trực tiếp · Internet'}</p>
+   <p class="netMessage" id="netIssue" role="alert" hidden></p>
+   <label for="selectHouse" class="netLabel">Chủ phòng chọn nhà</label>
+   <select id="selectHouse">${routes.slice(0,unlock()).map((r,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+pad(j+1)+' · '+r.name+' · '+r.items.length+' món</option>').join('')}</select>
+   <button class="go" id="createRoom">${icon('plus')} Tạo phòng · P1</button>
+   <div class="orLine">Hoặc nhập mã của bạn cùng chơi</div>
+   <div class="joinLine"><input type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" id="joinCode" maxlength="6" placeholder="MÃ PHÒNG" aria-label="Mã phòng 6 ký tự"><button class="outline" id="joinRoom">Vào phòng · P2</button></div>
+   <p class="netNote">${notice} Mỗi người dùng WASD, E, F, Q, Space hoặc các nút cảm ứng trên máy của mình.</p>
+   ${lan?'':'<details class="netNote"><summary>Chơi cùng Wi-Fi không cần Internet</summary><p>Trên máy có Node.js 18 trở lên, mở Choi-LAN.cmd. Cả hai cùng mở đường dẫn LAN được in ra trên máy chủ rồi vào mục này.</p></details>'}`);
+   const alert=msg=>{$('#netIssue').hidden=false;replace('#netIssue',msg)};
+   if(error)alert(error);
+   const field=$('#joinCode');
+   field.oninput=()=>field.value=field.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+   field.onkeydown=e=>{if(e.key==='Enter')$('#joinRoom').click()};
+   click('#joinRoom',()=>{if(field.value.length!==6){alert('Mã phòng gồm 6 chữ cái hoặc số.');field.focus();return}connect(false,field.value,0)});
+   click('#createRoom',()=>{
+    const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
+    connect(true,code,Number($('#selectHouse').value))
+   })
+ }
+ function connect(host,code,index){
+   const r=room={host,code,index,inGame:false,ready:false,oldAssist:assist,remote:[0,0],sounds:[],lastSend:0,stamp:0};
+   modal('brief',host?'Mời bạn cùng chuyển nhà':'Đang vào phòng',
+    '<div class="netBadge">'+icon('users')+(host?'P1 · Nhà '+pad(index+1)+' · '+routes[index].name:'P2 · Khách')+'</div><p class="netNote">'+(host?'Gửi mã này cho bạn chơi. Khi bạn vào phòng, cả hai sẽ cùng bắt đầu.':'Mã phòng của bạn')+'</p><div id="roomCode">'+code+'</div><p id="connText" role="status">Đang tạo kết nối…</p><button class="outline" id="cancelLink">Hủy</button>',stopRoom);
+   click('#cancelLink',stopRoom);
+   function disconnected(msg){
+    if(room!==r)return;
+    const played=r.inGame;stopRoom();
+    if(played)notify(msg);else roomMenu(index,msg)
+   }
+   async function onData(m){
+    if(room!==r)return;
+    if(m.k==='begin'&&!host){
+     if(!Number.isInteger(m.id)||!routes[m.id]||!crew.some(c=>c.id===m.a)||!crew.some(c=>c.id===m.b)||m.a===m.b){disconnected('Hai máy cần mở cùng phiên bản game.');return}
+     r.ready=false;r.inGame=true;r.index=m.id;duo=true;assist=!!m.assist;who=m.a;second=m.b;
+     await load(m.id,false,'guest');
+     if(room===r){r.ready=true;r.link.send({k:'ready'})}
+     return
+    }
+    if(m.k==='ready'&&host&&!r.ready){
+     r.inGame=true;duo=true;
+     await load(index);
+     if(room===r){r.ready=true;r.lastSend=0}
+     return
+    }
+    if(!r.inGame||!r.ready)return;
+    if(m.k==='pause'&&!screen&&!sim.finished){pauseRoom(false);return}
+    if(m.k==='resume'&&screen==='netPause'){exitPanel();return}
+    if(!host){
+     if(m.k==='scene'&&!won){try{mirror(sim,m,sound)}catch{disconnected('Không đọc được dữ liệu nhà trên máy chủ.')}}
+     return
+    }
+    if(m.k==='dropOnResume'&&screen==='netPause'){grabKeys[1]=occupied(sim.players[1])?sim.players[1].gripId:null;return}
+    if(screen||sim.finished)return;
+    if(m.k==='walk'&&Number.isFinite(m.x)&&Number.isFinite(m.z)){
+      r.remote=[Math.min(1.5,Math.max(-1.5,m.x)),Math.min(1.5,Math.max(-1.5,m.z))];r.stamp=performance.now()
+    }else if(m.k==='down'&&['grab','ungrab','context','release','turn','unturn','jump'].includes(m.id))
+     action(m.id,1,true,m.mode==='hold'?'hold':'toggle',!!m.cancel)
+   }
+   r.link=openLink({host,code,onStatus:msg=>{if(room===r)replace('#connText',msg)},onClose:disconnected,onData,
+    onOpen:()=>{
+     if(room!==r)return;
+     document.body.classList.add('paired');
+     if(host){
+      if(second===who)second=who==='ppa'?'tbv':'ppa';
+      r.link.send({k:'begin',id:index,a:who,b:second,assist})
+     }
+    }
+   })
+ }
+ function pauseRoom(send=true){
+   const r=room;if(!r)return;
+   if(send)r.link.send({k:'pause'});
+   r.remote=[0,0];
+   const resume=()=>{r.link.send({k:'resume'});exitPanel()};
+   modal('netPause','Tạm dừng · Phòng '+r.code,
+   '<p>Cả hai cùng tạm dừng. Bạn là '+(r.host?'P1':'P2')+'.</p><button class="go" id="resume">Chơi tiếp</button><details class="netControls"><summary>Điều khiển trên máy này</summary>'+controlPanel()+'</details><button class="outline" id="leaveRoom" >Rời phòng</button>',resume);
+   bindModes();click('#resume',resume);click('#leaveRoom',stopRoom)
+ }
+ click('#roomHome',()=>roomMenu());
+
+ 
+ function pause(){
+  if(room?.inGame&&!sim.finished){pauseRoom();return}
+  if(!sim||sim.finished||!scene.visible||home)return;
+  const r=routes[idx];
+  modal('pause','Nhà '+pad(idx+1)+' · '+r.name,`
+   <div class="options"><button class="go" id="resume">Chơi tiếp</button><button class="outline" id="retry">Chơi lại</button></div>
+   <div class="options"><button class="outline" id="help">Cách chơi</button><button class="outline" id="prefs">Tùy chỉnh</button></div>
+   <div class="options"><button class="outline" id="toMap">Bản đồ</button><button class="outline" id="toMenu">Menu chính</button></div>
+   <p>${r.brief}</p><p class="bonus">★ ${bonusText[r.bonus]} · ${time(sim.par)}</p>
+   ${goods({...r,items:sim.pieces.filter(o=>!o.delivered).map(o=>o.id)})}
+   <div class="assign">${sim.players.length===2?'Người 1':'Đổi ngoại hình'}</div>${faceBar('one',who)}
+   ${sim.players.length===2?'<div class="assign">Người 2</div>'+faceBar('two',second):''}`);
+   click('#resume',exitPanel);click('#retry',()=>load(idx,false,demo?'demo':practice?'practice':''));click('#toMap',atlas);click('#toMenu',menu);click('#help',()=>guide(pause));click('#prefs',()=>prefs(pause));
+   all('[data-one]').forEach(b=>b.onclick=()=>{selectSkin(b.dataset.one);exitPanel()});
+   all('[data-two]').forEach(b=>b.onclick=()=>{if(b.dataset.two===who)selectSkin(second);second=b.dataset.two;chooseSkin(who);exitPanel()})
+ }
+ function result(){
+  const flags=sim.rating(),n=flags.filter(Boolean).length,r=routes[idx],best=scores[idx]||{};
+  if(!practice&&(!room||room.host||idx<unlock())){scores[idx]={stars:Math.max(n,best.stars||0),time:Math.min(sim.elapsed,best.time||Infinity)};position=idx+1;save()}
+  startedRun=false;
+  modal('result',practice?'Đã xong lượt '+(demo?'chơi mẫu':'tập') : n===5?'Trọn vẹn năm sao!':'Đã chất đủ hàng!',`
+   <div class="sum"><div class="starsEarned">${flags.map((_,i)=>'<i style="--n:'+i+'" class="'+(i<n?'earned':'')+'">★</i>').join('')}</div>
+   <b>${r.name} · ${time(sim.elapsed)}</b><small>${practice?'Lượt này không lưu sao':idx===routes.length-1?'Hoàn thành cả khu phố!':'Đã mở nhà '+pad(idx+2)+' · '+routes[idx+1].name}</small></div>
+   <div class="finishPercent">100% hàng trên xe · ${onTime??100}% trong ${time(sim.par)}</div>
+   <div class="tally">${['Đã xếp đủ '+sim.pieces.length+' món','Xong trong '+time(sim.par*1.65),'Mốc nhanh '+time(sim.par),'Bảo quản hàng nguyên vẹn',bonusText[r.bonus]].map((t,i)=>'<div class="'+(flags[i]?'ok':'')+'">'+(flags[i]?'★ ':'☆ ')+t+'</div>').join('')}</div>
+   <div class="options"><button class="outline" id="again">Chơi lại</button><button class="outline" id="endMenu">Menu chính</button></div><button class="go" id="next">${practice?'Nhận nhiệm vụ đầu':'Lên xe về khu phố'} ${icon('next')}</button>`,
+   menu);
+  if(room){
+    $('#again').remove();$('#next').remove();
+    const leave=$('#endMenu');leave.textContent='Rời phòng';leave.onclick=stopRoom;
+    sheet.oncancel=e=>{e.preventDefault();stopRoom()};
+    const detail=$('.sum small');
+    if(detail)detail.textContent='Chơi đôi · '+(room.host?'Chủ phòng':'Khách')+' · Hoàn thành!';
+    return
+  }
+  click('#again',()=>load(idx,false,practice?'practice':''));click('#endMenu',menu);click('#next',()=>{menu();if(practice)brief(0);else atlas()})
+ }
+ click('#pauseGame',pause);click('#manifest',pause);
+ click('#goNow',()=>{if(startedRun&&!sim.finished){duo=sim.players.length>1;resume()}else brief(Math.min(position,unlock())-1)});
+ click('#townMap',atlas);click('#learn',practiceMenu);
+ click('#rulesHome',()=>guide());click('#settingsHome',()=>prefs());
+ click('#crewHome',()=>switchMode('crew'));click('#propHome',()=>switchMode('props'));
+ click('#wide',()=>wide=!wide);click('#quickSound',()=>room?$('#audio').click():prefs());
+ const active=()=>!vertical.matches&&scene.visible&&!!sim&&!screen&&!sim.finished&&!home&&!demo;
+ // Resolve commands where the physics lives. Guest buttons send intent and
+ // mode, so a second tap is safe even before a snapshot reaches the guest.
+ function action(id,i=0,remote=false,mode=controls[id],cancel=false){
+  if(!active())return;
+  if(room&&!remote){
+   if(!room.ready)return;
+   if(!room.host){room.link.send({k:'down',id,mode,cancel});return}
+   i=0
+  }
+  const p=sim.players[i];if(!p)return;
+  if(id==='grab'){
+   if(p.hold?.pending)return;
+   if(mode==='hold'){
+    if(!occupied(p))sim.act('grip',i);
+    grabKeys[i]=occupied(p)?p.gripId:null
+   }else sim.act('grip',i);
+   return
+  }
+  if(id==='ungrab'){
+   if(grabKeys[i]!=null&&p.gripId===grabKeys[i])sim.act('ungrip',i);
+   grabKeys[i]=null;return
+  }
+  if(id==='context'){
+   if(!p.hold){sim.act('slap',i);return}
+   if(p.hold.pending)return;
+   if(p.aim!=null){
+    if(mode!=='hold')sim.act('release',i)
+   }else{
+    for(const v of sim.players)if(v.hold===p.hold)sim.act('unturn',v.i);
+    sim.act('aim',i)
+   }
+   return
+  }
+  if(id==='release'){
+   if(p.aim!=null)sim.act(cancel?'cancel':'release',i);
+   return
+  }
+  if(id==='turn'){
+   if(p.aim==null&&p.hold&&!p.hold.pending)sim.act(mode!=='hold'&&p.turning?'unturn':'turn',i);
+   return
+  }
+  if(id==='unturn'||id==='jump')sim.act(id,i)
+ }
+ function endPress(id,i=0,cancel=false){
+  const end={grab:'ungrab',context:'release',turn:'unturn'}[id];
+  if(end&&controls[id]==='hold')action(end,i,false,'hold',cancel)
+ }
+
+ all('[data-act]').forEach(b=>{
+  const id=b.dataset.act;
+  const releaseButton=cancel=>endPress(id,0,cancel);
+  b.onpointerdown=e=>{
+   e.preventDefault();if(pointers.has(id))return;
+   pointers.set(id,e.pointerId);b.setPointerCapture(e.pointerId);action(id)
+  };
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+   if(pointers.get(id)!==e.pointerId)return;
+   pointers.delete(id);releaseButton(e.type!=='pointerup')
+  };
+  b.onclick=e=>{if(e.detail===0&&!e.pointerType){action(id);releaseButton(false)}}
+ });
+ const drag=e=>{
+   if(touch!==e.pointerId)return;
+   const r=stick.getBoundingClientRect(),d=r.width*.35,x=(e.clientX-r.left-r.width/2)/d,z=(e.clientY-r.top-r.height/2)/d,k=Math.max(1,Math.hypot(x,z));
+   stickX=x/k;stickZ=z/k;$('#nub').style.transform='translate('+stickX*d+'px,'+stickZ*d+'px)'
+ };
+ stick.onpointerdown=e=>{if(touch!==null)return;touch=e.pointerId;stick.setPointerCapture(touch);drag(e)};
+ stick.onpointermove=drag;stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===touch){touch=null;stickX=stickZ=0;$('#nub').style.transform=''}};
+ window.addEventListener('keydown',e=>{
+  if(vertical.matches||home||!scene.visible||!sim||e.ctrlKey||e.altKey||e.metaKey||screen)return;
+  const code=e.code.replace('Key','');
+  if(code==='Escape'){e.preventDefault();pause();return}
+  if(demo)return;
+  if(code==='V'&&!e.repeat){wide=!wide;return}
+  if(code==='R'&&!room&&!e.repeat){load(idx,false,practice?'practice':'');return}
+  const row=input.find(h=>h[2]===code||(duo&&!room&&h[3]===code));
+  if(row||code.startsWith('Arrow')||['W','A','S','D'].includes(code))e.preventDefault();
+  if(e.repeat||buttonKeys.has(code))return;buttonKeys.add(code);if(row)action(row[0],Number(row[3]===code))
+ });
+ window.addEventListener('keyup',e=>{
+  const k=e.code.replace('Key','');if(!buttonKeys.delete(k))return;
+  const row=input.find(h=>h[2]===k||(duo&&!room&&h[3]===k));
+  if(row)endPress(row[0],Number(row[3]===k))
+ });
+ window.addEventListener('blur',()=>{if(room?.ready&&!screen&&!sim.finished)pauseRoom();else clear()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active()&&sim.started)pause()});
+ const k=x=>+buttonKeys.has(x);
+ let cx=0,cz=0,size=20,angle=az,anim=0,snap=true;
+ function refit(){snap=true}
+ const point=new T.Vector3();
+ function follow(dt){
+  if(!sim)return;
+  anim+=dt;
+  const p=sim.players[0],q=sim.players[1]||p,t=sim.truck;
+  const w=stage.clientWidth,h=stage.clientHeight,aspect=w/Math.max(1,h);
+  if(!w||!h)return;
+  let x=(p.x+q.x)/2,z=(p.z+q.z)/2;
+  const teamDist=Math.hypot(p.x-q.x,p.z-q.z);
+  let view=Math.max(13.8,Math.min(21,23/aspect),teamDist*.9+8,(teamDist+8)/aspect,11.7/aspect);
+  let a=az,ofs=0;
+  const near=x>1.95;
+  if(near||p.hold||q.hold||sim.pieces.some(o=>o.target)){
+   x+=near?2.45:1.65;z+=near?(t.z-z)*.16:0;
+   if(near)view=Math.max(view,Math.min(21,17.5/aspect))
+  }
+  if(aspect<.85){ofs=.037}
+  x=T.MathUtils.clamp(x,-8.7,9);z=T.MathUtils.clamp(z,-6.5,6.5);
+  if(sim.finished){x=t.x-3.25;z=t.z;view=Math.max(11,13/aspect)}
+  if(wide){view=Math.max(24,34/aspect);x=z=0}
+  if(home){
+   a=.29+.047*Math.sin(anim*.23);
+   view=aspect>.98?Math.max(22,37/aspect):Math.max(29,28/aspect);
+   x=aspect>.98?-5.2:0;z=aspect>.98?1.1:3;ofs=aspect>.98?0:.04
+  }
+  const k=snap?1:1-Math.exp(-dt*(home?2.45:4.35));snap=false;
+  cx+=(x-cx)*k;cz+=(z-cz)*k;size+=(view-size)*k;angle+=(a-angle)*k;
+  const elevation=home?.704:.815;
+  camera.position.set(cx+42*Math.sin(angle)*Math.cos(elevation),.6+42*Math.sin(elevation),cz+42*Math.cos(angle)*Math.cos(elevation));
+  camera.lookAt(cx,.6,cz);camera.left=-size*aspect/2;camera.right=-camera.left;
+  camera.top=size*(.5-ofs);camera.bottom=camera.top-size;
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  if(!home){
+   point.set(t.x,1,t.z).project(camera);const beacon=$('#vanBeacon');
+   beacon.hidden=Math.abs(point.x)<.97&&Math.abs(point.y)<.94;
+   beacon.style.left=T.MathUtils.clamp((point.x*.5+.5)*w,40,w-43)+'px';
+   beacon.style.top=T.MathUtils.clamp((.5-point.y*.5)*h,104,h-124)+'px';
+  }
+ }
+ function draw(dt){
+  if(!current||!scene.visible||screen||vertical.matches)return;
+  if(home){if(!startedRun&&!sim.finished)current.draw(dt,[],true);follow(dt);return}
+  const x=k('ArrowRight')-k('ArrowLeft'),z=k('ArrowDown')-k('ArrowUp');
+  const duo=sim.players.length>1;
+  const u=[world(k('D')-k('A')+stickX+(duo&&!room?0:x),k('S')-k('W')+stickZ+(duo&&!room?0:z)),world(x,z)];
+  const now=performance.now(),guest=!!room&&!room.host;
+  if(room?.ready&&room.host)u[1]=now-room.stamp>510?[0,0]:room.remote;
+  if(guest&&room.ready&&(now-room.lastSend>100||u[0][0]!==room.xx||u[0][1]!==room.zz)){
+   room.lastSend=now;room.xx=u[0][0];room.zz=u[0][1];room.link.send({k:'walk',x:room.xx,z:room.zz})
+  }
+  if(!duo)u.length=1;
+  if(!guest&&!demo)for(const p of sim.players)if(p.aim!=null&&p.hold&&!p.hold.large&&!p.hold.mate&&Math.hypot(...u[p.i])>.09)p.aim=Math.atan2(...u[p.i]);
+  if(demo){
+    bank+=dt;
+    while(bank+1e-8>=1/30){
+     const [dx,dz,a,dx2,dz2,b]=tape[tick++]||[0,0,'',0,0,''];
+     if(a)sim.act(a,0);if(b)sim.act(b,1);
+     current.draw(1/30,[[dx,dz],[dx2,dz2]]);bank-=1/30;
+     if(tick>tape.length+60&&!sim.finished){
+       const restart=()=>load(0,false,'demo');
+       const play=()=>load(0,false,'practice');
+       modal('brief','Đến lượt hai bạn!',`
+        <p>Thử ôm và kéo nhau, cùng nắm một chiếc ghế rồi lấy đà ném sofa. Khi mũi tên sáng, chỉ cần một người nhả nút Ném.</p>
+        <p>Bê đồ qua hết dốc rồi mới đặt xuống sàn gỗ. Nếu thả trên dốc, đồ có thể trượt ngược ra sân.</p>
+        <button class="go" id="playAfterDemo">Tự tập chơi</button>
+        <div class="options"><button class="outline" id="replayDemo">Xem lại</button><button class="outline" id="homeAfterDemo">Menu chính</button></div>`,()=>{startedRun=false;menu()});
+       click('#replayDemo',restart);click('#playAfterDemo',play);
+       click('#homeAfterDemo',()=>{startedRun=false;menu()});return
+     }
+    }
+  }else current.draw(dt,u,false,guest);
+  if(room?.host&&room.ready&&(now-room.lastSend>31||sim.finished)){
+   room.lastSend=now;room.link.send(snapshot(sim,room.sounds))
+  }
+  follow(dt);
+  if(sim.finished&&sim.finishAge>1.72&&!won){won=true;result();return}
+  const me=guest?1:0,p=sim.players[me],h=p.hold,candidate=sim.handTarget(me),hit=candidate?.human?null:candidate,f=sim.sceneryNear(p),partner=sim.players[1-me];
+  replace('#countGoods',sim.count+' / '+sim.pieces.length);replace('#timer',time(sim.elapsed));
+  const done=sim.count/sim.pieces.length;
+  if(onTime===null&&sim.elapsed>=sim.par)onTime=Math.round(100*done);
+  replace('#pct',Math.round(done*100)+'%');replace('#par','/ '+time(sim.par));
+  $('#jobFill').style.transform='scaleX('+done+')';
+  $('#timeFill').style.left=Math.min(99.5,sim.elapsed/sim.par*100)+'%';
+  $('#timer').classList.toggle('late',sim.elapsed>sim.par);
+  replace('#wide span',wide?'Theo nhân vật':'Toàn cảnh');
+  const ready=h&&sim.canPlace(me);
+  const aiming=p.aim!=null&&!!h;
+  $('[data-act=context]').disabled=!!(p.reaching||p.hug);
+  replace('[data-act=grab] span',p.hug||p.reaching?'Buông':h?ready?'Đặt nhẹ':held('grab')?'Đang bê':'Đặt':hit?.owner?'Cùng bê':candidate?.human?'Ôm':'Nắm');
+  replace('[data-act=context] span',h?aiming?(held('context')?'Nhả':'Ném!'):h.id==='fragile'?'Dễ vỡ':'Ném':'Vả');
+  replace('[data-act=turn] span',p.turning?(held('turn')?'Đang xoay':'Dừng'):'Xoay');
+  $('[data-act=turn]').disabled=!h||aiming||!!sim.swing&&sim.swing.piece===h;
+  const turning=sim.players.find(v=>v.turning&&v.hold);
+  for(const [id,on] of [['grab',occupied(p)],['context',aiming],['turn',!!p.turning&&!!h]]){
+    const b=$('[data-act='+id+']');
+    if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on))
+  }
+  showSwing();
+  const thrower=sim.players.find(v=>!otherDevice(v.i)&&v.hold&&!v.hold.large&&!v.hold.mate&&v.aim!=null);
+  const aligned=thrower&&thrower.hold.id!=='fragile'&&sim.trajectory(thrower)?.atTruck;
+  const gentle=sim.players.find(v=>!otherDevice(v.i)&&v.hold&&sim.canPlace(v.i));
+  const nearby=sim.players.find(v=>!otherDevice(v.i)&&v.hold&&sim.inRange(v.i));
+  let hint=sim.finished?'Đủ hàng, lên đường thôi!':h?.plug?.state==='taut'?'Dây căng! Giữ hướng kéo…':sim.ttl>0?sim.toast:
+    thrower?(aligned?'Đúng hướng xe':'Ngắm bằng '+(touchControls.matches?'cần ảo':'phím đi'))+' · '+finishKey(thrower.i,'context')+' để ném':
+    gentle?'Đã lên sàn gỗ · '+finishKey(gentle.i,'grab')+' để đặt nhẹ':
+    h?.id==='bed'?'Cùng đưa giường qua cửa rộng lên sàn gỗ của xe':h?.plug?.state==='connected'?'Kéo để giật dây ra':
+    nearby?beginVerb('context')+keyName(nearby.i,'context')+' để ngắm hoặc bê lên sàn gỗ':
+    h?'Đưa '+names[h.id].toLowerCase()+' ra xe bên phải':hit?'Nắm '+names[hit.id].toLowerCase()+(hit.large?' · Mỗi người một đầu':''):sim.retrievable(me)?'Nắm món trên cùng để xếp lại':
+    f?.id==='glass'?'Ném đồ nhỏ qua kính':f?.breakable?'Dùng Vả để phá vật cản':sim.devices.some(d=>d.type==='gate'&&d.pressed)?'Giữ nút để mở cửa · Nhắm và ném qua':duo?'Tìm món có sao xanh lá hoặc tím':'Tìm món có sao xanh lá';
+  const heavy=sim.players.find(v=>v.hold?.large||v.hold?.mate)?.hold;
+  if(heavy&&!heavy.mate){
+   const holder=heavy.owner.i,other=1-holder;
+   hint=room&&me===other?'Đến đầu tím còn trống · '+beginVerb('grab')+keyName(me,'grab'):
+    heavy.owner.straining?'Quá nặng! Một mình chỉ nhích được '+Math.round(SOLO_NUDGE*100)+' cm · P'+(other+1)+' nắm đầu tím còn lại':
+    'P'+(holder+1)+' · '+beginVerb('turn')+keyName(holder,'turn')+' để xoay · P'+(other+1)+' nắm đầu kia bằng '+keyName(other,'grab')
+  }else if(heavy?.mate&&!sim.finished){
+   if(sim.swing)hint='Chỉ cần một người '+(held('context')?'nhả':'bấm lại')+' nút Ném khi mũi tên sáng';
+   else if(gentle)hint='Đã lên sàn gỗ · '+stopVerb('grab')+keyName(me,'grab')+' để đặt nhẹ';
+   else if(heavy.large&&heavy.owner.walking&&heavy.mate.walking)hint='Cùng khiêng · '+Math.round(carryRate(heavy)*100)+'% tốc độ chạy · '+beginVerb('context')+(touchControls.matches?'Ném':room?'F':'F và P')+' lấy đà';
+   else hint='Đi cùng hướng để bê, khác hướng để xoay · '+beginVerb('context')+(touchControls.matches?'Ném':room?'F':'F và P')+' lấy đà'
+  }
+  const fragile=sim.players.find(m=>!otherDevice(m.i)&&m.hold?.id==='fragile');
+  if(fragile){
+    const o=fragile.hold,ready=sim.canPlace(fragile.i);
+    hint='Bình gốm · '+(o.strikes||0)+'/3 va chạm · '+(ready?finishKey(fragile.i,'grab')+' để đặt nhẹ':'Bê hẳn lên sàn gỗ, đừng ném!');
+  }
+  const atRamp=sim.players.find(v=>v.hold&&!otherDevice(v.i)&&v.hold.x<sim.truck.rear+v.hold.hx&&sim.ground(v.hold.x,v.hold.z)>0);
+  if(atRamp&&!sim.swing&&!thrower&&!gentle&&sim.ttl<=0)hint='Dốc trơn · Bê qua hết dốc rồi đặt lên sàn gỗ';
+  if(turning&&!sim.swing&&!otherDevice(turning.i))hint='Đang xoay · '+finishKey(turning.i,'turn')+' để giữ góc';
+  const hugging=p.hug?p:sim.players.find(v=>v.hug),reaching=p.reaching?p:sim.players.find(v=>v.reaching);
+  if(hugging)hint=otherDevice(hugging.i)?'P'+(hugging.i+1)+' đang ôm bạn · Di chuyển để kéo nhau':'P'+(hugging.i+1)+' đang ôm P'+(2-hugging.i)+' · Đi để kéo bạn · '+finishKey(hugging.i,'grab')+' để buông';
+  else if(reaching&&!sim.swing&&(!h||!otherDevice(reaching.i)))hint='P'+(reaching.i+1)+' đang giơ tay · Đến gần đồ'+(duo?' hoặc đồng đội':'')+' để nắm';
+  else if(candidate?.human&&!sim.swing)hint=beginVerb('grab')+keyName(me,'grab')+' để ôm và kéo đồng đội';
+  if(demo){
+   const chair=sim.players.find(v=>v.hold?.id==='chair'&&v.hold?.mate);
+   if(chair&&!sim.swing)hint='Cùng nắm ghế · Kéo ngược hướng để giằng co';
+   else if(hugging)hint='Ôm đồng đội · Đổi hướng để kéo nhau';
+   hint='Chơi mẫu   /   '+hint
+  }
+  replace('#tips',hint);
+  const bar=$('#manifestBar');
+  for(const [i,o] of sim.pieces.entries())bar.children[i].className=o.delivered?'loaded':o.owner?'held':'';
+ }
+ return {start,park,draw,chooseSkin,refit}
+}
+
+
+

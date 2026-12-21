@@ -1,0 +1,199 @@
+# Overpacked
+
+## Mở trò chơi
+
+Giải nén toàn bộ gói rồi mở **Overpacked.html** bằng trình duyệt hỗ trợ JavaScript và WebGL 2. Bạn có thể chơi ngoại tuyến ngay trên máy, không cần khởi động máy chủ. Trên thiết bị cảm ứng, hãy **xoay màn hình ngang**. Nếu điện thoại chỉ mở bản xem trước, chọn mở bằng trình duyệt hoặc truy cập bản đã đăng lên web.
+
+Giữ nguyên ba mục dưới đây trong cùng một thư mục khi sao chép hoặc đăng trò chơi lên web.
+
+```text
+Overpacked.html
+assets/
+  overpacked.js
+  tour.js
+  monkeys.mp3
+levels/
+  01.js … 10.js
+```
+
+Trò chơi tải từng căn nhà khi cần. Nếu gặp lỗi mở nhà, kiểm tra tệp tương ứng trong `levels/`. Nếu thiếu lượt chơi mẫu, kiểm tra `assets/tour.js`.
+
+## Chuyến đầu tiên
+
+1. Chọn **Tập chơi → Xem chơi mẫu · Phối hợp đôi** để xem hai nhân vật chuyển hàng ở nhà 01. Chọn **Tự tập chơi** để tập cùng bạn trên một bàn phím. Cả hai lượt đều dùng chế độ chơi đôi và không lưu sao hay mở khóa nhà mới.
+2. Khi sẵn sàng, chọn **Bắt đầu chơi** hoặc **Bản đồ khu phố**. Chạm vào một căn nhà đã mở để lái xe đến đó. Trên bàn phím, dùng WASD hoặc phím mũi tên để đi từng chặng rồi nhấn **Enter**. Trên màn hình nhỏ có thể vuốt bản đồ.
+3. Đọc danh sách hàng và thử thách riêng của nhà, chọn **Chơi đơn** hoặc **Chơi đôi · Cùng máy**, chọn nhân vật rồi nhấn **Vào nhà**.
+4. Với cài đặt mặc định, đến sát thùng giấy, bấm **E** một lần rồi đi qua cửa lớn bên phải. Bê thùng qua hết dốc. Khi đáy thùng đã ở trên sàn gỗ, bấm **E** lần nữa để đặt nhẹ. Đợi thùng nằm yên trong xe để được tính điểm.
+
+## Chơi qua mã phòng
+
+Mỗi máy dùng một trình duyệt. Có thể ghép máy tính với máy tính, điện thoại hoặc máy tính bảng. Xoay ngang điện thoại. Cả hai máy cần mở cùng phiên bản và cùng cách kết nối.
+
+1. Chọn **Chơi qua mã** trên menu chính hoặc **Hai thiết bị** trong bảng nhiệm vụ.
+2. Chủ phòng chọn nhà đã mở và bấm **Tạo phòng · P1**. Chia sẻ riêng mã sáu ký tự cho bạn cùng chơi.
+3. Người còn lại nhập mã và bấm **Vào phòng · P2**. Hai máy tự bắt đầu khi kết nối thành công.
+4. Mỗi người dùng **WASD, E, F, Q, Space** hoặc các nút cảm ứng trên máy mình. Cả hai cùng dùng **E** để nắm, **F** để lấy đà và ném, **Q** để xoay. Mỗi máy có thể chọn kiểu bấm riêng. Khi khiêng đồ nặng, hai người cùng lấy đà rồi một trong hai người chọn nhịp ném.
+
+Cả hai người đều có thể tạm dừng hoặc tiếp tục cho cả nhóm. Chọn **Rời phòng** để kết thúc phiên của cả hai. Muốn đổi nhà, tạo phòng mới. Nhà chưa mở trên máy khách có thể chơi theo lời mời nhưng không mở khóa vượt tiến độ của khách.
+
+**Chơi qua Internet** dùng nút trong game từ bản HTML hoặc web. Chỉ khi tạo hoặc tham gia, PeerJS và STUN mới được gọi để tìm nhau và mở kênh WebRTC trực tiếp giữa hai máy. Không cần camera hay micro. Mạng chặn kết nối trực tiếp có thể làm ghép phòng thất bại. Bản này không dùng máy chủ chuyển tiếp TURN. Nếu tạo phòng mới hãy gửi lại mã mới.
+
+**Chơi trong cùng mạng Wi-Fi** có thể chạy ngoại tuyến. Trên máy tính có Node.js 18 trở lên, chạy **Choi-LAN.cmd** trong thư mục đã giải nén trên Windows hoặc `node lan.mjs` trên macOS và Linux. Giữ cửa sổ đó mở. Hai máy truy cập địa chỉ hiển thị trong cửa sổ, có đuôi `/Overpacked.html?lan=1`. Dùng địa chỉ mạng của máy chủ trên điện thoại, còn `127.0.0.1` chỉ dùng trên chính máy chủ. Khi cả hai cùng thấy **Cùng Wi-Fi · LAN**, tạo và nhập mã như trên. Chỉ chạy trên mạng tin cậy. Nếu không vào được trang, kiểm tra hai máy có cùng mạng và mạng có chặn thiết bị kết nối nhau hay không. Dừng bằng Ctrl+C. Máy chủ chỉ phục vụ các tệp game và giới thiệu hai máy với nhau. Máy P1 tính va chạm và điểm rồi gửi trạng thái cho máy P2.
+
+## Điều khiển
+
+Mở **Tùy chỉnh** từ menu chính hoặc khi tạm dừng. Bạn có thể chọn riêng cách bấm cho **Nắm**, **Ném** và **Xoay**. Cả ba mặc định là **Bấm một lần**. Các lựa chọn áp dụng cho phím và nút cảm ứng.
+
+| Thao tác | Bấm một lần | Bấm giữ |
+| --- | --- | --- |
+| Nắm | Bấm để nắm, bấm lại để đặt. | Giữ trong lúc bê, thả để đặt. |
+| Ném | Bấm để ngắm hoặc lấy đà, bấm lại để ném. | Giữ để ngắm hoặc lấy đà, thả để ném. |
+| Xoay | Bấm để bắt đầu xoay, bấm lại để dừng. | Giữ để xoay, thả khi đạt góc mong muốn. |
+
+Với **Bấm một lần**, bạn có thể nhấc tay khỏi phím ngay sau lần bấm đầu. Giữ nguyên phím không kích hoạt lần bấm thứ hai. **Nhảy** và **Vả** vẫn thực hiện một lần mỗi khi bấm.
+
+Hai người dùng chung bàn phím sẽ dùng chung ba lựa chọn. Khi chơi qua mã phòng, mỗi máy dùng cài đặt của mình. Nếu được phép lưu dữ liệu, trình duyệt ghi nhớ lựa chọn trên máy đó bằng `localStorage`.
+
+### Phím và nút cảm ứng
+
+Hai cột người chơi dưới đây dành cho chế độ dùng chung bàn phím. Khi chơi qua mã, cả hai máy đều dùng cột **Người 1** hoặc nút cảm ứng tương ứng.
+
+| Thao tác | Người 1 | Người 2 | Màn hình cảm ứng |
+| --- | --- | --- | --- |
+| Di chuyển hoặc chỉnh hướng khi ngắm | WASD | Phím mũi tên | Kéo cần ảo |
+| Nắm, cùng bê hoặc đặt | E | O | Nắm, Cùng bê hoặc Đặt |
+| Ngắm hoặc cùng lấy đà, rồi ném | F | P | Ném |
+| Vả khi tay trống | F | P | Vả |
+| Xoay món đồ đang nắm | Q | U | Xoay |
+| Nhảy | Space | I | Nhảy |
+
+Dùng **V** hoặc nút **Toàn cảnh** để chuyển góc nhìn, **Esc** để tạm dừng và **R** để chơi lại. Khi chơi đơn, bạn cũng có thể di chuyển bằng phím mũi tên.
+
+### Giơ tay, ôm và kéo nhau
+
+- Ở đầu nhà 01, chọn **Tập chơi → Tự tập chơi**. Để P1 đứng yên rồi bấm **O** cho P2 ôm P1. Dùng phím mũi tên để kéo bạn. Nếu P1 đi ngược lại bằng WASD, hai người sẽ giằng co. Bấm **O** lần nữa để buông. Nếu dùng **Bấm giữ**, nhả phím để buông.
+- Bấm **Nắm** khi tay trống và xung quanh không có món nào trong tầm với. Nhân vật giơ tay chờ. Đi tới món đồ để tự nắm hoặc bước sát đồng đội để ôm. Tường, kính và đồ chắn lối sẽ ngăn hai người nắm xuyên qua.
+- Với kiện nhỏ, hai người có thể nắm từ hai phía sau khi một người đã nhấc lên. Đi cùng hướng để kéo đi, ngược hướng để giằng co, lệch hướng để xoay món đồ. Khi một người buông trước, người kia tiếp tục bê món nhẹ. Khi cùng lấy đà, chỉ một người cần ra lệnh ném.
+- Khi chơi bằng mã phòng, chọn **Tạm dừng → Điều khiển trên máy này** để đổi riêng cách bấm trên từng thiết bị.
+
+### Tốc độ khi bê đồ
+
+Trên nền phẳng, chạy tay không đạt 4,42 m/s. Mỗi nhóm đồ có một tốc độ tối đa. Bùn, băng chuyền, vật cản và thú cưng vẫn có thể ảnh hưởng đến chuyển động.
+
+| Tình huống | So với chạy tay không | Tốc độ tối đa |
+| --- | ---: | ---: |
+| Tay không | 100% | 4,42 m/s |
+| Bê thùng, ghế, vali và các món nhỏ khác | 80% | 3,54 m/s |
+| Bê TV, máy giặt, bếp, tủ, bàn cà phê hoặc đồ cồng kềnh một người | 65% | 2,87 m/s |
+| Hai người khiêng sofa, bàn lớn, bàn làm việc, ghế dài, tủ sách hoặc tủ thấp | 50% | 2,21 m/s |
+| Hai người khiêng giường | 40% | 1,77 m/s |
+
+Ở chế độ chơi đôi, cả hai đi cùng hướng để đạt tốc độ trong bảng. Nếu một người dừng nhưng vẫn nắm, người kia chỉ kéo được cả nhóm ở nửa tốc độ khiêng. Hai người kéo ngược nhau với lực bằng nhau thì món đồ đứng yên hoặc xoay theo vị trí của hai tay.
+
+Nếu chỉ một người nắm đồ hai sao tím, người đó có thể kéo hay đẩy cho món đồ nhích tối đa **18 cm** tính từ vị trí nghỉ. Buông rồi nắm lại một mình không cộng thêm quãng đường. Đi vòng để xoay cho vừa cửa, sau đó nhờ bạn nắm đầu còn lại để cùng khiêng. Ở chế độ chơi đơn, các món cần hai người vẫn là vật cản cố định.
+
+### Cách xếp xe
+
+- **Chơi đơn** chỉ chuyển đồ nhẹ có sao xanh lá. Đồ nặng ở nguyên chỗ và có thể chắn lối. **Chơi đôi** chuyển toàn bộ danh sách. Mỗi người nắm một đầu có sao tím của món nặng để cùng khiêng.
+- **Thả tại chỗ.** Buông Nắm khi muốn thả đồ. Vật rơi thẳng xuống dưới tay, giữ vị trí ngang và góc xoay lúc buông. Thả trước đuôi xe thì đồ rơi ra sân. Thả trên dốc thì đồ có thể trượt ngược xuống và bị chặn bởi chân người hoặc hàng khác.
+- **Đặt trên sàn gỗ.** Đi theo mũi tên trên dốc cho đến khi toàn bộ đáy món đồ qua mép sàn. Khi thấy **Đặt nhẹ**, bấm lại **Nắm** hoặc nhả nút nếu đã chọn **Bấm giữ**. Với vật nặng, cả hai cùng bê lên sàn rồi một người ra lệnh đặt. Muốn xếp lại, đến gần và nắm món trên cùng.
+- **Ném đồ nhẹ** bằng cách bắt đầu ngắm, dùng phím di chuyển hoặc cần ảo để chỉnh hướng rồi bấm lại nút **Ném** hoặc thả nút theo cài đặt. Tầm ném cố định **4,92 m** dù ngắm bao lâu. Hãy căn đường bay qua đuôi xe mở.
+- **Xoay đồ** theo góc tùy ý trong vòng 360°. Dừng xoay khi món đồ vừa thẳng với cửa. Nếu chọn **Bấm giữ**, chạm nhanh để chỉnh vài độ. Khi đi, đồ nhẹ quay dần theo hướng di chuyển.
+- **Phối hợp khiêng đồ nặng.** Người nắm đầu tiên có thể đi vòng quanh đầu mình đang giữ để xoay món đồ tại chỗ. Cần đủ hai người để khiêng. Đi cùng hướng để di chuyển, khác hướng để xoay cùng nhau. Vị trí và hướng nhìn của cả hai quyết định hướng ném. Muốn ném chéo, hãy đổi góc đứng và nhìn mũi tên báo hướng.
+- **Cùng lấy đà.** Khi cả hai đang nắm đồ, mỗi người dùng nút **Ném** của mình. Hai lần bắt đầu phải cách nhau tối đa **1,8 giây**. Với **Bấm một lần**, mỗi người bấm rồi nhấc tay. Với **Bấm giữ**, mỗi người giữ nút trong lúc lấy đà.
+- **Một người chọn nhịp ném.** Đợi vạch vào vùng xanh và mũi tên sáng theo hướng muốn ném. Lúc này, **P1 hoặc P2** bấm **Ném** lần nữa nếu dùng **Bấm một lần**, hoặc thả nút nếu dùng **Bấm giữ**. Đồ bay ngay theo hướng mũi tên. Người kia không cần xác nhận. Nếu ném trước khi cả hai cùng lấy đà hoặc khi vạch ở giữa nhịp, đồ sẽ rơi tại chân.
+- Đồ đặt xuống đất hoặc lên xe giữ góc vừa xoay. Hàng có thể va nhau và bật ngược ra qua đuôi xe mở. Thành bên giữ đồ xếp thấp, còn đồ trên cao có thể trượt qua thành. Chỉ những món đã nằm yên trong thùng xe mới được tính.
+- Kéo đồ điện đến khi phích cắm bật ra. Có thể ném đồ nhỏ qua kính để mở đường tắt. Với cổng có bàn đạp, một người đứng giữ cho người kia đi qua. Khi chơi đơn, có thể đứng trên bàn đạp để ném hàng qua rồi đi vòng lấy.
+- Bê bình gốm qua hết dốc rồi đặt nhẹ trên sàn gỗ. Ném sẽ làm vỡ ngay. Bình cũng vỡ sau ba lần va hoặc rơi, rồi xuất hiện lại ở gần điểm ban đầu. Những tờ giấy, đèn nhỏ hay đồ trang trí trên mặt bàn gắn cùng mô hình và không có nút riêng.
+- Tìm sao trên đồ dùng nhà tắm và ngoài sân. Bồn cầu có thể tháo sẽ làm nước phun lên. Chó và mèo canh sân trong các nhà 02, 05 và 08. Nhà 03 và 07 cần giữ bàn đạp, còn nhà 06 sử dụng cửa tự động.
+- Thanh xanh biểu thị tỷ lệ hàng trên xe. Vạch vàng tiến theo thời gian đến mốc nhanh. Cuối màn bạn có thể so sánh tỷ lệ hoàn thành đúng thời hạn với kết quả cuối cùng.
+
+### Cửa hẹp và vật cản
+
+- Một số cửa phòng trong nhà 02 đến 10 chỉ rộng 1,22 đến 1,58 m. Xoay món đồ trước khi vào cửa. Khi lối đi vướng, đứng cách cửa sổ vài bước, quay mặt về phía kính và ném một món vừa khung qua. Cú ném đầu làm vỡ kính. Bệ cửa vẫn chắn người và giường. Với đồ dễ vỡ, hãy đi vòng và đặt nhẹ.
+- **Dấu !** báo chó hoặc mèo sắp lao tới, hoặc thanh chắn đang chuyển động ở gần. Cún ở nhà 02 canh nửa sân phía dưới, cún ở nhà 08 canh nửa sân phía trên và khu bếp nướng. Mèo ở nhà 05 canh vườn cạnh vùng bùn. Vùng canh được tô trên sơ đồ 10 nhà.
+- Cún sủa hoặc mèo kêu trước khi đuổi theo. Hãy chạy khỏi sân hoặc bấm nhảy lúc chúng đến gần. Nếu cún cắn gấu quần, tốc độ giảm 48% trong khoảng 1,6 giây. Mèo vồ làm chậm 37% trong khoảng 1,2 giây. Vòng cam ở chân biến mất khi bạn hồi tốc độ. Khi một người rời sân, con vật chỉ có thể chuyển sang đuổi đồng đội còn đứng trong vùng. Sân trống thì nó quay về.
+
+## Mười căn nhà
+
+Có **142 món khi chơi đơn** và **168 món khi chơi đôi**. Danh sách cần chuyển và mốc thời gian thay đổi theo chế độ. Xếp đủ hàng lên xe để mở nhà kế tiếp. Mỗi nhà có tối đa 5 sao, tổng cộng **50 sao**.
+
+| Nhà | Tên | Chơi đơn | Chơi đôi | Độ khó |
+| --- | --- | ---: | ---: | ---: |
+| 01 | Chào buổi sáng | 6 | 7 | 1/5 |
+| 02 | Sân phơi nắng | 7 | 8 | 1/5 |
+| 03 | Gara của bác Tư | 9 | 9 | 2/5 |
+| 04 | Quán cóc dọn bàn | 10 | 12 | 2/5 |
+| 05 | Vườn sau cơn mưa | 13 | 15 | 3/5 |
+| 06 | Đèn treo hai lối | 15 | 18 | 3/5 |
+| 07 | Xưởng in cuối ngõ | 17 | 20 | 4/5 |
+| 08 | Đường ray sơn đỏ | 19 | 23 | 4/5 |
+| 09 | Kho hàng thất lạc | 22 | 26 | 5/5 |
+| 10 | Đêm hội bên hồ | 24 | 30 | 5/5 |
+
+Năm sao lần lượt tính theo số hàng đã xếp đủ, hai mốc thời gian, tình trạng hàng và thử thách riêng. Quá mốc thời gian vẫn được chơi tiếp. **Tùy chỉnh → Bật thêm giờ** áp dụng từ lần vào nhà tiếp theo. Trình duyệt lưu tiến độ, số sao cao nhất và thời gian tốt nhất của từng nhà khi cho phép lưu dữ liệu cục bộ.
+
+## Mô hình và âm thanh
+
+Chọn **Nhân vật** hoặc **Đạo cụ** ở menu chính để xem mô hình. Kéo để xoay, dùng bánh xe hoặc chụm hai ngón để thu phóng. Bật chế độ xem xương để kiểm tra khớp, tạm dừng và kéo thanh thời gian để xem từng tư thế. Chọn **Tải GLB** để xuất mẫu đang xem.
+
+Gói tài nguyên đi kèm có **77 tệp GLB** và **22 hiệu ứng âm thanh WAV**. Sáu nhân vật Bắp, Bông, Mật, Tít, PPA và TBV dùng chung bộ xương 16 khớp và 33 đoạn chuyển động. Khi nhập GLB, giữ màu đỉnh `COLOR_0`. Một đơn vị tương ứng một mét, trục +Y hướng lên và +Z hướng về trước. Chuyển động chạy tại chỗ cần kết hợp với chuyển vị của nhân vật trong trò chơi.
+
+## Dựng lại từ mã nguồn
+
+Cài Node.js và npm, mở cửa sổ lệnh trong thư mục **`src/`** của gói nguồn đã giải nén. Lần cài thư viện cần kết nối mạng.
+
+```sh
+npm ci
+node test-truck.mjs
+node capacity.mjs
+node tour.mjs
+node build.mjs Overpacked.html
+```
+
+- `node test-grip.mjs` kiểm tra nắm tay không, ôm đồng đội, kéo đồ chung và đồng bộ qua mạng. Sau khi chạy `npm run build`, dùng `node qa-control.mjs Overpacked.html` để thử ba tùy chọn bằng bàn phím và cảm ứng trong Chromium.
+- `node test-truck.mjs` kiểm tra mô phỏng nhặt, chuyển và xếp đồ lên xe.
+- `node yard-check.mjs` kiểm tra cảnh báo, nhảy né và giới hạn sân. `node neighborhoods.mjs --check-doors` kiểm tra đường đi và ném xuyên cửa kính. `node clearance.mjs` kiểm tra đường vận chuyển hình học cho 26 món nặng sau khi đã dọn đồ nhẹ.
+- `node test-turn.mjs` kiểm tra giữ nguyên góc khi đặt, quay đồ theo hướng đi, phối hợp ném chéo và đồng bộ góc với người chơi thứ hai. `node test-diagonal-pile.mjs` kiểm tra va chạm với nhiều góc quay trong thùng xe.
+- `node test-swing.mjs` thử cả hai hướng ném trên từng trục, từng cửa sổ thời gian, vật rơi, va chạm trên không và trạng thái truyền đến máy khách. `node test-piles.mjs` tạo nhiều lượt ném liên tiếp vào thùng xe trong sân thử.
+- `node capacity.mjs` thử 20 lượt xếp đủ hàng từ khu vực đuôi xe, gồm cả hai chế độ. Bài thử bắt đầu với từng món đặt sẵn ở sân.
+- `node qa-link.mjs` mở hai hồ sơ Chromium để kiểm tra ghép phòng khi máy chủ LAN đang chạy trên máy này. Có thể chỉ định trình duyệt bằng biến CHROME_PATH.
+- `node test-speed.mjs` đo tốc độ trên nền phẳng, tốc độ đi chéo và độ dịch chuyển tối đa của bảy món nặng khi chỉ nắm một đầu.
+- `node test-replay.mjs` phát lại đúng chuỗi thao tác của hai người ở nhà 01, kiểm tra lượt ném, vị trí vali trên dốc, số món giao và trạng thái ở máy thứ hai.
+- `node tour.mjs` chạy thử nhà 01 bằng thao tác mô phỏng và in chuỗi thao tác dạng JSON. Lệnh này không ghi đè tệp `tour.js` đã đóng gói.
+- `node build.mjs Overpacked.html` dựng trang, tạo `assets/` và dùng các tệp nhà trong `levels/`. Có thể chỉ định đích khác, chẳng hạn `node build.mjs ../web/Overpacked.html`, để xuất cả trang, tài nguyên và dữ liệu nhà sang thư mục riêng.
+
+### Các tệp thường chỉnh sửa
+
+| Tệp | Nội dung |
+| --- | --- |
+| `levels/01.js` đến `levels/10.js` | Mỗi tệp chứa một căn nhà, bố trí phòng, tường, đồ vật, xe và thiết bị. |
+| `index-levels.json` | Tên nhà, độ khó, mô tả và danh sách hàng hiển thị trước khi vào. Cập nhật cùng tệp nhà tương ứng khi thay đổi nhiệm vụ. |
+| `journey.mjs`, `atlas.mjs` | Menu, hướng dẫn, điều khiển, tiến độ và bản đồ. |
+| `lan.mjs`, `link.mjs`, `mirror.mjs` | Tạo phòng, ghép thiết bị và đồng bộ trò chơi. |
+| `sim.mjs`, `footprint.mjs`, `bay.mjs`, `play.mjs` | Luật chơi, va chạm, xếp xe và hiển thị trong màn. |
+| `town.mjs`, `fixtures.mjs`, `extra-decor.mjs` | Nhà, đường, xe tải, nội thất và sân vườn. |
+| `rig.mjs`, `motion.mjs`, `pets.mjs` | Bộ xương, chuyển động nhân vật và thú cưng. |
+| `score.mjs` | Nhạc nền và bộ phát âm thanh. |
+
+## Video chơi mẫu
+
+Video **Overpacked-Man-01.mp4** dài 54,5 giây, quay từ trò chơi ở 30 khung hình mỗi giây. Hai nhân vật thực hiện chuỗi lệnh mô phỏng điều khiển của hai người chơi. Để thử giống video, chọn **Bấm một lần** cho **Nắm** và **Bấm giữ** cho **Ném** và **Xoay**. Khi giằng co, phần trăm bên cạnh P1 và P2 biểu thị độ nghiêng cần điều khiển của từng người.
+
+| Mốc video | Thao tác |
+| --- | --- |
+| 00:02–00:06 | P1 và P2 ôm nhau, lần lượt kéo bạn theo mình. |
+| 00:13–00:18 | Hai người nắm cùng một ghế, kéo ngược hướng rồi đổi bên kéo mạnh hơn. |
+| 00:22–00:24 | P1 thử kéo sofa một mình. Món đồ nhích 18 cm rồi dừng. |
+| 00:25–00:31 | P2 nắm đầu còn lại. Hai người khiêng sofa đi được 2,21 m/s, bằng nửa tốc độ chạy tay không. |
+| 00:35–00:38 | Cả hai lấy đà. P1 nhả F ở giây 37,2 trong khi P2 vẫn giữ P. Cả hai buông sofa cùng lúc. |
+| 00:41–00:44 | P1 thả vali trên dốc và né sang bên. Vali trượt ngược ra sân khoảng 1,36 m. Xe vẫn chỉ có sofa. |
+| 00:45–00:48 | P1 nhặt lại chiếc vali, đi lên sàn gỗ rồi đặt xuống. Khi vali nằm yên, bộ đếm tăng lên 2/7. |
+
+Đây là lượt tập để thử các tương tác trên. Bạn có thể xem lại hoặc tự chơi từ đầu mà không ảnh hưởng tới tiến độ chiến dịch.
+
+## Ghi công âm nhạc
+
+Nhạc menu và một bản nhạc chơi thay thế được viết riêng cho Overpacked trong `score.mjs`. Bản mặc định khi chuyển nhà là [**Monkeys Spinning Monkeys**](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) của **Kevin MacLeod** ([incompetech.com](https://incompetech.com/)), phát hành theo [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Trò chơi phát lặp bản nhạc và điều chỉnh âm lượng khi chạy.
+
+Bản nhạc được tìm thấy qua [101 Soundboards](https://www.101soundboards.com/sounds/567483-kevin-macleod-monkeys-spinning-monkeys). Bản MP3 dùng trong game lấy từ tác giả. Video màn đầu dùng một đoạn nhạc đã chỉnh âm lượng và phối với hiệu ứng của trò chơi.

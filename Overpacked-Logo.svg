@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 270" width="1360" height="270" role="img" aria-labelledby="ovpTitle" stroke-linecap="round" stroke-linejoin="round">
+  <title id="ovpTitle">OVERPACKED</title>
+  <defs>
+    <linearGradient id="ovpGold" x2="0" y2="1">
+      <stop stop-color="#fff7ac"/>
+      <stop offset=".24" stop-color="#ffed72"/>
+      <stop offset=".70" stop-color="#ffd341"/>
+      <stop offset="1" stop-color="#ffae21"/>
+    </linearGradient>
+    <linearGradient id="ovpMint" x2="0" y2="1">
+      <stop stop-color="#e1fff1"/>
+      <stop offset=".25" stop-color="#9cffe2"/>
+      <stop offset=".68" stop-color="#5aefd1"/>
+      <stop offset="1" stop-color="#24cdbd"/>
+    </linearGradient>
+    <linearGradient id="ovpBox" x1=".14" y1=".04" x2=".57" y2="1">
+      <stop stop-color="#ffda61"/>
+      <stop offset=".7" stop-color="#ffa535"/>
+      <stop offset="1" stop-color="#ff7c28"/>
+    </linearGradient>
+    <linearGradient id="ovpSide" x2="0" y2="1">
+      <stop stop-color="#ff9a2e"/>
+      <stop offset="1" stop-color="#e75028"/>
+    </linearGradient>
+    <!-- Hand-cut letter silhouettes. All counters remain open at icon size. -->
+    <path id="ovpO" fill-rule="evenodd" d="M53 0Q85-1 97 18Q106 32 106 67Q106 105 94 118Q81 132 52 132Q20 132 9 114Q0 100 0 66Q0 30 12 16Q24 0 53 0ZM53 31C39 31 36 39 36 65C36 94 39 101 53 101C67 101 70 95 70 65C70 39 67 31 53 31Z"/>
+    <path id="ovpV" d="M9 2L31 2Q38 2 39 10L54 87L69 10Q70 2 77 2L100 2Q110 2 107 12L80 122Q78 130 68 130L39 130Q30 130 28 122L1 13Q-2 2 9 2Z"/>
+    <path id="ovpE" d="M10 2L80 2Q89 2 89 11V24Q89 33 80 33H36V52H73Q81 52 81 60V71Q81 79 73 79H36V99H82Q91 99 91 108V121Q91 130 82 130H10Q1 130 1 120V12Q1 2 10 2Z"/>
+    <path id="ovpR" fill-rule="evenodd" d="M11 2L55 1Q79 0 91 10Q104 20 104 43Q104 68 83 78L105 117Q112 130 99 130H77Q68 130 65 122L47 87H37V121Q37 130 28 130H10Q1 130 1 121V12Q1 3 11 2ZM37 30V60H52Q69 60 69 44Q69 30 52 30Z"/>
+    <path id="ovpP" fill-rule="evenodd" d="M11 2L54 1C87 0 104 13 104 45C104 76 89 90 57 90H37V121Q37 130 28 130H10Q1 130 1 121V12Q1 3 11 2ZM37 30V61H51Q69 61 69 45Q69 30 52 30Z"/>
+    <path id="ovpA" fill-rule="evenodd" d="M41 2H71Q80 2 82 11L111 119Q114 130 103 130H83Q75 130 73 122L70 108H40L37 122Q35 130 27 130H8Q-3 130 0 119L30 11Q32 2 41 2ZM55 34L43 81H67Z"/>
+    <path id="ovpC" d="M56 0C84 0 101 11 103 36Q104 43 97 45L77 49Q69 51 68 44C65 34 62 31 54 31C40 31 36 38 36 66C36 93 40 101 54 101C63 101 67 96 69 86Q70 79 78 81L98 85Q105 87 104 95C100 119 84 132 54 132C15 132 0 115 0 66C0 18 15 0 56 0Z"/>
+    <path id="ovpK" d="M10 2H28Q37 2 37 11V53L66 9Q70 2 78 2H98Q111 2 104 14L71 61L107 118Q114 130 101 130H78Q71 130 67 123L44 84L37 94V121Q37 130 28 130H10Q1 130 1 121V11Q1 2 10 2Z"/>
+    <path id="ovpD" fill-rule="evenodd" d="M11 2L52 1C92 1 107 20 107 66C107 113 92 130 52 130H11Q1 130 1 120V12Q1 3 11 2ZM37 31V100H50C66 100 71 95 71 66C71 37 66 31 50 31Z"/>
+    <g id="ovpOver">
+      <use href="#ovpO" transform="translate(260 66) rotate(-7 53 75) scale(1 1.18)"/>
+      <use href="#ovpV" transform="translate(366 54) rotate(-4 54 77) scale(.99 1.20)"/>
+      <use href="#ovpE" transform="translate(479 51) rotate(-3 45 76) scale(1 1.19)"/>
+      <use href="#ovpR" transform="translate(577 44) rotate(-2 53 78) scale(1 1.22)"/>
+    </g>
+    <g id="ovpPacked">
+      <use href="#ovpP" transform="translate(693 32) rotate(2 52 82) scale(1 1.30)"/>
+      <use href="#ovpA" transform="translate(789 42) rotate(1 56 82) scale(1 1.24)"/>
+      <use href="#ovpC" transform="translate(905 49) rotate(2 52 77) scale(.99 1.19)"/>
+      <use href="#ovpK" transform="translate(1015 49) rotate(2 54 79) scale(.98 1.22)"/>
+      <use href="#ovpE" transform="translate(1128 59) rotate(4 46 78) scale(1 1.19)"/>
+      <use href="#ovpD" transform="translate(1227 67) rotate(6 54 78) scale(.96 1.20)"/>
+    </g>
+    <g id="ovpWord"><use href="#ovpOver"/><use href="#ovpPacked"/></g>
+    <path id="ovpPackage" d="M62 84Q63 74 78 67L128 42Q138 37 152 39L232 56Q246 59 248 73Q258 134 241 192Q238 203 226 210L201 228Q193 234 181 234Q124 237 75 218Q67 215 65 204Q50 143 62 84Z"/>
+    <path id="ovpSpeed" fill="none" d="M22 100H73M11 139H57M31 178H69"/>
+  </defs>
+  <!-- The cream pinstripe keeps the navy silhouette readable over dark scenery. -->
+  <g stroke="#fff6d7" fill="#fff6d7" stroke-width="37">
+    <use href="#ovpWord" x="5" y="15"/><use href="#ovpWord"/>
+  </g>
+  <g stroke="#10233f" fill="#10233f" stroke-width="28">
+    <use href="#ovpWord" x="5" y="15"/><use href="#ovpWord" x="3" y="8"/><use href="#ovpWord"/>
+  </g>
+  <path d="M307 109L317 179M962 110L968 145M1110 124L1108 148" stroke="#10233f" stroke-width="20"/>
+  <g>
+    <use href="#ovpOver" x="3" y="13" fill="#db5c17"/>
+    <use href="#ovpPacked" x="3" y="13" fill="#007685"/>
+    <use href="#ovpOver" x="1.5" y="8" fill="#ff8424"/>
+    <use href="#ovpPacked" x="1.5" y="8" fill="#10abaf"/>
+  </g>
+  <g stroke="#fff9c8" stroke-width="3.3" paint-order="stroke fill">
+    <use href="#ovpOver" fill="url(#ovpGold)"/>
+    <use href="#ovpPacked" stroke="#d4fff2" fill="url(#ovpMint)"/>
+  </g>
+  <!-- Painted highlights on the shoulders of each glyph. -->
+  <g fill="none" stroke="#fffefa" stroke-width="6.2" opacity=".96">
+    <path d="M269 108Q273 85 291 82M300 80L305 79M372 73L387 72M485 82V67L519 66M586 71V59L620 58M635 58H640"/>
+    <path d="M710 64V45L754 46M766 47L770 48M825 72L829 56H850M919 89Q924 62 950 61M1030 82L1031 62L1046 63M1075 78L1086 63M1142 86L1143 71L1178 73M1243 89L1244 78L1275 81"/>
+  </g>
+  <!-- Express parcel mascot, sprung lid and a folded paper seal. -->
+  <g stroke-width="21" stroke="#fff6d7"><use href="#ovpSpeed" x="4"/></g>
+  <g stroke-width="16" stroke="#10233f"><use href="#ovpSpeed" x="4"/></g>
+  <g stroke-width="7" stroke="#85f6dd"><use href="#ovpSpeed" x="4"/></g>
+  <g transform="translate(11 6) scale(.94 .96) rotate(-9 154 140)">
+    <use href="#ovpPackage" fill="#fff6d7" stroke="#fff6d7" stroke-width="29" y="4"/>
+    <use href="#ovpPackage" fill="#10233f" stroke="#10233f" stroke-width="21" y="5"/>
+    <use href="#ovpPackage" fill="url(#ovpBox)" stroke="#10233f" stroke-width="15"/>
+    <path d="M195 102L246 66Q257 139 241 192Q238 203 226 210L195 230Q208 156 195 102Z" fill="url(#ovpSide)" stroke="#10233f" stroke-width="7"/>
+    <path d="M64 82Q64 74 78 67L128 42Q138 37 152 39L232 56Q244 59 246 67L195 102Q141 106 64 82Z" fill="#ffe17b" stroke="#10233f" stroke-width="7"/>
+    <path d="M77 80L132 52Q143 46 161 52" stroke="#fff5bc" stroke-width="7" fill="none"/>
+    <path d="M71 101Q64 134 70 159" fill="none" stroke="#ffef93" stroke-width="7"/>
+    <path d="M109 94L166 42L198 49L141 101L142 130L134 127L127 133L119 126L110 130Z" fill="#fff3cb" stroke="#804322" stroke-width="5"/>
+    <path d="M110 95L140 101L142 130L134 127L127 133L119 126L110 130Z" fill="#ffd590"/>
+    <path d="M112 95L137 100" stroke="#edaa68" stroke-width="5"/>
+    <path d="M215 142L224 127L232 134M223 132L221 162" stroke-width="7" fill="none" stroke="#793640"/>
+    <path d="M212 174L229 168" stroke="#793640" stroke-width="5"/>
+    <g fill="#11223e">
+      <ellipse cx="95" cy="153" rx="9" ry="14"/><ellipse cx="162" cy="161" rx="9" ry="14"/>
+    </g>
+    <g fill="#fff9da"><circle cx="92" cy="148" r="3"/><circle cx="159" cy="156" r="3"/></g>
+    <path d="M111 178Q124 200 144 182" stroke="#10233f" fill="none" stroke-width="8"/>
+    <g fill="#fb6247"><ellipse cx="87" cy="174" rx="12" ry="6"/><ellipse cx="169" cy="183" rx="12" ry="6"/></g>
+  </g>
+  <g fill="#ffcf38" stroke="#10233f" stroke-width="7">
+    <path d="M66 16Q69 41 92 43Q68 48 66 70Q61 47 41 43Q62 40 66 16Z"/>
+    <path d="M1097 12Q1099 31 1118 33Q1099 36 1097 54Q1093 36 1077 33Q1094 31 1097 12Z"/>
+  </g>
+</svg>
