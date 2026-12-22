@@ -25,19 +25,7 @@ button:hover{background:#ecf0f5}
 button:active{transform:scale(.965)}
 :focus-visible{outline:3px solid #ffad35;outline-offset:2px}
 svg{display:block;flex-shrink:0;width:20px;height:20px}
-header,.row,.band,.bar,.brand,.tools,.sectionhead,.names,.stat,.log,.chips{display:flex;align-items:center}
-header,.sectionhead,.names,.stat{justify-content:space-between}
-header{background:white;padding:0 max(22px,3vw);height:76px;border-bottom:1px solid var(--edge);position:relative;gap:12px}
-.brand{gap:11px;font-weight:800;letter-spacing:-1.05px;font-size:24px}
-.brand svg{width:42px;height:42px}
-nav{display:flex;align-items:center;padding:4px;border-radius:16px;background:#eff3f6;gap:3px;position:absolute;left:50%;transform:translateX(-50%)}
-nav button{color:var(--sub);font-size:14px;white-space:nowrap;padding:0 20px}
-nav button.active{background:var(--ink);color:white;box-shadow:0 2px 5px #17284123}
-.tools{gap:6px}.tools button,.ico{padding:0;width:40px}
 .outline{border:1px solid var(--edge);background:#fff}
-#download{background:var(--blue);color:white;font-weight:700;font-size:13px}
-#download:hover{background:#1646b9}
-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30.4vw,465px);gap:20px;padding:20px 2.35vw 24px;height:calc(100dvh - 76px);min-height:532px;max-width:1990px;margin:auto}
 .viewport,aside{border:1px solid var(--edge);border-radius:23px;overflow:hidden;background:white;box-shadow:0 3px 0 #15253d05;min-width:0}
 .viewport{display:flex;flex-direction:column;position:relative}
 #stage{position:relative;flex:1;overflow:hidden;min-height:0;background:#a8dddc;isolation:isolate}
@@ -46,213 +34,38 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30.4vw,465px);
 #stage:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,#054c6e1c);pointer-events:none;z-index:1}
 .hud{position:absolute;z-index:2;left:18px;right:18px;pointer-events:none}
 .hud button,.hud select{pointer-events:auto}
-#topHud{top:17px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#bottomHud{bottom:16px;display:flex;justify-content:space-between;align-items:end;gap:6px}
-.soft{display:flex;align-items:center;background:#ffffffed;color:var(--ink);box-shadow:0 2px 6px #21365217;border:1px solid #fff9;border-radius:13px;min-height:42px;font-size:13px;font-weight:700}
-.soft button{border-radius:11px}
-.soft svg{width:18px;height:18px}
-.soft button.on{background:#e0eaff;color:var(--blue)}
-.titlelabel{padding:10px 15px;gap:9px}
-.titlelabel .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0db583;box-shadow:0 0 0 3px #bdf1e0}
-#guidance{font-size:12px;font-weight:600;line-height:1.45;padding:9px 13px;min-height:36px;gap:8px}
-#guidance svg{width:16px}
-#views button{font-size:13px}
-#zoom{flex-shrink:0}.square{padding:0;width:42px}
-.controls{padding:16px 22px 19px;display:flex;align-items:center;gap:16px;min-height:95px}
-#clip{display:flex;flex-direction:column;gap:4px;min-width:120px;flex-shrink:0}
-#clip b{font-size:17px;letter-spacing:-.35px;line-height:1.3}
-#clip small,.muted{color:var(--sub);font-size:12px}
-button.play{width:48px;height:48px;border-radius:50%;background:var(--ink);color:white;flex-shrink:0}
-#seek{flex:1;min-width:0;accent-color:var(--blue);margin:0;height:40px;cursor:pointer}
-#clock{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:66px;white-space:nowrap;text-align:right}
-#speed{min-height:38px;padding:0 7px;font-weight:600;border:1px solid var(--edge);font-size:13px}
-#loop.on{background:var(--wash);color:var(--blue)}
-aside{display:flex;flex-direction:column;min-height:0}
-#choose{padding:20px 19px 17px;border-bottom:1px solid var(--edge)}
-.sectionhead h2{font-size:17px;letter-spacing:-.43px;line-height:1.37;margin:0}
-.num{font-size:12px;color:#556989;background:#f0f4f9;font-weight:700;border-radius:15px;padding:4px 10px}
-#crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
-#crew button,#objects button{height:auto;position:relative;flex-direction:column;padding:2px 2px 7px;gap:4px;border-radius:14px;font-size:13px;border:2px solid transparent;box-shadow:inset 0 0 0 1px #0a2f4c0d;line-height:1.4}
-#crew button.active,#objects button.active{border-color:var(--blue);color:#143eac}
-#crew img{display:block;width:100%;max-height:92px;aspect-ratio:1.07;object-fit:contain;margin-top:1px}
-#crew button:first-child{background:#fff0d6}
-#crew button:nth-child(2){background:#fce7ed}
-#crew button:nth-child(3){background:#e2f5ed}
-#crew button:nth-child(4){background:#e4eafb}
-#crew button:hover img,#objects button:hover img{transform:translateY(-2px)}
-#crew button.active:after,#objects button.active:after{content:'✓';display:grid;place-items:center;background:var(--blue);color:white;position:absolute;right:3px;top:3px;border-radius:50%;width:18px;height:18px;font-size:12px;font-weight:800}
-#browse{display:flex;flex-direction:column;flex:1;min-height:0;padding:19px 0 0}
-#browse .sectionhead,.chips,#find{margin:0 19px}
-.chips{gap:6px;flex-wrap:wrap;padding:13px 0}
-.chips button{border:1px solid var(--edge);min-height:32px;padding:6px 10px;font-size:12px;line-height:1.25;color:var(--sub);border-radius:20px}
-.chips button.active{border-color:var(--ink);background:var(--ink);color:white}
-#find{border-radius:10px;border:1px solid #c7d7e0;padding:11px 12px;font-size:15px;margin-top:12px;width:calc(100% - 38px)}
-#scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 17px 17px;scrollbar-width:thin;scrollbar-color:#bdcbd8 transparent;min-height:78px}
-#motion,#objects{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#motion button{border-radius:11px;border:1px solid #dfE6eb;color:#283e59;min-height:48px;justify-content:flex-start;gap:9px;font-size:13px;padding:6px 11px;text-align:left;line-height:1.34}
-#motion svg{width:18px;height:18px;color:#657a99}
-#motion button.active{background:var(--wash);color:#174bbd;border:1px solid var(--blue);box-shadow:inset 0 0 0 .5px var(--blue)}
-#motion button.active svg{color:var(--blue)}
-#objects{grid-template-columns:repeat(3,minmax(0,1fr))}
-#objects button{background:#f1f5f7;font-size:12px;line-height:1.4;font-weight:600;justify-content:flex-start}
-#objects button.active{background:var(--wash)}
-#objects img{width:100%;aspect-ratio:1.2;object-fit:contain;padding:6px}
-.stat{border-top:1px solid var(--edge);padding:15px 20px;font-size:12px;color:var(--sub);gap:7px;white-space:nowrap}
-.stat span{display:flex;gap:6px;align-items:center}
-.stat svg{width:16px;height:16px}
-#objectInfo{justify-content:space-between;min-height:90px}
-#objectInfo b{font-size:19px}#objectInfo small{display:block;color:var(--sub);margin-top:5px}
-#yardInfo{padding:18px 20px;overflow:auto}
-#yardInfo p{line-height:1.65;font-size:13px;color:var(--sub)}
-#keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
-#keys span{display:flex;align-items:center;gap:7px;font-weight:600}
 kbd{background:#f1f5f7;border:1px solid var(--edge);border-bottom-width:2px;font:700 13px/28px 'Be Vietnam Pro';padding:0 6px;text-align:center;min-width:31px;border-radius:6px}
-#reset{margin-top:20px;width:100%}
 #stick{width:122px;height:122px;background:#fff7;border:2px solid #fffc;box-shadow:0 2px 8px #14345622;border-radius:50%;display:grid;place-items:center;touch-action:none;pointer-events:auto}
 #nub{width:53px;height:53px;background:white;border-radius:50%;box-shadow:0 3px 0 #455f84aa;color:#394d6a;display:grid;place-items:center}
 #actlist{display:grid;grid-template-columns:repeat(3,56px);gap:8px;pointer-events:auto}
 #actlist button{background:#fffffff2;height:54px;gap:2px;padding:2px;font-size:10px;border-radius:16px;box-shadow:0 3px 0 #2e405a66;flex-direction:column;touch-action:none}
 #actlist button:nth-child(1){background:#ffbd3f}#actlist button:nth-child(2){background:var(--blue);color:#fff}
 #joystick{bottom:18px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}
-#counter{color:#153c57;font-weight:700}
 #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);max-width:88vw;z-index:20;padding:12px 22px;border-radius:16px;color:white;background:var(--ink);font-weight:600;font-size:14px;box-shadow:0 4px 18px #15243a20}
-#hint{padding:9px 13px;font-size:13px;justify-content:center;line-height:1.3}
 [hidden]{display:none!important}
-@media(min-width:981px) and (max-width:1200px){
- main{gap:14px;padding:16px;grid-template-columns:minmax(0,1fr) 344px}
- .controls{gap:9px;padding:12px 15px}#clip{min-width:105px}#clip b{font-size:15px}
- #motion button{font-size:12px;gap:6px}
- nav button{padding:0 12px}
-}
 @media(max-width:980px){
- header{height:65px;padding:0 14px}.brand{font-size:20px}.brand svg{width:36px}nav button{font-size:12px;padding:0 10px}nav svg{display:none}
- main{gap:12px;padding:12px;height:calc(100dvh - 65px);grid-template-columns:minmax(0,1fr) 305px}
- .tools{gap:4px}.tools button{width:36px}#download{padding:0 9px}#download span{display:none}
- #choose,#yardInfo{padding:14px 12px}#browse{padding-top:13px}#browse .sectionhead,.chips,#find{margin-inline:12px}
- #find{width:calc(100% - 24px);font-size:16px}#scroll{padding-inline:11px}#crew{gap:6px;margin-top:10px}
- #motion button{font-size:12px;padding:5px 8px;gap:6px}
- #clip{min-width:0;grid-column:1/3;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}#clip b{font-size:15px}
- #playback{display:grid;grid-template-columns:40px 1fr auto auto;gap:4px 9px;min-height:90px;padding:10px 14px 12px}
- #clock{grid-column:3/5;grid-row:1;text-align:right}button.play{width:40px;height:40px}#speed{grid-row:2;grid-column:3}#loop{grid-column:4;grid-row:2}
- #clock,#clip small{font-size:11px}#clip small{display:none}
- .hud{left:11px;right:11px}#topHud{top:11px}#bottomHud{bottom:11px}
- .soft,.soft button,#guidance,#views button{font-size:12px}
- .soft button{padding:0 10px}#guidance{padding:8px 10px}
- #title{padding:9px 11px}#rotateInfo{display:none}
+ .hud{left:11px;right:11px}
  #stick{width:100px;height:100px}#actlist{gap:6px;grid-template-columns:repeat(3,50px)}#actlist button{height:48px}
 }
-@media(max-width:980px) and (orientation:portrait),(max-width:620px) {
- header{padding:7px 12px;height:106px;flex-wrap:wrap;gap:5px}
- .brand{font-size:20px}nav{position:static;order:3;width:100%;transform:none;padding:3px;gap:2px;border-radius:13px}
- nav button{flex:1;min-height:36px;padding:0 5px;border-radius:10px;gap:5px}nav svg{display:block;width:16px;height:16px}
- .tools button{min-height:37px}#download span{display:inline}
- main{display:flex;flex-direction:column;height:calc(100dvh - 106px);min-height:615px;gap:9px;padding:8px 9px max(8px,env(safe-area-inset-bottom))}
- .viewport,aside{border-radius:16px} .viewport{height:clamp(302px,49.5%,510px);flex-shrink:0}aside{flex:1}
- #choose{padding:8px 10px}#choose .sectionhead{display:none}
- #crew{margin:0;gap:6px}#crew img{max-height:56px}
- #crew button{font-size:11px;gap:0;padding:0 0 4px;border-radius:11px}#crew button.active:after{font-size:10px;width:15px;height:15px}
- .sectionhead h2{font-size:15px}
- #browse{padding-top:8px}#browse .sectionhead{display:none}
- .chips{gap:5px;padding:1px 0 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 9px}
- .chips button{padding:5px 9px;font-size:11px;white-space:nowrap;min-height:31px}
- #scroll{padding:3px 9px 13px}
- #motion{gap:6px}#motion button{min-height:42px;font-size:12px}
- #motion svg{width:17px}#objects{grid-template-columns:repeat(4,1fr);gap:5px}#objects button{font-size:10px}
- #find{padding:7px 10px;margin-top:1px;margin-bottom:7px}
- .stat{display:none}
- #playback{min-height:65px;padding:6px 11px 8px;gap:1px 8px}#playback button,#speed{min-height:35px;height:35px}
- #clip b{font-size:13px}button.play{width:35px}#seek{height:32px}#speed{font-size:12px}#loop{width:34px}
- #objectInfo{min-height:62px;font-size:12px;padding:8px 11px;gap:6px}#objectInfo b{font-size:14px}#objectInfo small{font-size:11px}#objectInfo button{font-size:12px;padding:4px 6px}
- .hud{left:8px;right:8px}#topHud{top:8px}#bottomHud{bottom:8px}
- .soft,.soft button,#views button,#guidance{min-height:34px;font-size:11px;border-radius:10px}#title{padding:6px 9px}.soft button{gap:5px}.soft svg{width:16px;height:16px}
- #guidance{display:none}.square{width:35px}#zoom{margin-left:auto}
- #hint{font-size:11px;max-width:61%;padding:6px 10px}
- body[data-mode=yard] .viewport{height:calc(100% - 98px)}
- body[data-mode=yard] aside{min-height:91px}body[data-mode=yard] #yardInfo{display:none}
+@media(max-width:980px) and (orientation:portrait),(max-width:620px){
+ .hud{left:8px;right:8px}
  #stick{width:98px;height:98px}#nub{width:44px;height:44px}#joystick{bottom:15px}#actlist{grid-template-columns:repeat(3,49px);gap:6px}
  #actlist button{font-size:10px}
-}
-@media(max-height:570px) and (orientation:landscape){
- header{height:49px;gap:6px}nav{padding:2px}nav button{min-height:33px}.brand{font-size:18px}
- main{height:calc(100dvh - 49px);min-height:285px;padding:6px;gap:7px;grid-template-columns:1fr 262px}.viewport,aside{border-radius:13px}
- #choose{padding:6px 9px}#choose .sectionhead,#browse .sectionhead,.stat,#guidance{display:none}
- #crew{margin:0}#crew button{padding-bottom:3px;font-size:10px;gap:0}
- #browse{padding-top:7px}.chips{padding:0 0 5px;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}.chips button{white-space:nowrap;font-size:10px;padding:3px 7px;min-height:28px}
- #motion{grid-template-columns:1fr;gap:5px}#motion button{min-height:36px}
- #playback{display:flex;gap:6px;padding:4px 9px;min-height:48px}#clock{display:none}#clip b{font-size:12px}
- #zoom{margin-left:auto}.soft,.soft button{min-height:34px}#topHud{top:6px}#bottomHud{bottom:7px}
- body[data-mode=yard] aside{display:none}body[data-mode=yard] main{grid-template-columns:1fr}
- #find{margin-top:0;margin-bottom:4px;padding:5px 8px}#actlist{grid-template-columns:repeat(3,47px)}
-}
-@media(max-width:360px){.brand{font-size:18px;gap:6px}.brand svg{width:30px}nav svg,#download span{display:none}.tools{gap:1px}#crew img{max-height:45px}#views button{font-size:10px;padding:2px 6px}#actlist{grid-template-columns:repeat(3,45px)}}
-#download{width:auto;padding:0 15px;white-space:nowrap}
-#startOver{display:none}
-body[data-mode=yard] #startOver{display:flex;padding:0;min-height:25px;width:27px}
-body[data-mode=yard] #title{padding:5px 9px 5px 13px}
-#seek{width:100%}
-@media(max-width:980px){
- #download{padding:0 10px}
- #clip{grid-row:1;grid-column:1/3}#play{grid-column:1;grid-row:2}#seek{grid-column:2;grid-row:2}
-}
-@media(max-width:980px) and (orientation:portrait),(max-width:620px){
- main{min-height:545px}.viewport{height:clamp(270px,49.5%,510px)}
- #crew img{max-height:52px}#choose{padding:6px 9px}#download{font-size:12px}
- #playback{grid-template-columns:35px minmax(0,1fr) auto 35px}
- .chips{gap:3px;justify-content:space-between}.chips button{font-size:clamp(10px,2.8vw,12px);padding-inline:clamp(5px,1.7vw,11px)}
- #hint{max-width:59%}
-}
-@media(max-width:340px){#hint{font-size:10px;max-width:55%}.chips button{padding-inline:4px}.chips{gap:2px}}
-@media(min-width:600px) and (max-width:980px) and (orientation:portrait){
- #crew img{max-height:80px}#motion{grid-template-columns:repeat(3,minmax(0,1fr))}#objects{grid-template-columns:repeat(6,minmax(0,1fr))}
- .chips{justify-content:start;gap:9px}#motion button,.chips button{font-size:14px}
- body[data-mode=yard] .viewport{height:calc(100% - 124px)}
 }
 %%CAMPAIGN%%
 </style>
 </head>
-<body data-mode="crew">
+<body data-mode="yard">
 <audio id="tripMotor" preload="auto" playsinline src="%%TRIP%%"></audio>
 <audio id="ignition" preload="auto" playsinline src="%%ENGINE%%"></audio>
-<header>
-<div class="brand"><img alt="Overpacked" src="%%LOGO%%" draggable="false"></div>
-<nav aria-label="Chế độ"><button class="active" data-mode="yard"><i i="game"></i>Menu</button><button data-mode="crew"><i i="users"></i>Nhân vật</button><button data-mode="props"><i i="box"></i>Đạo cụ</button></nav>
-<div class="tools"><button class="ico" id="audio" aria-label="Bật âm thanh" title="Bật âm thanh"><i i="mute"></i></button><button class="ico" id="full" title="Toàn màn hình" aria-label="Toàn màn hình"><i i="full"></i></button><button id="download"><i i="down"></i><span>Tải GLB</span></button></div>
-</header>
+<img hidden id="logoSource" alt="" src="%%LOGO%%">
 <main>
 <div class="viewport">
 <div id="stage">
-<canvas id="screen" aria-label="Mô hình 3D. Kéo để xoay và chụm hai ngón để thu phóng."></canvas>
-<div class="hud" id="topHud">
-<div class="soft titlelabel" id="title"><span class="dot"></span><span id="label">Bắp · Cáo</span><button id="startOver" aria-label="Chơi lại" title="Chơi lại"><i i="reset"></i></button></div>
-<div class="soft" id="views"><button id="camera" title="Đổi góc nhìn"><i i="camera"></i><span id="angle">Góc game</span></button><button class="square" id="recenter" title="Về góc mặc định" aria-label="Về góc mặc định"><i i="reset"></i></button></div>
-<div class="soft" id="hint" hidden></div>
+<canvas id="screen" aria-label="Overpacked · Chuyển nhà 3D"></canvas>
+<div id="joystick" class="hud" hidden><div id="stick" role="group" aria-label="Cần điều khiển"><div id="nub"></div></div><div id="actlist"></div></div>
 </div>
-<div class="hud" id="bottomHud"><div id="guidance" class="soft"><i i="orbit"></i><span>Kéo để xoay</span><span id="rotateInfo"> · Cuộn để phóng to</span></div>
-<div class="soft" id="zoom"><button id="skeleton" title="Hiện hoặc ẩn bộ xương" aria-label="Hiện hoặc ẩn bộ xương" class="square"><i i="bone"></i></button><button id="less" class="square" aria-label="Thu nhỏ" title="Thu nhỏ"><i i="minus"></i></button><button id="more" class="square" aria-label="Phóng to" title="Phóng to"><i i="plus"></i></button></div>
 </div>
-<div id="joystick" class="hud" hidden><div id="stick" role="group" aria-label="Cần điều khiển"><div id="nub"><i i="move"></i></div></div><div id="actlist"></div></div>
-</div>
-<div class="controls" id="playback">
-<button class="play" id="play" aria-label="Phát hoặc tạm dừng"><i i="pause"></i></button>
-<div id="clip"><b id="clipName">Đứng chờ</b><small id="clipCat"></small></div>
-<input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="Vị trí trong chuyển động">
-<span id="clock"></span>
-<select id="speed" aria-label="Tốc độ phát"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-<button class="ico on" id="loop" title="Lặp lại" aria-label="Lặp lại" aria-pressed="true"><i i="loop"></i></button>
-</div>
-<div class="controls" id="objectInfo" hidden><div><b id="objName"></b><small id="size"></small></div><button id="auto" class="outline"><i i="orbit"></i>Tự xoay</button></div>
-</div>
-<aside>
-<div id="choose"><div class="sectionhead"><h2>Đội chuyển nhà</h2><span class="num">06</span></div><div id="crew"></div></div>
-<div id="browse">
-<div class="sectionhead"><h2 id="section">Chuyển động</h2><span class="num" id="total">33</span></div>
-<input type="search" id="find" placeholder="Tìm đạo cụ…" aria-label="Tìm đạo cụ" hidden>
-<div class="chips" id="filters"></div>
-<div id="scroll"><div id="motion"></div><div id="objects" hidden></div><p id="empty" hidden>Không tìm thấy đạo cụ phù hợp.</p></div>
-<div class="stat"><span><i i="mesh"></i><span id="faces"></span></span><span id="jointStat"><i i="bone"></i>16 khớp</span><span><i i="cube"></i>GLB</span></div>
-</div>
-<div id="yardInfo" hidden></div>
-</aside>
 </main>
 <div role="status" id="toast" hidden></div>
 </body></html>

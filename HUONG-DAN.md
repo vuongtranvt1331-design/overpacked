@@ -38,16 +38,20 @@ Mỗi khi vào một nhà, **OVER** giữ nguyên vị trí, chỉ xe **PACKED**
 
 ## Chuyến đầu tiên
 
-1. Chọn **Tập chơi → Xem chơi mẫu · Phối hợp đôi** để xem hai nhân vật chuyển hàng ở nhà 01. Chọn **Tự tập chơi** để tập cùng bạn trên một bàn phím. Cả hai lượt đều dùng chế độ chơi đôi và không lưu sao hay mở khóa nhà mới.
-2. Chọn **Bắt đầu chơi** hoặc **Khu phố**. Dùng WASD, phím mũi tên hoặc cần ảo để lái xe. Đưa đầu xe vào cổng có mũi tên vàng để nhận nhiệm vụ. Bấm **V** hoặc chạm nút góc trên bên phải để xem toàn khu. Chạm số nhà để xe tự lái, điều khiển bằng tay để đổi hướng.
-3. Đọc danh sách hàng và thử thách riêng của nhà, chọn **Chơi đơn** hoặc **Chơi đôi · Cùng máy**, chọn nhân vật rồi nhấn **Vào nhà**.
+Trên menu chính, vào **Nhân vật**, chọn **Người 1** hoặc **Người 2**, chạm vào ảnh nhân vật rồi bấm **Xác nhận**. Nếu chọn trùng, hai người đổi ngoại hình cho nhau. Trò chơi lưu cặp nhân vật trên thiết bị. Trong phòng Co-op mới, cặp nhân vật do chủ phòng chọn. Lượt khôi phục dùng nhân vật trong bản lưu.
+
+Nút **Cài đặt** nằm dưới **Bắt đầu chơi**. Nút **Cài game** nằm cạnh **Cài đặt** trên điện thoại khi trang có thể hướng dẫn cài đặt.
+
+1. Chọn **Hướng dẫn → Xem chơi mẫu · Phối hợp đôi** để xem hai nhân vật chuyển hàng ở nhà 01. Chọn **Tự tập chơi** để tập cùng bạn trên một bàn phím. Cả hai lượt đều dùng chế độ chơi đôi và không lưu sao hay mở khóa nhà mới.
+2. Chọn **Bắt đầu chơi** rồi chọn **Chơi đơn** cho một người, **Chơi đôi** để dùng chung bàn phím hoặc **Co-op** để kết nối hai máy qua mã phòng. Dùng WASD, phím mũi tên hoặc cần ảo để lái xe. Đưa đầu xe vào cổng có mũi tên vàng để nhận nhiệm vụ. Bấm **V** hoặc chạm nút góc trên bên phải để xem toàn khu. Chạm số nhà để xe tự lái, điều khiển bằng tay để đổi hướng.
+3. Khi xe đến nhà, chọn lượt đã mở, xem danh sách hàng và thử thách riêng rồi nhấn **Vào nhà**. Để đổi chế độ, về menu chính và bấm **Bắt đầu chơi**. Nếu đang có một lượt chơi dở trên máy, bạn cũng có thể chọn **Chơi tiếp** tại đây.
 4. Với cài đặt mặc định, đến sát thùng giấy, bấm **E** một lần rồi đi qua cửa lớn bên phải. Bê thùng qua hết dốc. Khi đáy thùng đã ở trên sàn gỗ, bấm **E** lần nữa để đặt nhẹ. Đợi thùng nằm yên trong xe để được tính điểm.
 
 ## Chơi qua mã phòng
 
 Mỗi máy dùng một trình duyệt. Có thể ghép máy tính với máy tính, điện thoại hoặc máy tính bảng. Xoay ngang điện thoại. Cả hai máy cần mở cùng phiên bản và cùng cách kết nối.
 
-1. Chọn **Chơi qua mã** trên menu chính hoặc **Hai thiết bị** trong bảng nhiệm vụ.
+1. Cả hai người vào **Bắt đầu chơi → Co-op** từ menu chính.
 2. Chủ phòng chọn nhà đã mở, **Cùng lái xe qua khu phố 3D** hoặc một bản lưu. Khi cùng lái, chủ phòng điều khiển trước. Người kia có thể lái khi chủ phòng thả phím hoặc cần ảo. Khi đã chọn điểm bắt đầu, bấm **Tạo phòng · P1**. Chia sẻ riêng mã sáu ký tự cho bạn cùng chơi.
 3. Người còn lại nhập mã và bấm **Vào phòng · P2**. Hai máy tự bắt đầu khi kết nối thành công.
 4. Mỗi người dùng **WASD, E, F, Q, Space** hoặc các nút cảm ứng trên máy mình. Cả hai cùng dùng **E** để nắm, **F** để lấy đà và ném, **Q** để xoay. Mỗi máy có thể chọn kiểu bấm riêng. Khi khiêng đồ nặng, hai người cùng lấy đà rồi một trong hai người chọn nhịp ném.
@@ -56,7 +60,7 @@ Cả hai người đều có thể tạm dừng hoặc tiếp tục cho cả nh�
 
 ### Chơi tiếp trên hai máy
 
-Từ lúc bắt đầu chuyển đồ, máy chủ gửi vị trí nhân vật, đồ đạc, đồng hồ và trạng thái căn nhà cho máy kia. Cả hai trình duyệt tự lưu lượt chơi đôi gần nhất khoảng 1,7 giây một lần và khi tạm dừng. Để đổi chủ phòng, trên máy có bản lưu hãy mở **Chơi qua mã → Dùng bản lưu → Tạo phòng · P1**. Người còn lại nhập mã mới. Hai người cũng có thể chọn **Chơi tiếp · Cùng máy** để dùng chung bàn phím.
+Từ lúc bắt đầu chuyển đồ, máy chủ gửi vị trí nhân vật, đồ đạc, đồng hồ và trạng thái căn nhà cho máy kia. Cả hai trình duyệt tự lưu lượt chơi đôi gần nhất khoảng 1,7 giây một lần và khi tạm dừng. Để đổi chủ phòng, trên máy có bản lưu hãy mở **Bắt đầu chơi → Co-op → Dùng bản lưu → Tạo phòng · P1**. Người còn lại nhập mã mới. Hai người cũng có thể chọn **Chơi tiếp · Cùng máy** để dùng chung bàn phím.
 
 Bản lưu nằm trong trình duyệt trên từng máy. Hãy mở lại cùng địa chỉ trong cùng hồ sơ trình duyệt. Xóa dữ liệu trang hoặc thoát phiên riêng tư có thể làm mất tiến độ. Đồ đang cầm hoặc đang bay khi lưu sẽ được đặt xuống an toàn khi vào lại. Máy chủ tính vật lý chung, từng máy tự vẽ hình. Khi chơi LAN, một máy có thể cung cấp các tệp game cho cả hai.
 
@@ -66,7 +70,7 @@ Bản lưu nằm trong trình duyệt trên từng máy. Hãy mở lại cùng �
 
 ## Điều khiển
 
-Mở **Tùy chỉnh** từ menu chính hoặc khi tạm dừng. Bạn có thể chọn riêng cách bấm cho **Nắm**, **Ném** và **Xoay**. Cả ba mặc định là **Bấm một lần**. Các lựa chọn áp dụng cho phím và nút cảm ứng.
+Mở **Cài đặt** từ menu chính hoặc khi tạm dừng. Bạn có thể chọn riêng cách bấm cho **Nắm**, **Ném** và **Xoay**. Cả ba mặc định là **Bấm một lần**. Các lựa chọn áp dụng cho phím và nút cảm ứng.
 
 | Thao tác | Bấm một lần | Bấm giữ |
 | --- | --- | --- |
@@ -99,7 +103,7 @@ Dùng **V** hoặc nút **Toàn cảnh** để chuyển góc nhìn, **Esc** đ�
 
 ### Giơ tay, ôm và kéo nhau
 
-- Ở đầu nhà 01, chọn **Tập chơi → Tự tập chơi**. Để P1 đứng yên rồi bấm **O** cho P2 ôm P1. Dùng phím mũi tên để kéo bạn. Nếu P1 đi ngược lại bằng WASD, hai người sẽ giằng co. Bấm **O** lần nữa để buông. Nếu dùng **Bấm giữ**, nhả phím để buông.
+- Ở menu chính, chọn **Hướng dẫn → Tự tập chơi**. Để P1 đứng yên rồi bấm **O** cho P2 ôm P1. Dùng phím mũi tên để kéo bạn. Nếu P1 đi ngược lại bằng WASD, hai người sẽ giằng co. Bấm **O** lần nữa để buông. Nếu dùng **Bấm giữ**, nhả phím để buông.
 - Bấm **Nắm** khi tay trống và xung quanh không có món nào trong tầm với. Nhân vật giơ tay chờ. Đi tới món đồ để tự nắm hoặc bước sát đồng đội để ôm. Tường, kính và đồ chắn lối sẽ ngăn hai người nắm xuyên qua.
 - Với kiện nhỏ, hai người có thể nắm từ hai phía sau khi một người đã nhấc lên. Đi cùng hướng để kéo đi, ngược hướng để giằng co, lệch hướng để xoay món đồ. Khi một người buông trước, người kia tiếp tục bê món nhẹ. Khi cùng lấy đà, chỉ một người cần ra lệnh ném.
 - Khi chơi bằng mã phòng, chọn **Tạm dừng → Điều khiển trên máy này** để đổi riêng cách bấm trên từng thiết bị.
@@ -180,13 +184,7 @@ Từ lượt 2, bếp nướng, ô sân vườn, bàn cà phê và nhiều món 
 - Khi đủ hàng chính và đã ném chồng, chọn **Chốt đơn** hoặc tìm thêm bình. Thời gian tính sao được giữ khi hàng chính nằm yên. Nếu hàng chính rơi, bạn cần đưa lên lại và thời gian được tính tiếp. Đơn tự chốt khi đủ cả hai nhiệm vụ phụ. Khi chơi qua phòng, chủ phòng chốt đơn.
 - **Vả** bằng tay không có thể đẩy đồ nhẹ hoặc làm đổ đồ. Khi ném, màn hình có thể nằm úp hoặc ngửa. Nhấc lên để dựng lại. Muốn xếp chồng vững, đặt kiện có mặt rộng ở dưới và giữ tâm kiện bên trên nằm trong vùng được đỡ.
 
- Quá mốc thời gian vẫn được chơi tiếp. **Tùy chỉnh → Bật thêm giờ** áp dụng từ lần vào nhà tiếp theo. Trình duyệt lưu tiến độ, số sao cao nhất và thời gian tốt nhất của từng nhà khi cho phép lưu dữ liệu cục bộ.
-
-## Mô hình và âm thanh
-
-Chọn **Nhân vật** hoặc **Đạo cụ** ở menu chính để xem mô hình. Kéo để xoay, dùng bánh xe hoặc chụm hai ngón để thu phóng. Bật chế độ xem xương để kiểm tra khớp, tạm dừng và kéo thanh thời gian để xem từng tư thế. Chọn **Tải GLB** để xuất mẫu đang xem.
-
-Gói tài nguyên đi kèm có **77 tệp GLB** và **22 hiệu ứng âm thanh WAV**. Sáu nhân vật Bắp, Bông, Mật, Tít, PPA và TBV dùng chung bộ xương 16 khớp và 33 đoạn chuyển động. Khi nhập GLB, giữ màu đỉnh `COLOR_0`. Một đơn vị tương ứng một mét, trục +Y hướng lên và +Z hướng về trước. Chuyển động chạy tại chỗ cần kết hợp với chuyển vị của nhân vật trong trò chơi.
+ Quá mốc thời gian vẫn được chơi tiếp. **Cài đặt → Bật thêm giờ** áp dụng từ lần vào nhà tiếp theo. Trình duyệt lưu tiến độ, số sao cao nhất và thời gian tốt nhất của từng nhà khi cho phép lưu dữ liệu cục bộ.
 
 ## Dựng lại từ mã nguồn
 

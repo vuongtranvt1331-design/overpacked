@@ -23,7 +23,7 @@ const body=html.slice(bodyStart,html.indexOf('</body>'));
 const skin=html.slice(split,headEnd);
 if(split<0||headEnd<split||bodyStart<=0||body.includes('%%'))throw Error('Invalid shell template');
 const boot=html.slice(0,split)+fs.readFileSync(root+'boot.html','utf8');
-const source='document.getElementById("boot")?.remove();document.body.dataset.mode="crew";'+
+const source='document.getElementById("boot")?.remove();document.body.dataset.mode="yard";'+
  'document.head.insertAdjacentHTML("beforeend",'+JSON.stringify(skin)+');'+
  'document.body.insertAdjacentHTML("beforeend",'+JSON.stringify(body)+');\n'+r.outputFiles[0].text;
 // The same compressed release opens from file: without a server or fetch.

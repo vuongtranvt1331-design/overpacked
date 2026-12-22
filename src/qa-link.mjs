@@ -26,7 +26,7 @@ async function player(i){
  await p.goto(url.href,{waitUntil:'domcontentloaded'});
  await p.locator('#skipIntro:visible, #goNow:visible').first().waitFor();
  if(await p.isVisible('#skipIntro'))await p.click('#skipIntro');
- await p.locator('#roomHome').waitFor();
+ await p.click('#goNow');await p.locator('#roomHome').waitFor();
  await p.locator('#loadArea').waitFor({state:'hidden'});
  return p
 }

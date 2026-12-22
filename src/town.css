@@ -29,17 +29,15 @@ body[data-mode=yard] main .viewport{height:100%;margin:0;padding:0;border:0;bord
 #skipIntro:hover{background:#10233f}
 @media(max-height:425px){#skipIntro{top:6px;min-height:35px;font-size:12px}}
 .homeList{width:86%;display:grid;gap:clamp(12px,2.3vh,25px)}
-.homeList button,#homeTop button,#homeTop>span,#pinHome{border:3px solid #152945;border-radius:18px;color:#182c4a;background:#fff9ec;box-shadow:0 5px 0 #11243d;min-height:clamp(48px,7.3vh,85px);padding:8px 11px;font-size:clamp(15px,1.4vw,24px);font-weight:800;gap:10px}
+.homeList button,#pinHome{border:3px solid #152945;border-radius:18px;color:#182c4a;background:#fff9ec;box-shadow:0 5px 0 #11243d;min-height:clamp(48px,7.3vh,85px);padding:8px 11px;font-size:clamp(15px,1.4vw,24px);font-weight:800;gap:10px}
 .homeList button.gold{background:linear-gradient(#ffe676,#ffbb34);box-shadow:inset 0 -5px #fca029,0 6px 0 #11243d;min-height:clamp(58px,9.3vh,103px);font-size:clamp(20px,1.85vw,32px)}
 .homeList svg{width:1.37em;height:1.37em;stroke-width:2.5}
 .homeCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .homeCols button{font-size:clamp(12px,1.04vw,20px);padding:4px;gap:6px}
-.homeList button:hover,#homeTop button:hover{transform:translateY(-3px) rotate(-1deg);background:#a6ffea}
+.homeList button:hover{transform:translateY(-3px) rotate(-1deg);background:#a6ffea}
 .homeList button:active{transform:translateY(4px)}
-#homeTop,#pinHome,#dashboard,#manifestBar,#keytips,#vanBeacon,#sync,#loadArea{position:absolute;z-index:4}
-#homeTop{right:2.7vw;top:4.3vh;display:flex;gap:13px}
-#homeTop button,#homeTop>span,#pinHome{font-size:14px;padding:0 16px;min-height:43px;border-width:2px;border-radius:15px;display:flex;align-items:center;box-shadow:0 3px #142641}
-#homeTop>span{background:#ffe481}
+#pinHome,#dashboard,#manifestBar,#keytips,#vanBeacon,#sync,#loadArea{position:absolute;z-index:4}
+#pinHome{font-size:14px;padding:0 16px;min-height:43px;border-width:2px;border-radius:15px;display:flex;align-items:center;box-shadow:0 3px #142641}
 #pinHome{right:3vw;bottom:5vh;background:#142946ed;color:white;border:2px solid #ffffffc9}
 #loadArea{inset:0;background:#19324d;display:grid;place-items:center;font-size:22px;font-weight:800;color:white;z-index:11}
 
@@ -107,7 +105,7 @@ body[data-mode=yard] #tips{bottom:74px;max-width:75%;font-weight:700;background:
  body[data-mode=yard] #tips{bottom:142px;font-size:11px;max-width:87%;padding:7px 10px}
  #sync{top:68px;width:205px;font-size:11px;padding:6px 10px;border-radius:12px}
  #swingRail{height:7px;margin:6px 1px 2px}
- #homeTop{top:13px;right:15px}#homeTop button,#homeTop>span,#pinHome{font-size:12px;min-height:35px;padding:0 10px}
+ #pinHome{font-size:12px;min-height:35px;padding:0 10px}
 }
 @media(max-aspect-ratio: 1/1){
  #splash{align-items:flex-end;justify-content:center;background:linear-gradient(#132c5252,transparent 30%,#0e284a19 40%,#152a4be6)}
@@ -208,12 +206,6 @@ body.touchScreen #dashboard{
 }
 body.touchScreen #dashboard :is(#pauseGame,#wide){min-width:44px;min-height:44px}
 body.touchScreen #manifestBar{left:var(--pad-edge)}
-body.touchScreen #homeTop{
- right:var(--pad-edge);top:max(13px,env(safe-area-inset-top));gap:9px;white-space:nowrap
-}
-body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:6px}
-#homeTop #installHome{background:#9bffe1;color:#0c3c47}
-#homeTop #installHome:hover{background:#ccfff1}
 #sheet.install{width:min(94vw,505px);max-height:94dvh}
 #sheet.install .inside{padding:14px 20px 19px}
 #sheet .installTabs{
@@ -233,10 +225,8 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
 #sheet.install li strong{font-size:1.6em;line-height:.8;vertical-align:middle}
 #sheet.install p{margin:0;color:#3e5370;padding:9px 13px;background:#f2f6fb;border-radius:11px;font-size:12px}
 @media(max-width:740px){
- body.touchScreen #homeTop{gap:6px}
- body.touchScreen #homeTop button,body.touchScreen #starsNow{font-size:11px;padding:0 8px;min-height:40px}
  body.touchScreen #settingsHome{min-width:42px}
- body.touchScreen #settingsHome span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+
 }
 @media(max-height:420px){
  #sheet.install .sheetTop{padding:6px 16px}
@@ -250,7 +240,6 @@ body.touchScreen #homeTop button,body.touchScreen #starsNow{min-height:42px;gap:
 }
 
 /* Rooms */
-#roomHome{background:#97f1de}
 #sheet .netBadge{display:flex;gap:9px;align-items:center;color:#066354;font-size:14px;font-weight:800;background:#d8faef;border-radius:12px;padding:9px 12px;margin:0 0 14px}
 .netBadge svg{width:19px;height:19px}
 #sheet .netNote,#connText{font-size:13px;color:#405674;line-height:1.55;margin:14px 0}
@@ -495,3 +484,59 @@ body.onRoad :is(#splash,#dashboard,#manifestBar,#keytips,#tips,#joystick,#vanBea
 #sheet .stackGoal.met{background:#d1f8e4;color:#065944;border-color:#8edcba}
 #dashboard #closeJob:disabled{opacity:1;pointer-events:none}
 @media(max-height:520px){#sheet .stackGoal{font-size:11px;padding:5px 9px}#sheet .stackGoal b{font-size:12px}}
+/* The main menu owns outfits and mode selection. */
+#crewHome img{height:2.45em;width:2.45em;object-fit:contain;filter:drop-shadow(0 2px 0 #292f4330)}
+.homeSettings.single{grid-template-columns:1fr}
+#splash #installHome{background:#99efd9}
+#splash #installHome:hover{background:#bbffea}
+#splash #starsNow{font-size:inherit;color:#ffda61;padding:0 0 0 10px;margin-left:4px;border-left:1px solid #ffffff55;min-height:0}
+#sheet.modePicker,#sheet.wardrobe{width:min(92vw,570px);max-height:94dvh}
+#sheet.modePicker .inside,#sheet.wardrobe .inside{display:grid;gap:14px;padding:18px}
+#sheet .modeChoices{display:grid;gap:10px}
+#sheet .modeChoices button{display:flex;text-align:left;justify-content:flex-start;align-items:center;gap:14px;min-height:78px;padding:10px 16px 10px 10px;border:2px solid #182f4b;box-shadow:0 3px #182f4b;border-radius:17px;background:#fff9ed;color:#18324e}
+#sheet .modeChoices button:hover,#sheet .roster button:hover,#sheet .seats button:hover{background:#fff0b4}
+#sheet .modeChoices i{background:#ffcf52;border-radius:12px;display:grid;place-items:center;width:54px;height:54px;flex-shrink:0}
+#sheet .modeChoices i svg{width:29px;height:29px;stroke-width:2.4}
+#sheet #duoBtn i{background:#89ead6}
+#sheet #roomHome i{background:#c5b9ff}
+#sheet .modeChoices span,#sheet .seats span{display:grid;gap:3px;text-align:left}
+#sheet .modeChoices b,#sheet .seats b{font-size:17px;line-height:1.2;font-weight:800}
+#sheet .modeChoices small,#sheet .seats small{font-size:12px;line-height:1.4;color:#415973;font-weight:600}
+#sheet .modeChoices button>svg,#sheet .seats button>svg{margin-left:auto;stroke-width:3}
+#sheet .seats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheet .seats button,#sheet .roster button{position:relative;display:flex;gap:9px;min-width:0;border:2px solid #d8e4ea;background:#eff5fa;border-radius:15px;padding:8px 12px;color:#18324e}
+#sheet .seats button[aria-pressed=true]{border-color:#18324e;box-shadow:0 3px #18324e;background:#ffdc72}
+#sheet .seats button[data-seat="1"][aria-pressed=true]{background:#89ead6}
+#sheet .seats button[aria-pressed=false] svg{visibility:hidden}
+#sheet .seats img{height:53px;width:53px;object-fit:contain}
+#sheet .roster{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-top:5px}
+#sheet .roster button{font-weight:800;font-size:13px;gap:4px;flex-direction:column;align-items:center;padding:8px 1px}
+#sheet .roster img{width:100%;height:83px;object-fit:contain}
+#sheet .roster button[aria-pressed=true]{border-color:#173b56;background:#d1e7ff}
+#sheet .roster button:not([data-badge=""]):after{content:attr(data-badge);position:absolute;top:-6px;right:-2px;border-radius:8px;font-size:10px;padding:2px 5px;color:#172c46;background:#ffdc72;border:1.5px solid #173b56}
+#sheet .roster button[data-badge="P2"]:after{background:#89ead6}
+#sheet.wardrobe button.go,#sheet.modePicker button.go{margin:0}
+@media(max-height:520px){
+ #sheet.modePicker .inside,#sheet.wardrobe .inside{padding:10px 14px 14px;gap:9px}
+ #sheet .modeChoices{gap:9px}
+ #sheet .modeChoices button{min-height:51px;padding:5px 10px;gap:10px;border-radius:13px}
+ #sheet .modeChoices i{height:39px;width:39px}
+ #sheet .modeChoices i svg{width:24px;height:24px}
+ #sheet .modeChoices b,#sheet .seats b{font-size:14px}
+ #sheet .modeChoices small,#sheet .seats small{font-size:11px}
+ #sheet .seats button{padding:3px 9px}
+ #sheet .seats img{width:39px;height:39px}
+ #sheet .roster img{height:clamp(46px,16dvh,73px)}
+ #sheet .roster button{font-size:11px;padding:3px 0}
+ #splash #crewHome img{width:2.05em;height:2.05em}
+}
+@media(max-width:480px){
+ #sheet .roster{grid-template-columns:repeat(3,1fr);gap:11px 6px}
+ #sheet .seats button{gap:3px;padding:4px}
+ #sheet .seats svg{display:none}
+ #sheet .seats img{width:38px;height:38px}
+ #sheet .seats b{font-size:14px}
+ #sheet .seats small{font-size:10px}
+ #sheet .modeChoices button{gap:8px}
+ #sheet .modeChoices i{width:38px;height:38px}
+}

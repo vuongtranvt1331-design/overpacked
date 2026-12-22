@@ -73,7 +73,7 @@ async function run(kind){
   await page.locator('#goNow').waitFor();
  }
  async function campaign(){
-  await press('#goNow');
+  await press('#goNow');await press('#soloBtn');
   await page.locator('#district').waitFor();
   await page.locator('#pins button[data-house="1"]').waitFor();
   assert(!await page.isVisible('#depart'));

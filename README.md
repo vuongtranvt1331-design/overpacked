@@ -6,7 +6,8 @@ Cùng chuyển đồ qua 10 căn nhà, xoay sofa qua cửa hẹp và xếp hàng
 
 - Trên điện thoại dọc, chỉ trang hướng dẫn xoay máy được tải. Sau khi xoay ngang, trình duyệt mới tải game. Khi vào một nhà, **OVER** đứng yên trong khi xe **PACKED** chạy khỏi màn hình.
 - Hoạt cảnh tự chạy khi máy đã nằm ngang. Nếu trình duyệt chặn tiếng, chạm vào hoạt cảnh để bật âm thanh. Chạm logo ở menu để xem lại cảnh xe lùi về ghép với **OVER**.
-- Chọn **Khu phố**, lái xe bằng WASD, các phím mũi tên hoặc cần ảo. Chạm số nhà để xe tự lái. Đưa đầu xe vào cổng có mũi tên để nhận nhiệm vụ. Bấm V xem toàn khu.
+- Vào **Nhân vật** trên menu chính để chọn ngoại hình cho người 1 và người 2. Chọn **Cài đặt** ở hàng dưới để chỉnh âm thanh và cách điều khiển.
+- Bấm **Bắt đầu chơi** rồi chọn **Chơi đơn**, **Chơi đôi** trên cùng bàn phím hoặc **Co-op** qua mã phòng. Lái xe bằng WASD, các phím mũi tên hoặc cần ảo. Chạm số nhà để xe tự lái. Đưa đầu xe vào cổng có mũi tên để nhận nhiệm vụ. Bấm V xem toàn khu.
 - Trên điện thoại, xoay ngang máy rồi vào nhà để cần ảo và các nút cảm ứng tự hiện.
 - Trên iPhone, mở game trong Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi bấm **Thêm**. Mở lại từ biểu tượng hộp chữ O khi có mạng để máy lưu đủ dữ liệu cho lần chơi ngoại tuyến.
 - Trên máy tính, dùng WASD để đi, E để nắm, F để ném ngay theo hướng đang nhìn, Q để xoay và phím cách để nhảy. Người thứ hai dùng các phím mũi tên, O, P, U và I.
@@ -14,8 +15,8 @@ Cùng chuyển đồ qua 10 căn nhà, xoay sofa qua cửa hẹp và xếp hàng
 - Khoang xe giữ nguyên giữa các lượt ở mỗi nhà. Ném ít nhất một món lên món khác và giữ chồng hàng đứng vững trước khi chốt đơn.
 - Đồ nhẹ có thể trượt hoặc ngã khi bị vả. Màn hình ném đi có thể nằm úp. Đặt đồ nhỏ gần tâm kiện lớn để chồng hàng đứng vững.
 - Mở **Nhiệm vụ** bằng phím M để kiểm tra từng món hàng. Bấm V hoặc chạm biểu tượng dưới Nhiệm vụ để đổi góc nhìn. Nút tạm dừng ở góc trên bên trái. Nhấn Esc để tạm dừng, chỉnh âm thanh hoặc về menu chính.
-- Muốn chơi trên hai thiết bị, mở game trên cả hai máy, chọn **Chơi qua mã** rồi tạo hoặc nhập mã phòng. Chọn **Cùng lái xe qua khu phố 3D** để đi chung. Khi chủ phòng thả phím, bạn cùng chơi có thể lái xe. Cả hai trình duyệt đều lưu tiến độ. Để chơi tiếp từ một máy, chọn **Dùng bản lưu** trên máy ấy rồi tạo phòng mới.
-- Chọn **Tập chơi** để xem một lượt mẫu hoặc tự thử mà không ảnh hưởng tới tiến độ. Tiến độ lưu trong trình duyệt của bạn.
+- Muốn chơi trên hai thiết bị, mở game trên cả hai máy, chọn **Bắt đầu chơi → Co-op** rồi tạo hoặc nhập mã phòng. Chọn **Cùng lái xe qua khu phố 3D** để đi chung. Khi chủ phòng thả phím, bạn cùng chơi có thể lái xe. Cả hai trình duyệt đều lưu tiến độ. Để chơi tiếp từ một máy, chọn **Dùng bản lưu** trên máy ấy rồi tạo phòng mới.
+- Chọn **Hướng dẫn** để xem một lượt mẫu hoặc tự thử mà không ảnh hưởng tới tiến độ. Tiến độ lưu trong trình duyệt của bạn.
 
 ## Dựng game
 
