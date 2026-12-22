@@ -32,6 +32,8 @@ npm run build
 
 Mở `src/Overpacked.html` sau khi dựng. Xem [hướng dẫn chơi và phát triển](HUONG-DAN.md) và [ghi công thư viện, âm nhạc](LICENSES/).
 
+Đoạn giới thiệu 152 Studio dài 6,5 giây. Hai xe đẩy chuyền thùng hàng qua logo trước khi hiện chữ **Present**. Chọn **Bỏ qua** để vào thẳng menu. Phông chữ dùng bản rút gọn của [Press Start 2P](LICENSES/StudioPixel-OFL.txt).
+
 Tiếng xe được phối từ [ba bản thu CC0](LICENSES/Engine.txt) cùng tiếng báo lùi và tiếng khớp nối tổng hợp.
 
 Bản chơi dùng AAC stereo. Tệp MP3 gốc được giữ trong `src/`. Nhạc **Monkeys Spinning Monkeys** của [Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) được sử dụng theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

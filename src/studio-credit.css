@@ -1,0 +1,11 @@
+@font-face{font-family:StudioPixel;src:url("%%PIXEL%%") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+#intro.credit{background:white}
+#intro.credit :is(#introWash,.titleWrap){visibility:hidden}
+#studioCredit{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#fff;color:#14221c;overflow:hidden;pointer-events:none}
+#studioCredit img,#studioCredit span{grid-area:1/1;position:relative;z-index:1;opacity:0}
+#studioCredit img{width:min(76vw,53vh,480px);width:min(76vw,53dvh,480px);height:auto;image-rendering:pixelated;display:block}
+#studioCredit span{font:400 clamp(30.6px,5.1vw,54.4px)/1.3 StudioPixel,monospace;letter-spacing:.06em;text-indent:.06em}
+#stage #studioCredit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#intro.credit #skipIntro{background:#eff3f1;color:#37574f}
+#intro.credit #skipIntro:hover{background:#dfeae5}
+#intro.credit #skipIntro:focus-visible{outline-color:#168166}

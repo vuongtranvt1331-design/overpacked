@@ -8,13 +8,15 @@ import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('./',import.meta.url)),req=createRequire(import.meta.url);
 const dir=path.dirname(req.resolve('@fontsource/be-vietnam-pro/700.css'));
 const css=[400,600,700,800].map(w=>fs.readFileSync(path.join(dir,w+'.css'),'utf8').split('/*').filter(x=>x.includes('-latin-')||x.includes('-vietnamese-')).filter(x=>!x.includes('-latin-ext-')).map(x=>('/*'+x).replace(/src: url\(([^)]+\.woff2)\)[^;]*;/,'src: url(data:font/woff2;base64,'+fs.readFileSync(path.join(dir,'files','be-vietnam-pro-'+(x.includes('-vietnamese-')?'vietnamese':'latin')+'-'+w+'-normal.woff2')).toString('base64')+') format("woff2");')).join('\n')).join('\n');
-const r=await build({entryPoints:[root+'main.mjs'],write:false,bundle:true,minify:true,target:'es2020',legalComments:'inline',charset:'utf8'});
+const r=await build({entryPoints:[root+'main.mjs'],loader:{'.png':'dataurl'},write:false,bundle:true,minify:true,target:'es2020',legalComments:'inline',charset:'utf8'});
 const license=['three','fflate','lucide','@fontsource/be-vietnam-pro','peerjs','@msgpack/msgpack','eventemitter3','peerjs-js-binarypack','sdp','webrtc-adapter'].map(p=>{let d=path.dirname(req.resolve(p==='@fontsource/be-vietnam-pro'?p+'/700.css':p));const notice=p==='webrtc-adapter'?'LICENSE.md':'LICENSE';while(!fs.existsSync(path.join(d,notice))&&path.dirname(d)!==d)d=path.dirname(d);return p+'\n'+fs.readFileSync(path.join(d,notice),'utf8')}).join('\n');
 const template=fs.readFileSync(root+'app.html','utf8')
  .replace('%%TRIP%%',()=> 'data:audio/mpeg;base64,'+fs.readFileSync(root+'trip.mp3').toString('base64'))
  .replace('%%ENGINE%%',()=> 'data:audio/mpeg;base64,'+fs.readFileSync(root+'ignition.mp3').toString('base64'))
  .replace('%%ICON%%',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(root+'icon.svg').toString('base64'));
-const html=template.replace('%%LOGO%%',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(root+'logo.svg').toString('base64')).replace('%%CAMPAIGN%%',()=>fs.readFileSync(root+'campaign.css','utf8')+'\n'+fs.readFileSync(root+'town.css','utf8')).replace('%%FONTS%%',()=>css).replace('</body>',()=>'<script type="text/plain" id="notices">'+license+'</script></body>');
+const studioCSS=fs.readFileSync(root+'studio-credit.css','utf8').replace('%%PIXEL%%',()=> 'data:font/woff2;base64,'+fs.readFileSync(root+'studio-credit.woff2').toString('base64'));
+const studioLicense=fs.readFileSync(root+'StudioPixel-OFL.txt','utf8');
+const html=template.replace('%%LOGO%%',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(root+'logo.svg').toString('base64')).replace('%%CAMPAIGN%%',()=>fs.readFileSync(root+'campaign.css','utf8')+'\n'+fs.readFileSync(root+'town.css','utf8')+'\n'+studioCSS).replace('%%FONTS%%',()=>css).replace('</body>',()=>'<script type="text/plain" id="notices">'+license+'\nStudio Credit Pixel — Present subset\n'+studioLicense+'</script></body>');
 // Only the orientation prompt and page metadata are sent on first portrait
 // load. The stylesheet, fonts, artwork, sounds and app arrive together later.
 const split=html.indexOf('<link rel="icon"'),headEnd=html.indexOf('</head>');

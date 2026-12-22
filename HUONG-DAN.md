@@ -4,7 +4,7 @@
 
 Giải nén toàn bộ gói rồi mở **Overpacked.html** bằng trình duyệt hỗ trợ JavaScript và WebGL 2. Bạn có thể chơi ngoại tuyến ngay trên máy, không cần khởi động máy chủ. Trên thiết bị cảm ứng, hãy **xoay màn hình ngang**. Cần ảo và các nút thao tác tự hiện khi vào nhà. Có thể vừa kéo cần vừa bấm nút bằng ngón khác. Nếu điện thoại chỉ mở bản xem trước, chọn mở bằng trình duyệt hoặc truy cập bản đã đăng lên web.
 
-Khi xoay ngang điện thoại, hoạt cảnh tự chạy ngay khi tệp game tải xong. Nếu trình duyệt chặn âm thanh, bạn có thể chạm vào hoạt cảnh để nghe phần tiếng còn lại. Chữ **OVER** đứng yên khi xe **PACKED** chạy đi. Khi chuyển sang menu, cả cụm **OVER** nằm ở góc trái để xe lùi về ghép thành logo. Bấm **Bỏ qua** để vào menu ngay, hoặc chạm logo trong menu để xem lại. Nếu máy đang bật giảm chuyển động, game tự bỏ qua hoạt cảnh lần đầu.
+Khi xoay ngang điện thoại, hoạt cảnh tự chạy ngay khi tệp game tải xong. Hai xe đẩy chuyền thùng hàng qua logo 152 Studio, sau đó hiện dòng **Present**. Phần mở đầu này dài 6,5 giây và không có âm thanh. Tiếp theo là hoạt cảnh xe Overpacked nổ máy. Nếu trình duyệt chặn âm thanh, bạn có thể chạm vào hoạt cảnh để nghe phần tiếng còn lại. Chữ **OVER** đứng yên khi xe **PACKED** chạy đi. Khi chuyển sang menu, cả cụm **OVER** nằm ở góc trái để xe lùi về ghép thành logo. Bấm **Bỏ qua** để vào menu ngay, hoặc chạm logo trong menu để xem lại riêng phần xe Overpacked. Nếu máy đang bật giảm chuyển động, game tự bỏ qua hoạt cảnh lần đầu.
 
 ### Cài lên màn hình chính
 
@@ -215,6 +215,7 @@ node build.mjs Overpacked.html
 | --- | --- |
 | `levels/01.js` đến `levels/10.js` | Mỗi tệp chứa một căn nhà, bố trí phòng, tường, đồ vật, xe và thiết bị. |
 | `index-levels.json` | Tên nhà, độ khó, mô tả và danh sách hàng hiển thị trước khi vào. Cập nhật cùng tệp nhà tương ứng khi thay đổi nhiệm vụ. |
+| `studio-credit.mjs`, `studio-credit.css`, `152-studio.png` | Hoạt cảnh 152 Studio trước khi hiện logo Overpacked. |
 | `journey.mjs`, `opening.mjs`, `ignition.mp3` | Menu, hoạt cảnh khởi động, hướng dẫn, điều khiển và tiến độ. |
 | `atlas.mjs`, `district.mjs`, `facades.mjs` | Tải khu phố, lái xe và dựng mặt tiền từng nhà. |
 | `interiors.mjs`, `town.mjs` | Màu tường, vật liệu sàn, tranh trang trí và nội thất. |
@@ -240,6 +241,10 @@ Video **Overpacked-Man-01.mp4** của bản 9 dài 54,5 giây, quay từ trò ch
 | 00:45–00:48 | P1 nhặt lại chiếc vali, đi lên sàn gỗ rồi đặt xuống. Khi vali nằm yên, bộ đếm tăng lên 2/7. |
 
 Đây là lượt tập để thử các tương tác trên. Bạn có thể xem lại hoặc tự chơi từ đầu mà không ảnh hưởng tới tiến độ chiến dịch.
+
+## Hình hiệu mở đầu
+
+Logo 152 Studio sử dụng nguyên tệp PNG đã cung cấp. Dòng **Present** dùng Studio Credit Pixel, bản rút gọn của phông Press Start 2P do The Press Start 2P Project Authors phát triển. Gói nguồn lưu phông gốc, bản WOFF2 và giấy phép SIL Open Font License 1.1. Xem `LICENSES/StudioPixel-OFL.txt`.
 
 ## Ghi công âm nhạc
 

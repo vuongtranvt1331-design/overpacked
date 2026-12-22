@@ -1,3 +1,4 @@
+import {studioCredit} from './studio-credit.mjs';
 import {unlock} from './score.mjs';
 
 // The visual clock runs even if autoplay is blocked or media decoding is slow.
@@ -49,6 +50,7 @@ export function makeOpening({logo,stage,onMusic,available}){
   trail.append(el);return el
  });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let studio=null;
  let covered=false,open=false,started=false,raf=0,stamp=0,attempt=0,previewing=false;
  const trans=(o,t)=>o.setAttribute('transform',t);
  const opacity=(o,f)=>o.style.opacity=String(clip(f));
@@ -101,9 +103,14 @@ export function makeOpening({logo,stage,onMusic,available}){
   skipButton.style.visibility=skip?'visible':'hidden';
   covered=t<4.06;
  }
+ function clearStudio(){
+  if(!studio)return;
+  studio.remove();studio=null;intro.classList.remove('credit');
+  intro.setAttribute('aria-label','Overpacked')
+ }
  function finish(){
   if(!open)return;
-  attempt++;cancelAnimationFrame(raf);open=false;started=false;previewing=false;
+  clearStudio();attempt++;cancelAnimationFrame(raf);open=false;started=false;previewing=false;
   motor.pause();motor.currentTime=0;
   intro.hidden=true;intro.classList.remove('running');home.inert=false;
   home.style.removeProperty('opacity');replay.style.removeProperty('opacity');
@@ -116,7 +123,9 @@ export function makeOpening({logo,stage,onMusic,available}){
   pose(elapsed);raf=requestAnimationFrame(advance)
  }
  function joinSound(gesture=false){
-  if(!open||!started||previewing||motor.muted)return;
+  if(!open||previewing||motor.muted)return;
+  if(studio){if(gesture)unlock(true);return}
+  if(!started)return;
   if(gesture)unlock(true);
   const n=attempt;
   try{
@@ -132,6 +141,8 @@ export function makeOpening({logo,stage,onMusic,available}){
  }
  function startIfVisible(gesture=false){
   if(!open||started||previewing||document.hidden||!available())return;
+  if(studio){studio.resume();return}
+  measure();pose(0);
   started=true;stamp=performance.now();intro.classList.add('running');
   raf=requestAnimationFrame(advance);joinSound(gesture)
  }
@@ -139,7 +150,14 @@ export function makeOpening({logo,stage,onMusic,available}){
   if(open)return;
   if(reduced.matches&&!again){onMusic();return}
   open=true;home.inert=true;intro.hidden=false;previewing=false;
-  measure();pose(0);onMusic();startIfVisible(again)
+  skipButton.hidden=false;
+  if(!again){
+   covered=true;home.style.opacity='0';
+   intro.setAttribute('aria-label','152 Studio');intro.classList.add('credit');
+   skipButton.style.opacity='1';skipButton.style.visibility='visible';
+   studio=studioCredit(intro,()=>{clearStudio();startIfVisible()})
+  }
+  onMusic();startIfVisible(again)
  }
  function keys(e){
   if(!open||!available())return;
@@ -161,11 +179,12 @@ export function makeOpening({logo,stage,onMusic,available}){
  replay.onclick=()=>show(true);
  replay.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();show(true)}};
  window.addEventListener('keydown',keys);
- const suspend=()=>{if(open&&!previewing){attempt++;if(started)finish();else motor.pause()}};
+ const suspend=()=>{if(open&&!previewing){attempt++;if(studio)studio.pause();else if(started)finish();else motor.pause()}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else startIfVisible()});
  // A deterministic timeline is also used for exporting the opening sequence.
  intro.previewAt=ms=>{
-  if(!open)show();
+  if(!open)show(true);
+  clearStudio();measure();
   if(!previewing){previewing=true;attempt++;cancelAnimationFrame(raf);motor.pause()}
   skipButton.hidden=true;pose(Math.max(0,Math.min(duration,ms)));
  };
