@@ -38,7 +38,7 @@ Mỗi khi vào một nhà, **OVER** giữ nguyên vị trí, chỉ xe **PACKED**
 
 ## Chuyến đầu tiên
 
-Trên menu chính, vào **Nhân vật**, chọn **Người 1** hoặc **Người 2**, chạm vào ảnh nhân vật rồi bấm **Xác nhận**. Nếu chọn trùng, hai người đổi ngoại hình cho nhau. Trò chơi lưu cặp nhân vật trên thiết bị. Trong phòng Co-op mới, cặp nhân vật do chủ phòng chọn. Lượt khôi phục dùng nhân vật trong bản lưu.
+Trên menu chính, vào **Nhân vật**, chọn **Người 1** hoặc **Người 2**, chạm vào ảnh nhân vật rồi bấm **Xác nhận**. Nếu chọn trùng, hai người đổi ngoại hình cho nhau. Trò chơi lưu cặp nhân vật trên thiết bị. Trong Co-op, mỗi người chọn nhân vật trên máy của mình khi tạo hoặc vào phòng. Cả hai có thể chọn cùng một ngoại hình. Lựa chọn mới cũng áp dụng khi tiếp tục bản lưu qua mã phòng.
 
 Nút **Cài đặt** nằm dưới **Bắt đầu chơi**. Nút **Cài game** nằm cạnh **Cài đặt** trên điện thoại khi trang có thể hướng dẫn cài đặt.
 
@@ -51,7 +51,7 @@ Nút **Cài đặt** nằm dưới **Bắt đầu chơi**. Nút **Cài game** n�
 
 Mỗi máy dùng một trình duyệt. Có thể ghép máy tính với máy tính, điện thoại hoặc máy tính bảng. Xoay ngang điện thoại. Cả hai máy cần mở cùng phiên bản và cùng cách kết nối.
 
-1. Cả hai người vào **Bắt đầu chơi → Co-op** từ menu chính.
+1. Cả hai người vào **Bắt đầu chơi → Co-op** từ menu chính. Mỗi người bấm ảnh nhân vật mình muốn chơi trên máy của mình.
 2. Chủ phòng chọn nhà đã mở, **Cùng lái xe qua khu phố 3D** hoặc một bản lưu. Khi cùng lái, chủ phòng điều khiển trước. Người kia có thể lái khi chủ phòng thả phím hoặc cần ảo. Khi đã chọn điểm bắt đầu, bấm **Tạo phòng · P1**. Chia sẻ riêng mã sáu ký tự cho bạn cùng chơi.
 3. Người còn lại nhập mã và bấm **Vào phòng · P2**. Hai máy tự bắt đầu khi kết nối thành công.
 4. Mỗi người dùng **WASD, E, F, Q, Space** hoặc các nút cảm ứng trên máy mình. Cả hai cùng dùng **E** để nắm, **F** để lấy đà và ném, **Q** để xoay. Mỗi máy có thể chọn kiểu bấm riêng. Khi khiêng đồ nặng, hai người cùng lấy đà rồi một trong hai người chọn nhịp ném.
@@ -103,6 +103,8 @@ Dùng **V** hoặc nút **Toàn cảnh** để chuyển góc nhìn, **Esc** đ�
 
 ### Giơ tay, ôm và kéo nhau
 
+Đến sát vị trí cầm. Nếu còn cách một bước ngắn và lối trống, nhân vật sẽ tự bước tới khi bạn bấm Nắm. Nếu quá xa, tay chỉ giơ lên chờ. Đi tiếp tới khi chạm món đồ. Một bức tường hoặc món hàng khác chắn trước mặt sẽ ngăn bạn nắm.
+
 - Ở menu chính, chọn **Hướng dẫn → Tự tập chơi**. Để P1 đứng yên rồi bấm **O** cho P2 ôm P1. Dùng phím mũi tên để kéo bạn. Nếu P1 đi ngược lại bằng WASD, hai người sẽ giằng co. Bấm **O** lần nữa để buông. Nếu dùng **Bấm giữ**, nhả phím để buông.
 - Bấm **Nắm** khi tay trống và xung quanh không có món nào trong tầm với. Nhân vật giơ tay chờ. Đi tới món đồ để tự nắm hoặc bước sát đồng đội để ôm. Tường, kính và đồ chắn lối sẽ ngăn hai người nắm xuyên qua.
 - Với kiện nhỏ, hai người có thể nắm từ hai phía sau khi một người đã nhấc lên. Đi cùng hướng để kéo đi, ngược hướng để giằng co, lệch hướng để xoay món đồ. Khi một người buông trước, người kia tiếp tục bê món nhẹ. Khi cùng lấy đà, chỉ một người cần ra lệnh ném.
@@ -139,52 +141,46 @@ Nếu chỉ một người nắm đồ hai sao tím, người đó có thể ké
 - Kéo đồ điện đến khi phích cắm bật ra. Có thể ném đồ nhỏ qua kính để mở đường tắt. Với cổng có bàn đạp, một người đứng giữ cho người kia đi qua. Khi chơi đơn, có thể đứng trên bàn đạp để ném hàng qua rồi đi vòng lấy.
 - Bê bình gốm qua hết dốc rồi đặt nhẹ trên sàn gỗ. Ném sẽ làm vỡ ngay. Bình cũng vỡ sau ba lần va hoặc rơi, rồi xuất hiện lại ở gần điểm ban đầu. Những tờ giấy, đèn nhỏ hay đồ trang trí trên mặt bàn gắn cùng mô hình và không có nút riêng.
 - Tìm sao trên đồ dùng nhà tắm và ngoài sân. Bồn cầu có thể tháo sẽ làm nước phun lên. Chó và mèo canh sân trong các nhà 02, 05 và 08. Nhà 03 và 07 cần giữ bàn đạp, còn nhà 06 sử dụng cửa tự động.
-- Thanh xanh biểu thị tỷ lệ hàng trên xe. Vạch vàng tiến theo thời gian đến mốc nhanh. Cuối màn bạn có thể so sánh tỷ lệ hoàn thành đúng thời hạn với kết quả cuối cùng.
+- Thanh xanh cho biết tỷ lệ hàng trên xe. Đồng hồ đếm ngược tới hạn giao, đổi màu khi còn 30 giây. Mở **Nhiệm vụ** để xem ba mốc thời gian.
 
 ### Cửa hẹp và vật cản
 
-- Một số cửa phòng trong nhà 02 đến 10 chỉ rộng 1,22 đến 1,58 m. Xoay món đồ trước khi vào cửa. Khi lối đi vướng, đứng cách cửa sổ vài bước, quay mặt về phía kính và ném một món vừa khung qua. Cú ném đầu làm vỡ kính. Bệ cửa vẫn chắn người và giường. Với đồ dễ vỡ, hãy đi vòng và đặt nhẹ.
+- **Đập cửa sổ** bằng nút Vả khi đứng sát kính và tay trống. Dùng F cho người 1 và P cho người 2 trên cùng bàn phím. Kính vỡ một lần, bệ cửa vẫn chắn người đi bộ.
+- **Lao qua cửa sổ** bằng cách hướng vào phần giữa cửa và bấm Nhảy (Space hoặc I). Bạn có thể nhảy xuyên kính ngay lần đầu hoặc qua khung đã vỡ, theo cả hai chiều. Cần để tay trống và có chỗ đáp. Ném đồ nhỏ qua trước rồi nhảy theo.
+
+
+- Một số cửa phòng trong nhà 02 đến 10 chỉ rộng 1,22 đến 1,58 m. Xoay món đồ trước khi vào cửa. Khi lối đi vướng, đứng cách cửa sổ vài bước, quay mặt về phía kính và ném một món vừa khung qua. Cú ném đầu làm vỡ kính. Bệ cửa vẫn chắn người đi bộ và giường. Với đồ dễ vỡ, hãy đi vòng và đặt nhẹ.
 - **Dấu !** báo chó hoặc mèo sắp lao tới, hoặc thanh chắn đang chuyển động ở gần. Chó ở nhà 02 và 08, mèo ở nhà 05. Chúng có thể đuổi bạn khắp bên ngoài nhà, kể cả đường và dốc xe.
 - Cún sủa hoặc mèo kêu trước khi đuổi theo. Hãy chạy vào nhà hoặc bấm nhảy lúc chúng đến gần. Nếu cún cắn gấu quần, tốc độ giảm 48% trong khoảng 1,6 giây. Mèo vồ làm chậm 37% trong khoảng 1,2 giây. Vòng cam ở chân biến mất khi bạn hồi tốc độ. Nếu một người về nhà, con vật chuyển sang đuổi người còn ở ngoài. Khi cả đội đã ở trong nhà, nó quay về chỗ cũ.
 
 ## Mười căn nhà
 
-Ở lượt đầu có **142 món khi chơi đơn** và **168 món khi chơi đôi**. Danh sách cần chuyển và mốc thời gian thay đổi theo chế độ. Xếp đủ hàng lên xe để mở nhà kế tiếp. Mỗi nhà có tối đa 5 sao, tổng cộng **50 sao**.
+Mỗi nhà có ba lượt. Bảng ghi số món bắt buộc của từng lượt và thời gian để đạt từng huy chương **ở lượt 1**. Chơi đơn và chơi đôi có cùng chỉ tiêu. Khi chơi đơn, đồ nhẹ thay phần đồ phải khiêng hai người.
 
-| Nhà | Tên | Chơi đơn | Chơi đôi | Độ khó |
-| --- | --- | ---: | ---: | ---: |
-| 01 | Chào buổi sáng | 6 | 7 | 1/5 |
-| 02 | Sân phơi nắng | 7 | 8 | 1/5 |
-| 03 | Gara của bác Tư | 9 | 9 | 2/5 |
-| 04 | Quán cóc dọn bàn | 10 | 12 | 2/5 |
-| 05 | Vườn sau cơn mưa | 13 | 15 | 3/5 |
-| 06 | Đèn treo hai lối | 15 | 18 | 3/5 |
-| 07 | Xưởng in cuối ngõ | 17 | 20 | 4/5 |
-| 08 | Đường ray sơn đỏ | 19 | 23 | 4/5 |
-| 09 | Kho hàng thất lạc | 22 | 26 | 5/5 |
-| 10 | Đêm hội bên hồ | 24 | 30 | 5/5 |
+| Nhà | Lượt 1 | Lượt 2 | Lượt 3 | Vàng | Bạc | Đồng |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 01 · Chào buổi sáng | 15 | 20 | 25 | 3:45 | 4:30 | 5:00 |
+| 02 · Sân phơi nắng | 25 | 30 | 35 | 3:56 | 4:44 | 5:15 |
+| 03 · Gara của bác Tư | 25 | 30 | 35 | 4:08 | 4:57 | 5:30 |
+| 04 · Quán cóc dọn bàn | 25 | 30 | 35 | 4:30 | 5:24 | 6:00 |
+| 05 · Vườn sau cơn mưa | 25 | 30 | 35 | 4:41 | 5:38 | 6:15 |
+| 06 · Đèn treo hai lối | 26 | 31 | 36 | 4:53 | 5:51 | 6:30 |
+| 07 · Xưởng in cuối ngõ | 27 | 32 | 37 | 5:15 | 6:18 | 7:00 |
+| 08 · Đường ray sơn đỏ | 28 | 33 | 38 | 5:38 | 6:45 | 7:30 |
+| 09 · Kho hàng thất lạc | 29 | 34 | 39 | 6:00 | 7:12 | 8:00 |
+| 10 · Đêm hội bên hồ | 30 | 35 | 40 | 6:23 | 7:39 | 8:30 |
 
-### Ba lượt cho mỗi nhà
+### Qua màn và chơi lại
 
-Hoàn thành một lượt để mở lượt khó hơn ở cùng nhà. Lái xe trở lại căn nhà rồi chọn lượt trên bảng nhiệm vụ. Game ưu tiên lượt cao nhất đã mở. Chơi lại giữa chừng hoặc tập chơi sẽ không mở lượt mới. Mỗi lượt có kỷ lục riêng và mỗi nhà đóng góp tối đa 5 sao cho toàn khu.
-
-| Nhà 01 | Chơi đơn | Chơi đôi | Mốc nhanh mặc định |
-| --- | ---: | ---: | --- |
-| Lượt 1 | 6 món | 7 món | 1 phút 40 giây khi chơi đơn, 1 phút 51 giây khi chơi đôi |
-| Lượt 2 | 15 món | 15 món | 4 phút |
-| Lượt 3 | 30 món | 30 món | 8 phút |
-
-Từ lượt 2, bếp nướng, ô sân vườn, bàn cà phê và nhiều món khác trong nhà 01 trở thành hàng cần chuyển. Khi chơi đơn, sofa vẫn đứng yên. Xe giữ nguyên khoang ở cả ba lượt. Tới lượt 3, mặt sàn không đủ để xếp hết hàng thành một lớp. Ở các nhà khác, mỗi lượt mới bổ sung 8 món bắt buộc.
+- **Đạt Đồng ngay lượt 1 là mở nhà kế tiếp.** Khi đủ hàng bắt buộc nằm vững trên xe, lượt chơi kết thúc ngay. Nếu hết giờ trước khi giao đủ, bạn có thể thử lại. Lượt thất bại không mở nhà mới và vẫn giữ kỷ lục đã có.
+- Chơi lại ở lượt khó hơn là tùy chọn. Mỗi lượt mới thêm 5 món, hạn giao giảm khoảng 5% và khoang xe giữ nguyên kích thước. Xếp đồ lớn bên dưới và ném chồng đồ nhẹ lên trên. Có thể chơi lại bất cứ lượt nào đã mở.
+- Ví dụ nhà 01 cần 15 món trong 5:00, 20 món trong 4:45 và 25 món trong 4:31. Mở bảng nhiệm vụ để xem các mốc của lượt hiện tại. **Cài đặt → Bật thêm giờ** tăng thời gian cho lượt sau. Lượt tập tự do không giới hạn thời gian và không lưu kết quả.
+- Bản lưu đang chơi dở từ phiên bản có danh sách hàng khác sẽ bắt đầu lại ở cửa nhà. Kết quả đã lưu và các nhà đã mở vẫn giữ nguyên.
 
 ### Cách kiếm 5 sao
 
-- **Ném chồng là bắt buộc** ở cả ba lượt. Phải có ít nhất một món được ném lên và nằm yên trên món khác trong xe. Nếu cả xe chỉ có một lớp hoặc bạn đặt mọi món bằng tay, hãy nắm lại một món nhẹ ở trên cùng, lùi ra dốc rồi ném. Có thể kê một chiếc túi sát vách trước và ném thùng giấy lên đó. Hàng cần giữ được điểm tựa đến khi chốt đơn.
-- **Tối đa 3 sao chính** gồm 1 sao khi giao đủ và ném chồng thành công, thêm 1 sao nếu kịp mốc thường và 1 sao nữa nếu kịp mốc nhanh. Mốc thường dài gấp 1,65 lần mốc nhanh.
-- **Hai sao thưởng** tính độc lập. Đặt đủ 3 bình hoa có sao vàng trên xe để nhận 1 sao. Bình vỡ khi bị ném hoặc va đập ba lần, khi đó quay lại chỗ cũ để lấy. Làm thử thách riêng trong bảng Nhiệm vụ để nhận sao còn lại. Nhà 01 thưởng 1 sao nếu có 2 món được ném lên và nằm lại trên xe. Món ném chồng cũng được tính. Các bình sao vàng không tính vào chỉ tiêu hàng chính.
-- Khi đủ hàng chính và đã ném chồng, chọn **Chốt đơn** hoặc tìm thêm bình. Thời gian tính sao được giữ khi hàng chính nằm yên. Nếu hàng chính rơi, bạn cần đưa lên lại và thời gian được tính tiếp. Đơn tự chốt khi đủ cả hai nhiệm vụ phụ. Khi chơi qua phòng, chủ phòng chốt đơn.
-- **Vả** bằng tay không có thể đẩy đồ nhẹ hoặc làm đổ đồ. Khi ném, màn hình có thể nằm úp hoặc ngửa. Nhấc lên để dựng lại. Muốn xếp chồng vững, đặt kiện có mặt rộng ở dưới và giữ tâm kiện bên trên nằm trong vùng được đỡ.
-
- Quá mốc thời gian vẫn được chơi tiếp. **Cài đặt → Bật thêm giờ** áp dụng từ lần vào nhà tiếp theo. Trình duyệt lưu tiến độ, số sao cao nhất và thời gian tốt nhất của từng nhà khi cho phép lưu dữ liệu cục bộ.
+- Đồng, Bạc và Vàng tương ứng 1, 2 và 3 sao. Vàng yêu cầu giao đủ trong 75% thời gian và Bạc trong 90%, làm tròn đến giây. Mỗi nhà đóng góp tối đa 5 sao cho cả khu phố.
+- Hai nhiệm vụ phụ cộng tối đa 2 sao. Đặt nhẹ cả ba bình hoa sao vàng lên xe để có thêm 1 sao. Hoàn thành thử thách riêng của căn nhà để thêm 1 sao nữa. Hãy làm trước khi giao món cuối.
 
 ## Dựng lại từ mã nguồn
 

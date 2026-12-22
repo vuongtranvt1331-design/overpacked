@@ -179,7 +179,7 @@ run('Out-of-range drops and throws facing away cannot score',()=>{
  const other=lane();assert.ok(!pitch(other,0,-aimEast).atTruck);settle(other);assert.equal(other.count,0)
 });
 run('A rotated suitcase keeps its orientation when gently loaded',()=>{
- const s=sample({spawn:[3,0],cargo:[['suitcase',4.45,0]]});
+ const s=sample({spawn:[3.36,0],cargo:[['suitcase',4.45,0]]});
  s.act('grab');s.act('turn');s.step(.72);s.act('unturn');const b=s.pieces[0];close(b.rot,.36*Math.PI);
  walkTo(s,b,8.4);lower(s,b);
  assert.ok(s.finished&&b.hz>b.hx);close(b.rot,.36*Math.PI)

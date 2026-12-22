@@ -42,6 +42,13 @@ export function pose(B,id,u){
  case 'back':gait(.205,.089,true);lean=-.09;look=.01;gaze=-.67+.086*s;break;
  case 'sidestep':gait(.03,.083);side=.118;tx=.16*s;grip(1,-.065,-.48,.68);break;
  case 'turn':gait(.1,.073);ry=TAU*E(.06,.94);gaze+=.56*p;twist+=.24*p;break;
+ case 'vault':{
+   // Crouch, lead with both hands, tuck the knees over the sill and land.
+   const fly=P(.08,.32,.64,.92),tuck=P(.10,.38,.68,.90),squash=P(0,.09,.10,.24)+P(.76,.90,.91,1);
+   hip=.679+.52*fly-.20*squash;rx=.85*fly;lean=.24*fly+.42*squash;look=-.66*fly-.17;
+   grip(fly,-2.68,-.26,-.21);
+   for(let j=0;j<2;j++)L[j]=[-1.08*squash-(j?.81:.46)*tuck,2.05*squash+(j?1.59:1.76)*tuck,-.94*squash-.37*tuck,.08*fly];
+   break}
  case 'jump':case 'land':case 'win':{
    const win=id==='win',land=id==='land',v=land?sat(.52+u*1.6):sat((u-.19)/.566),air=4*v*(1-v),squash=land?P(.19,.35,.40,.86):P(0,.135,.15,.29)+P(.685,.79,.815,.99);
    hip=.677-(win?.143:.216)*squash+air*(win?.534:.884);

@@ -21,7 +21,9 @@ const depth=line=>2*Math.max(...line.map(o=>o.hz))+margin;
 // A thrown parcel needs room for every yaw. A carried one must allow the mover through.
 const lane=(o,toss)=>o===toss?2*Math.hypot(o.rx,o.rz)+margin:2*Math.max(.444,o.hz)+margin;
 function order(line){
-  const sorted=[...line].sort((a,b)=>Number(a.id==='fragile')-Number(b.id==='fragile')||a.height-b.height);
+  // Once both hands have to touch, a wider lower item can block the
+  // second mover. Approach the narrow heavy pieces first.
+  const sorted=[...line].sort((a,b)=>Number(b.large)-Number(a.large)||(b.large&&a.large?a.hz-b.hz:0)||Number(a.id==='fragile')-Number(b.id==='fragile')||a.height-b.height);
   if(sorted.slice(0,-1).reduce((n,o)=>n+o.height,0)>1.61)return;
   // With rear faces almost aligned, the next centre must still be
   // supported by the top piece. Do not rely on an automatic stack snap.
@@ -127,7 +129,7 @@ function stage(s,o,gap,z,fling,group,deep){
   p.x=x-o.hx-(o.large?.715:.465);p.z=z;
   if(q){
     q.x=o.large?x+.41*o.hx:0;
-    q.z=o.large?z+depth(group)/2+.45:8;
+    q.z=o.large?z+o.hz+.465:8;
   }
   for(const b of [o,...s.players])assert(!s.bump(b,b.x,b.z),'Blocked staging '+o.id);
   s.act('grip');assert(p.hold===o,'First grip missed '+o.id);

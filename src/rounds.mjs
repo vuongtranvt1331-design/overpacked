@@ -2,6 +2,9 @@ import {layouts} from './round-layouts.mjs';
 import {shapes} from './sim.mjs';
 
 const names=['Chuyển nhà','Dọn kỹ','Tổng dọn'];
+// First visit quota and bronze deadline in seconds. Longer carries, gates,
+// animals, and the big pieces in later districts cost additional time.
+const schedule=[[15,300],[25,315],[25,330],[25,360],[25,375],[26,390],[27,420],[28,450],[29,480],[30,510]];
 const goals=['throwTwo','plantFirst','useDevice','jumpOnce','fragileFirst','useDevice','throwThree','throwTwo','boxLast','throwThree'];
 export const tiers=[1,2,3];
 export function bestAt(score,tier){
@@ -19,15 +22,17 @@ export function win(score,tier,stars,time){
 // Shared by the street, briefing and actual level. Never mutate the base file.
 // Optional vases are appended last and do not increase the delivery quota.
 export function contract(base,tier=1,duo=false){
- const {second,third,solo,vases}=layouts[base.id-1];
- const extra=tier===1?[]:[...second,...(duo?[]:solo),...(tier===3?third:[])];
+ const {second,third,solo,vases,plus}=layouts[base.id-1];
  const source=base.items||base.cargo.map(a=>a[0]);
- const all=source.concat(extra.map(a=>a[0]));
- const items=duo?all:all.filter(id=>shapes[id][0]<=.7);
- const seconds=base.par*(duo?1:.3+.7*items.length/all.length);
- const par=tier===1?seconds:base.id===1?(tier===2?240:480):Math.ceil(seconds*all.length/source.length/15)*15;
- const brief=base.brief+(tier===2?' Thu thêm đồ từng được để lại trong nhà và ngoài sân.':tier===3?' Ưu tiên kê đồ lớn vào sâu trong xe, chừa mặt phẳng để xếp đồ nhẹ lên trên.':'');
- const result={...base,stackThrow:true,tier,tierName:names[tier-1],brief,items,par,side:vases.length,
+ const [initial,limit]=schedule[base.id-1],quota=initial+5*(tier-1);
+ const required=duo?source:source.filter(id=>shapes[id][0]<=.7);
+ const pool=[...second,...(duo?[]:solo),...third,...plus];
+ const extra=pool.slice(0,quota-required.length);
+ const items=required.concat(extra.map(a=>a[0]));
+ if(items.length!==quota)throw Error('Invalid cargo count in house '+base.id);
+ const par=Math.round(limit*.95**(tier-1));
+ const brief=base.brief+(tier>1?' Lượt này có thêm 5 món. Xếp đồ lớn phía dưới để đỡ các kiện nhẹ.':'');
+ const result={...base,timed:true,tier,tierName:names[tier-1],brief,items,par,side:vases.length,
    bonus:goals[base.id-1],difficulty:Math.min(5,(base.difficulty||1)+tier-1)};
  if(!base.cargo)return result;
  const added=extra.concat(vases),remove=new Set(added.map(a=>a[4]));

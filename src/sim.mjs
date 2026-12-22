@@ -4,6 +4,13 @@ import {cargoBay,mass,kickSpin,overhang} from './bay.mjs';
 import {newPet,petStep,inTerritory} from './wildlife.mjs';
 import {fragileScenery} from './homes.mjs';
 // Fixed substeps, oriented cargo, axis-aligned walls. Coordinate system X/Z, 1 unit per metre.
+export function medals(limit){
+ return {gold:Math.round(limit*.75),silver:Math.round(limit*.9),bronze:limit}
+}
+export function medalAt(seconds,limit){
+ const {gold,silver}=medals(limit);
+ return seconds>limit?'Hết giờ':seconds<=gold?'Vàng':seconds<=silver?'Bạc':'Đồng'
+}
 export const bonusText={throwThree:'Ném thành công 3 món lên xe',throwTwo:'Ném thành công 2 món lên xe',plantFirst:'Giao chậu cây đầu tiên',noThrow:'Hoàn thành mà không ném',noSlap:'Không dùng động tác vả',noJump:'Không bấm nhảy',noHit:'Tránh thanh chắn di động',fragileFirst:'Giao bình gốm trước tiên',boxLast:'Giao thùng giấy cuối cùng',allThrow:'Ném mọi món lên xe',noDrop:'Không để hàng rơi ngoài đích',jumpOnce:'Bật nhảy ít nhất một lần',useDevice:'Sử dụng ít nhất một thiết bị'};
 export const shapes={box:[.325,.285],fragile:[.25,.255],suitcase:[.318,.225],bag:[.39,.283],radio:[.397,.17],books:[.30,.225],battery:[.37,.248],crate:[.399,.39],plant:[.374,.374],chair:[.368,.386],table:[.824,.393],sofa:[.824,.393]};
 shapes.tv=[.406,.177];shapes.fan=[.376,.24];shapes.washer=[.399,.364];shapes.bed=[1.19,.735];
@@ -64,12 +71,13 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  const players=[person(...route.spawn,0)],bodies=[...players,...pieces];
  const stats={hits:0,jumps:0,slaps:0,throws:0,drops:0,devices:0,faults:0,order:[],thrown:0,placed:0};
  const required=pieces.filter(o=>!o.optional),optional=pieces.filter(o=>o.optional);
- const s={required,optional,readyAt:0,get extras(){return optional.reduce((n,o)=>n+Number(o.delivered),0)},get sent(){return s.count-s.extras},get jobTime(){return s.readyAt||s.elapsed},
+ const s={required,optional,readyAt:0,timedOut:false,get extras(){return optional.reduce((n,o)=>n+Number(o.delivered),0)},get sent(){return s.count-s.extras},get jobTime(){return s.readyAt||s.elapsed},
   get stacked(){
    // A box perched on a rail, held, or still bouncing doesn't count.
    return !!truck&&required.some(o=>o.wasThrown&&o.delivered&&o.rest>=.22&&o.y>truck.deck+.01&&
     pieces.some(b=>b!==o&&b.delivered&&b.inBay&&b.rest>=.22&&abs(b.y+b.height-o.y)<.005&&overlaps(o,b)))
   },route,stats,walls,inert,fixtures,devices,goals,pieces,players,truck,swing:null,count:0,elapsed:0,started:false,finished:false,finishAge:0,toast:'',ttl:0,par:Math.ceil((route.par||120)*(truck&&!duo&&!route.tier?.3+.7*pieces.length/max(1,freight.length):1)*(assist?1.65:1)),seq:0};
+ s.limits=medals(s.par);
  s.pet=newPet(route);if(s.pet)bodies.push(s.pet);
  const say=(msg,t=1.35)=>{s.toast=msg;s.ttl=t};
  // The rendered tailgate is a sloping plate, not a trigger volume.
@@ -122,6 +130,9 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    if(f===truck&&(o.human||o.pet||o.owner||!o.shot&&o.x+o.hx>truck.rear-.001)&&corridor(x,z,o.hx,o.hz))continue;
    return f
   }
+  // Reserve the swept rectangle briefly so two simultaneous jumps or a
+  // moving parcel cannot occupy a landing half way through a vault.
+  for(const h of players)if(h!==o&&h.vault&&overlaps(o,h.vault.lane,x,z))return h;
   for(const b of bodies)if(b!==o&&!b.shattered&&!ignore?.includes(b)&&overlaps(o,b,x,z)){
    if(b.inBay){
     if(o.inBay)continue;
@@ -185,10 +196,33 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   const along=(p.x-x)*o.cx-(p.z-z)*o.sx;
   return abs(along)>=o.rx*.38?Math.sign(along):0
  }
- function near(i=0,reach=truck?1.45:1.23,sharing=true){
+ // A positive gap is the distance a mover must walk before touching the
+ // oriented cargo, not the distance to a corner of its bounding rectangle.
+ // Only an explicit press may take a small final step. A waiting hand
+ // never magnetizes a distant object. Probe the whole path before linking.
+ function contactGrip(p,o,waiting=false,apply=false){
+   if(!o||o.y>p.y+1.63||p.y>o.y+o.height+1.08)return false;
+   const dx=o.x-p.x,dz=o.z-p.z,d=hypot(dx,dz);
+   if(d<.0001)return false;
+   const ux=dx/d,uz=dz/d,gap=d-radius(o,p,ux,uz);
+   if(gap>(waiting?.095:.54))return false;
+   if(gap<=.055)return true;
+   if(players[1-p.i]?.hug||p.air)return false;
+   const advance=gap-.035,n=Math.ceil(advance/.035);
+   if(twoHands(o)&&!endAt({x:p.x+ux*advance,z:p.z+uz*advance},o))return false;
+   for(let k=1;k<=n;k++){
+    const t=advance*k/n,x=p.x+t*ux,z=p.z+t*uz;
+    if(bump(p,x,z))return false
+   }
+   if(apply){
+    p.x+=ux*advance;p.z+=uz*advance;p.y=ground(p.x,p.z)
+   }
+   return true
+ }
+ function near(i=0,reach=1.12,sharing=true,waiting=false){
   const p=players[i];if(!p||p.hold||p.hug)return null;let best=null,d=100;
   for(const o of pieces){
-   if(o.shattered||o.inBay||o.delivered||o.crossing||o.target||(o.owner&&(o.mate||o.owner===p||!o.large&&(!sharing||!canShare(p,o))))||o.y>1.5&&(o.loose||!truck)||!nearby(p,o,reach)||!pathClear(p,o))continue;
+   if(o.shattered||o.inBay||o.delivered||o.crossing||o.target||(o.owner&&(o.mate||o.owner===p||!o.large&&(!sharing||!canShare(p,o))))||o.y>1.5&&(o.loose||!truck)||!nearby(p,o,reach)||!contactGrip(p,o,waiting)||!pathClear(p,o))continue;
    if(truck&&!o.owner&&pieces.some(b=>b!==o&&!b.shattered&&!b.owner&&b.y>=o.y+o.height-.001&&overlaps(o,b)))continue;
    if(players[1-i]?.hug&&o.large)continue;
    if(twoHands(o)&&(!endAt(p,o)||endAt(p,o)===o.owner?.gripSide))continue;
@@ -227,14 +261,14 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    const p=players[i];
    if(!p||p.hold||p.hug||p.stun>0)return null;
    const q=friendInReach(p.i,automatic);
-   const o=near(p.i,automatic?.94:undefined,true);
+   const o=near(p.i,undefined,true,automatic);
    // A visible object between the movers is caught first. A teammate can
    // instead be hugged from behind, even when carrying a light piece.
    if(q&&(!o||q.hug||hypot(q.x-p.x,q.z-p.z)+.16<hypot(o.x-p.x,o.z-p.z)-(o.large?.36:0)))return q;
    return o
  }
  function reachFor(p,automatic=false){
-   if(p.hold||p.hug||p.stun>0)return false;
+   if(p.vault||p.hold||p.hug||p.stun>0)return false;
    const o=handTarget(p.i,automatic);
    if(o?.human){
      const q=o;
@@ -243,8 +277,8 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
      return true
    }
    if(o)pickup(p,o);
-   else if(!automatic){
-     const loaded=retrievable(p.i);
+   else {
+     const loaded=retrievable(p.i,automatic);
      if(loaded)retrieve(p,loaded)
    }
    if(p.hold){p.reaching=false;return true}
@@ -327,8 +361,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   const sx=sin(a),sz=cos(a);
   orient(o,base+turn+(p.turning?dt*PI/2:0));
   const reach=radius(o,p,sx,sz)+.016;
-  const old=hypot(o.x-p.x,o.z-p.z);
-  const len=p.turning&&!turn?max(old,reach):max(reach,old-dt*6.7);
+  const len=reach;
   const x=p.x+sx*len,z=p.z+sz*len;
   if(!bump(o,x,z,[p])&&!overlaps(o,p,x,z)){
    o.x=x;o.z=z;p.yaw=a
@@ -347,7 +380,8 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   for(const h of grips){
     const dx=h.x-o.x,dz=h.z-o.z,d=hypot(dx,dz);
     const ax=(dx*c+dz*sn)/d,az=(dz*c-dx*sn)/d;
-    const len=max(h.pivotLength||d,radius(o,h,ax,az)+.014);
+    const clearance=radius(o,h,ax,az);
+    const len=clamp(h.pivotLength||d,clearance+.014,clearance+.055);
     const x=o.x+ax*len,z=o.z+az*len;
     if(bump(h,x,z,group)||overlaps(h,o,x,z)||targets.some(b=>overlaps(h,b,x,z))){
       orient(o,yaw);return false
@@ -394,7 +428,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  function destroy(f){
   if(f.broken)return;
   f.broken=true;stats.devices++;sound('glass');
-  if(f.id==='glass'){say('Kính đã vỡ · Có thể ném tiếp qua cửa');return}
+  if(f.id==='glass'){say('Kính vỡ rồi! Nhảy qua hoặc ném hàng qua cửa.');return}
   f.open=true;walls.splice(walls.indexOf(f),1);say('Đã phá vật cản · Lối đi đã mở')
  }
  function cancelTarget(o){o.target=null}
@@ -426,9 +460,9 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  }
  function placement(i=0){return bay?.placement(i)||null}
  function canPlace(i=0){return !!placement(i)}
- function retrievable(i=0){
+ function retrievable(i=0,waiting=false){
   const p=players[i];if(!p||!truck||p.hold||!nearby(p,truck,1.62))return null;
-  const available=pieces.filter(o=>o.delivered&&o.inBay&&nearby(p,o,1.62)&&pathClear(p,o)&&(!twoHands(o)||endAt(p,o))&&
+  const available=pieces.filter(o=>o.delivered&&o.inBay&&nearby(p,o,1.12)&&contactGrip(p,o,waiting)&&pathClear(p,o)&&(!twoHands(o)||endAt(p,o))&&
     !pieces.some(b=>b!==o&&b.inBay&&b.y>=o.y+o.height-.01&&overlaps(o,b)));
   return available.sort((a,b)=>hypot(p.x-a.x,p.z-a.z)-hypot(p.x-b.x,p.z-b.z))[0]||null
  }
@@ -441,6 +475,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  }
  function retrieve(p,o){
   // Re-grip only the reachable top piece. Never move it to a free slot.
+  if(!contactGrip(p,o,false,true))return;
   unscore(o);
   Object.assign(o,{age:0,inBay:false,soft:false,rest:0});
   pickup(p,o);say('Đã nắm lại · Bê ra bằng đường dốc')
@@ -449,7 +484,8 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   if(!o&&pieces.some(b=>twoHands(b)&&!b.delivered&&!b.mate&&nearby(p,b,1.45)&&pathClear(p,b))){
    say('Đứng ở đầu tím còn trống rồi bấm Nắm');return
   }
-  if(!o){const f=sceneryNear(p);say(!f?'Đến gần món có ký hiệu rồi bấm Nắm':f.id==='glass'?'Ném hàng qua cửa sổ':f.breakable?'Dùng Vả để phá vật cản':'Đồ gắn cố định, không thể bê');return}
+  if(!o){const f=sceneryNear(p);say(!f?'Đến gần món có ký hiệu rồi bấm Nắm':f.id==='glass'?'Nhảy qua cửa hoặc ném hàng qua':f.breakable?'Dùng Vả để phá vật cản':'Đồ gắn cố định, không thể bê');return}
+  if(!contactGrip(p,o,false,true))return;
   cancelTarget(o);resetSpin(o);
   if(o.tip){
    // Restore the narrow upright footprint before taking the first step.
@@ -492,18 +528,20 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   }
   detach(o);resetSpin(o);o.delivered=true;o.age=0;o.vx=o.vy=o.vz=0;s.count++;s.seq++;
   stats.order.push(o.id);if(o.shot)stats.thrown++;else stats.placed++;o.shot=false;
-  if(route.stackThrow&&o.wasThrown&&s.stacked){say('Ném chồng thành công!',1.8);sound('success')}
+  if(route.timed&&o.wasThrown&&s.stacked){say('Ném chồng thành công!',1.8);sound('success')}
   else if(o.optional){say('★ Bình hoa trên xe · '+s.extras+'/'+optional.length);sound('success')}
   else if(s.sent<required.length){say((truck?'Đã lên xe':'Đúng ô '+('ABC'[o.g]))+' · Còn '+(required.length-s.sent)+' món');sound('success')}
  }
- function checkFinish(confirm=false){
+ function checkFinish(){
   if(s.finished)return;
-  if(s.sent!==required.length||!required.length||truck&&required.some(b=>b.rest<.22)||route.stackThrow&&!s.stacked){s.readyAt=0;return}
-  // The mover may keep searching for bonus vases. Losing a required
-  // piece reopens the order and resumes the main delivery clock.
-  s.readyAt=s.readyAt||s.elapsed;
-  if(optional.length&&!confirm&&(optional.some(b=>!b.delivered||b.rest<.22)||!rating()[4]))return;
-  s.finished=true;sound('success');for(const p of players){p.yaw=.42;anim(p,'win',1.4)}
+  // Only required cargo can keep the level open. A delivery that settles
+  // on the last simulation tick takes priority over the timeout.
+  if(required.length&&s.sent===required.length&&(!truck||required.every(o=>o.rest>=.22))){
+   s.readyAt=s.elapsed;s.finished=true;sound('success');
+   for(const p of players){p.yaw=.42;anim(p,'win',1.4)}
+  }else if(route.timed&&s.elapsed>=s.par-1e-8){
+   s.elapsed=s.par;s.readyAt=0;s.finished=s.timedOut=true;sound('drop')
+  }
  }
  const inGoal=(o,g)=>abs(o.x-g.x)<=g.hx+.08&&abs(o.z-g.z)<=g.hz+.08;
  function trajectory(p){
@@ -691,8 +729,64 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
    release(p,true)
  }
 
+ // A window keeps its sill after the pane breaks. Only a confirmed
+ // airborne path ignores this particular sill, never the adjacent walls.
+ const panes=fixtures.filter(f=>f.id==='glass');
+ function windowFace(p,f){
+  const cross=f.hz>f.hx,axis=cross?'x':'z',side=cross?'z':'x';
+  const dist=f[axis]-p[axis],dir=Math.sign(dist);
+  const edge=f['h'+axis]+p['h'+axis],room=f['h'+side]-abs(p[side]-f[side]);
+  return {axis,dir,edge,gap:abs(dist)-edge,room}
+ }
+ function punchPane(p){
+  for(const f of panes){
+   if(f.broken)continue;
+   const {axis,dir,gap,room}=windowFace(p,f);
+   if(gap<-.001||gap>.56||room<.08||!pathClear(p,f))continue;
+   p.look=p.yaw=axis==='x'?dir*PI/2:dir>0?0:PI;
+   destroy(f);return true
+  }
+  return false
+ }
+ function tryVault(p,x,z){
+  if(p.hold||p.flight>0||hugging()||p.stun>0||p.anim?.id!=='jump'||p.air<.35)return;
+  const norm=hypot(x,z);
+  for(const f of panes){
+   const {axis,dir,edge,gap,room}=windowFace(p,f);
+   if(room<p.hx+.09||gap<-.001||gap>1.02)continue;
+   const forward=axis==='x'?(norm>.05?x/norm:sin(p.look)):(norm>.05?z/norm:cos(p.look));
+   if(dir*forward<.56)continue;
+   // Check the entire lane, including the frame and landing on the far side.
+   // Prefer a running finish, shorten it if the garden is narrow.
+   const from=p[axis];
+   let to=from;
+   for(const runout of [.45,.21,.045]){
+    const end=f[axis]+dir*(edge+runout),n=Math.ceil(abs(end-from)/.055);
+    let free=true;
+    for(let i=1;i<=n;i++){
+     const a=from+(end-from)*i/n;
+     if(bump(p,axis==='x'?a:p.x,axis==='z'?a:p.z,null,f)){free=false;break}
+    }
+    if(free){to=end;break}
+   }
+   if(to===from){if(s.ttl<=0)say('Vướng chỗ đáp · Thử nhảy lệch sang bên',.8);return}
+   const lane={x:p.x,z:p.z,hx:p.hx,hz:p.hz};
+   lane[axis]=(from+to)/2;lane['h'+axis]+=abs(to-from)/2;
+   p.vault={f,axis,dir,edge,from,to,lane};
+   p.air=.60;p.vx=p.vz=0;p.reaching=p.walking=false;
+   p.look=p.yaw=axis==='x'?dir*PI/2:dir>0?0:PI;
+   anim(p,'vault',.60);return
+  }
+ }
+ function vaultStep(p){
+  const {axis,f,from,to,edge}=p.vault;
+  const u=clamp((1-p.air/.60-.13)/.72,0,1),at=from+(to-from)*u*u*(3-2*u);
+  if(!p.crossing&&u>0&&abs(at-f[axis])<=edge+.055){destroy(f);p.crossing=f}
+  p[axis]=at;
+  if(!p.air){p[axis]=to;p.crossing=p.vault=null}
+ }
  function act(key,i=0){
-  const p=players[i];if(!p||s.finished)return;
+  const p=players[i];if(!p||s.finished||p.vault)return;
   if(key==='grip'||key==='ungrip'){grip(p,key==='ungrip');return}
   if(key==='unturn'){p.turning=false;return}
   if(key==='cancel'){p.turning=false;if(p.hold)clearSwing(p.hold);p.aim=null;return}
@@ -723,6 +817,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   if(key==='jump'&&!p.air){p.air=.66;anim(p,'jump',.66);stats.jumps++;sound('jump');return}
   if(key==='slap'&&!p.hold&&!p.reaching&&!p.hug&&p.slap<=0&&!(p.noSlapUntil>s.elapsed)){
     stats.slaps++;anim(p,'slap',.38);p.slap=.38;sound('slap');
+    if(punchPane(p))return;
     const f=sceneryNear(p),o=near(i,.95);
     if(f?.breakable&&f.id!=='glass'){p.yaw=p.look=angle(f.x-p.x,f.z-p.z);destroy(f);return}
     if(o&&!o.detached&&(o.id==='toilet'||o.id==='monitor')){say('Dùng Nắm để nhấc lên');return}
@@ -740,7 +835,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
      if(canTip(o.id)&&!o.tip)o.slapTip=.056
     }else{
       const q=players[1-i];
-      if(q&&nearby(p,q,.96)&&pathClear(p,q)){
+      if(q&&!q.vault&&nearby(p,q,.96)&&pathClear(p,q)){
        const a=angle(q.x-p.x,q.z-p.z);p.yaw=a;q.stun=.27;q.vx=sin(a)*4.2;q.vz=cos(a)*4.2;anim(q,'stun',.28);
       }
     }
@@ -752,7 +847,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  function updateGates(){
   for(const d of gates){
    const pressed=d.type==='auto'?players.some(p=>[p,p.hold].some(b=>b&&abs(b.x-d.x)<d.hx+1.94&&abs(b.z-d.z)<d.hz+1.94)):players.some(p=>!p.air&&abs(p.x-d.dx)<.84&&abs(p.z-d.dz)<.84);
-   const open=pressed||bodies.some(b=>!b.delivered&&!b.shattered&&overlaps(b,d));
+   const open=pressed||players.some(p=>p.vault&&overlaps(d,p.vault.lane))||bodies.some(b=>!b.delivered&&!b.shattered&&overlaps(b,d));
    if(pressed&&!d.pressed){stats.devices++;sound('switch');say(d.type==='auto'?'Cửa tự động mở':'Giữ nút để mở cửa',.85)}
    if(!open&&d.open)sound('switch');
    d.open=open;d.pressed=pressed
@@ -781,6 +876,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
  }
  function bumper(d,dt){
   const t=sin(s.elapsed*PI*.4),dx=clamp(d.ox+d.dx*t-d.x,-dt*4,dt*4),dz=clamp(d.oz+d.dz*t-d.z,-dt*4,dt*4);
+  if(players.some(p=>p.vault&&overlaps(d,p.vault.lane,d.x+dx,d.z+dz)))return;
   const seen=new Set();
   for(const b of bodies)if(!b.delivered&&!b.shattered&&!seen.has(b)&&overlaps(d,b,d.x+dx,d.z+dz)){
    const set=group(b);
@@ -823,6 +919,8 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   p.slow=max(0,p.slow-dt);p.slap=max(0,p.slap-dt);p.cool-=dt;p.inv-=dt;p.stun=max(0,p.stun-dt);
   if(p.anim){p.anim.t+=dt/p.anim.dt;if(p.anim.t>=1)p.anim=null}
   if(p.air>0){p.air=max(0,p.air-dt);if(!p.air)sound('land')}
+  if(!p.vault&&p.air&&panes.length)tryVault(p,x,z);
+  if(p.vault){vaultStep(p);return}
   if(p.stun>0){x=0;z=0}
   else if(norm>.04){p.look=angle(x,z);x/=max(norm,1);z/=max(norm,1)}
   const o=p.hold;
@@ -991,6 +1089,7 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   for(let j=0;j<n;j++){
    if(s.finished){s.finishAge+=dt;for(const o of pieces)if(o.delivered)o.age+=dt;continue}
    if(!s.started)continue;
+   if(route.timed)dt=min(dt,max(0,s.par-s.elapsed));
    s.elapsed+=dt;s.ttl-=dt;
    beat();
    for(const d of devices)if(d.type==='bumper')bumper(d,dt);
@@ -1012,11 +1111,12 @@ export function makeSim(route,{duo=false,assist=false,sound=()=>{}}={}){
   }
  }
  function rating(){
+  if(s.timedOut)return [false,false,false,false,false];
   const b={throwThree:stats.thrown>=3,throwTwo:stats.thrown>=2,plantFirst:stats.order[0]==='plant',noThrow:!stats.throws,noSlap:!stats.slaps,noJump:!stats.jumps,noHit:!stats.hits,fragileFirst:stats.order[0]==='fragile',boxLast:stats.order.at(-1)==='box',allThrow:stats.thrown===pieces.length,noDrop:!stats.drops,jumpOnce:stats.jumps>0,useDevice:stats.devices>0};
-  return [s.finished,s.jobTime<=s.par*1.65,s.jobTime<=s.par,optional.length?optional.every(o=>o.delivered&&o.rest>=.22):stats.faults===0,!!b[route.bonus]]
+  return [s.finished,s.jobTime<=(route.timed?s.limits.silver:s.par*1.65),s.jobTime<=(route.timed?s.limits.gold:s.par),optional.length?optional.every(o=>o.delivered&&o.rest>=.22):stats.faults===0,!!b[route.bonus]]
  }
  for(const p of players){p.inv=0;p.slow=0;p.slowFactor=1;p.slap=0;p.air=0;p.flight=0;p.gripSide=0}
  if(gates.length)updateGates();
- return Object.assign(s,{closeJob:()=>checkFinish(true),ground,near,handTarget,friendInReach,retrievable,placement,inRange,canPlace,step,act,rating,group,bump,pathClear,sceneryNear,trajectory})
+ return Object.assign(s,{ground,near,handTarget,friendInReach,retrievable,placement,inRange,canPlace,step,act,rating,group,bump,pathClear,sceneryNear,trajectory})
 }
 

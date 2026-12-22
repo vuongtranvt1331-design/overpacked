@@ -164,4 +164,45 @@ test('A paired TV preserves the first release direction while its cord pulls loo
   s.step(.086);assert(o.shot&&!o.mate&&!o.owner&&o.plug.state==='released');
   near(o.vx,arc.vx,.02);near(o.vz,arc.vz,.02)
 });
+test('Only take a short unobstructed step, never attach a distant prop',()=>{
+  const make=(x,walls=[])=>makeSim({spawn:[0,0],truck,walls,cargo:[['suitcase',x,0]]});
+  const far=make(1.45);far.act('grab');assert(!far.players[0].hold);
+  near(far.players[0].x,0);near(far.pieces[0].x,1.45);
+  const s=make(1.25),p=s.players[0],o=s.pieces[0];s.act('grab');assert.equal(p.hold,o);
+  assert(o.x-p.x-p.hx-o.hx<=.055&&!overlaps(p,o));near(o.x,1.25);
+  const waiting=make(1.45);waiting.act('grip');waiting.step(.2);
+  assert(!waiting.players[0].hold&&waiting.players[0].reaching);
+  waiting.step(.22,[east]);assert.equal(waiting.players[0].hold,waiting.pieces[0]);
+  const wall=make(1.23,[[.68,0,.05,1]]);wall.act('grab');assert(!wall.players[0].hold);
+  const high=make(.97);high.pieces[0].y=2.04;high.act('grab');assert(!high.players[0].hold)
+});
+const windowRoute=(vertical=true)=>({spawn:vertical?[-.65,0]:[0,-.65],cargo:far,truck,
+ fixtures:[vertical?['glass',0,0,.28,2.5,1]:['glass',0,0,2.5,.28,0]]});
+test('Punch, sill, airborne crossings, intact pane and mirror in both directions',()=>{
+ for(const vertical of [true,false])for(const punch of [false,true]){
+  const route=windowRoute(vertical),axis=vertical?'x':'z',motion=vertical?east:south,back=vertical?west:north;
+  const sounds=[],s=makeSim(route,{duo:true,sound:k=>sounds.push(k)}),p=s.players[0];
+  Object.assign(s.players[1],{x:-5,z:-4});
+  if(punch){s.act('context');assert(s.fixtures[0].broken);s.step(.4,[motion]);assert(p[axis]<-.57)}
+  else {s.step(.3,[motion]);assert(!s.fixtures[0].broken)}
+  s.act('jump');s.step(.30,[motion]);assert(p.vault&&p.air&&s.fixtures[0].broken);
+  const guest=makeSim(route,{duo:true});mirror(guest,snapshot(s,[]),()=>{});
+  assert(guest.fixtures[0].broken&&guest.players[0].anim.id==='vault');
+  s.step(.45);assert(p[axis]>.59&&!p.vault&&!p.crossing&&!p.air);
+  s.step(.35,[back]);assert(p[axis]>.57);s.act('jump');s.step(.76,[back]);assert(p[axis]<-.59);
+  assert.equal(sounds.filter(i=>i==='glass').length,1)
+ }
+});
+test('A landing must be clear and cannot be shared or cross a frame',()=>{
+ const s=makeSim(windowRoute(),{duo:true}),[p,q]=s.players;
+ Object.assign(q,{x:1.15,z:0});s.act('jump');s.step(.8,[east]);assert(p.x<-.57&&!s.fixtures[0].broken);
+ q.x=2.1;s.act('jump');s.step(.12,[east,west]);s.act('jump',1);
+ for(let j=0;j<90;j++){s.step(.01,[east,west]);assert(!overlaps(p,q))}
+ assert(p.x>.58&&p.x<q.x);
+ const edge=makeSim({...windowRoute(),spawn:[-.65,1.02]});edge.act('jump');edge.step(.8,[east]);
+ assert(!edge.fixtures[0].broken&&edge.players[0].x<-.57);
+ const loaded=makeSim({...windowRoute(),spawn:[-1.6,0],cargo:[['box',-.7,0]]});
+ loaded.act('grab');assert(loaded.players[0].hold);loaded.act('jump');loaded.step(.8,[east]);
+ assert(!loaded.fixtures[0].broken&&loaded.players[0].x<-.57)
+});
 console.log('Physical grip, teammate contact, shared light cargo and mirror checks passed:',passed);

@@ -33,7 +33,7 @@ export function checkpoint(s,skins=['ppa','tbv'],assist=false){
  const data={...(s.route.tier?{tier:s.route.tier,readyAt:s.readyAt}:{}),v:version,id:s.route.id,level:layout(s.route),savedAt:Date.now(),
   skins:skins.slice(),assist:!!assist,elapsed:s.elapsed,count:s.count,total:s.pieces.length,
   stats:counters.map(k=>s.stats[k]||0),
-  players:s.players.map(p=>[p.x,p.z,p.yaw,p.look,p.slow,p.slowFactor,Math.max(0,p.cool)]),
+  players:s.players.map(p=>[p.vault?.axis==='x'?p.vault.from:p.x,p.vault?.axis==='z'?p.vault.from:p.z,p.yaw,p.look,p.slow,p.slowFactor,Math.max(0,p.cool)]),
   pieces:s.pieces.map(o=>[o.id,o.x,o.z,o.rot,o.y,
    (o.delivered?floorFlag:0)|(o.inBay?bayFlag:0)|(o.delivered&&o.wasThrown?thrownFlag:0)|
    (o.detached?detachedFlag:0)|(o.owner?carryFlag:0)|(o.shot||o.flight>0?flightFlag:0)|(o.lifting?liftFlag:0)|(o.tip===1?128:o.tip===-1?256:0),
@@ -57,6 +57,7 @@ export function validCheckpoint(data,route){
   !list(data.players,2)||!list(data.pieces,data.total)||!list(data.stats,counters.length)||
   !data.stats.every(n=>whole(n,0,1e10))||!Array.isArray(data.broken)||data.broken.length>256||
   !Array.isArray(data.devices)||data.devices.length>96)return false;
+ if(route?.timed&&data.elapsed>=Math.ceil(route.par*(data.assist?1.65:1)))return false;
  if(route&&(route.id!==data.id||route.tier!==data.tier||!Array.isArray(route.cargo)||route.cargo.length!==data.total||
    data.level!==layout(route)||data.devices.length!==(route.devices?.length||0)||!!route.pet!==!!data.pet))return false;
  for(const p of data.players){

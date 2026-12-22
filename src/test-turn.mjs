@@ -93,7 +93,7 @@ assert(Math.abs(cast(.7,.38)-cast(.7,0))>.05);near(cast(.74),cast(.74));
  s.step(.25,[[.6,.8],[-.6,-.8]]);
  assert(Math.abs(o.rot-rad(12))>.08);
  assert(!overlaps(p,o)&&!overlaps(q,o));
- s.step(.3);s.act('grab',1);const old=o.rot;
+ s.step(.3);s.act('grab',1);s.step(.24,[[0,0],[1,0]]);const old=o.rot;
  s.step(.36,[[.707,.707]]);assert(Math.abs(o.rot-old)>.065);
  const final=o.rot;s.act('grab');s.step(.25);near(o.rot,final);
 }

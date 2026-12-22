@@ -49,9 +49,11 @@ function toggleAudio(){
 syncAudio();
 const gameLayer=new T.Group(),movers=new Map();
 scene.add(gameLayer);
-function getMover(id){
- if(!movers.has(id))movers.set(id,makeCharacter(id));
- return movers.get(id)
+function getMover(id,seat=0){
+ // Identical costumes in co-op still need independent skeletons.
+ const key=seat+':'+id;
+ if(!movers.has(key))movers.set(key,makeCharacter(id));
+ return movers.get(key)
 }
 function releaseWorld(){
  for(const {skin,rig} of movers.values()){

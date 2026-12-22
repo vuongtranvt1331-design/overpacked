@@ -262,7 +262,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
   // The transverse axis may be reversed by the swing, so choose the nearer
   // end in the same coordinate frame we use to tilt the object.
   const dx=swing?.dx??sin(rot),dz=swing?.dz??cos(rot);
-  const solo=!o.mate,planted=solo||!!swing;
+  const solo=o.large&&!o.mate,planted=solo||!!swing;
   // Opposite carriers have opposite local right axes. Both transfer their
   // weight to the same world side while their feet stay on the ground.
   const right=dx*cos(p.yaw)-dz*sin(p.yaw),side=wave*right;
@@ -391,7 +391,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
    a.rig.position.set(p.x,0,p.z);a.rig.rotation.y=p.yaw;
    let clip=p.walking?(o?'carry':'run'):(o?'hold':'idle'),u=p.walking?p.phase:clock*.385%1;
    if(p.anim){clip=p.anim.id;u=min(1,p.anim.t)}
-   if(sim.finished){clip='win';u=sim.finishAge/1.42%1}
+   if(sim.finished){clip=sim.timedOut?'idle':'win';u=sim.finishAge/1.42%1}
    const heavy=o&&carryRate(o)<=.65;
    if(heavy&&p.walking&&!p.anim){clip='heavy';u=p.phase}
    if(o?.plug?.state==='taut'){clip='tug';u=o.plug.progress*.68;a.rig.position.y=.021*sin(clock*47)}
@@ -401,7 +401,7 @@ export function playScene({scene,actors,prop,sound,route,assist,theme}){
    const bracing=swing&&swing.piece===o;
    pose(a.B,bracing?'hold':clip,u);
    if(bracing)brace(a,p,o,swing,swingHeight,swingTilt);
-   else if((o?.large||o?.mate)&&!p.air&&!p.anim){
+   else if(o&&!p.air&&!p.anim){
     const lift=o.mate?max(.017,.82-o.height*.5+max(0,o.y-.578)+.022*sin(clock*9)):o.y+.022;
     brace(a,p,o,null,lift,0);
    }else if(rec.extension)openHands(rec,p,sim.players[1-i]);

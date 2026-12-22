@@ -5,7 +5,7 @@ import {orient} from './footprint.mjs';
 const fields=s=>s.split(' ');
 const hero=fields('x z y walk walking phase look yaw aim turning hug reaching straining air gripSide stun slow throwFlash throwYaw throwX throwY throwZ');
 const body=fields('x y z hx hz rot tip pitch roll spin vx vy vz age detached lifting shot inBay delivered wasThrown loaded rest strikes shattered shatterSeq respawn');
-const frame=fields('seq count elapsed readyAt started finished finishAge toast ttl par');
+const frame=fields('seq count elapsed readyAt started finished timedOut finishAge toast ttl par');
 const prop=fields('x z open pressed');
 const critter=fields('x z yaw running resting time mode stage');
 const pendulum=fields('first need active wave sign dx dz until');
